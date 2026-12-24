@@ -274,7 +274,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 │ │ Configure an LLM connection               │ │ (● LLM ANALYSIS)           │ │
 │ │ [Provider ▾ ChatGPT / OpenAI | DeepSeek | │ │ Source   Saved in app      │ │
 │ │   Custom]                                 │ │ Provider DeepSeek          │ │
-│ │ hint text for selected provider           │ │ Model    deepseek-chat      │ │
+│ │ hint text for selected provider           │ │ Model    deepseek-flash     │ │
 │ │ Base URL [https://api.openai.com/v1     ] │ │ Base URL https://…         │ │
 │ │ Model    [gpt-4o-mini                   ] │ │ API key  Saved (encrypted) │ │
 │ │ API key  [Paste your API key / leave    ] │ │ Updated  25 Dec 2026       │ │
@@ -288,7 +288,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 
 **Rules**
 
-- Provider order and labels: **ChatGPT / OpenAI** (`https://api.openai.com/v1`; suggestions `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-4o`), **DeepSeek** (`https://api.deepseek.com/v1`; suggestions `deepseek-chat`, `deepseek-reasoner`), **Custom (OpenAI-compatible)** (Base URL and model required). Selecting a preset fills Base URL/default model and the datalist via progressive-enhancement JS; manual editing always works without JS.
+- Provider order and labels: **ChatGPT / OpenAI** (`https://api.openai.com/v1`; suggestions `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-4o`), **DeepSeek** (`https://api.deepseek.com/v1`; suggestions `deepseek-flash` (default/fast), `deepseek-v4-pro`, `deepseek-chat`, `deepseek-reasoner`), **Custom (OpenAI-compatible)** (Base URL and model required). Selecting a preset fills Base URL/default model and the datalist via progressive-enhancement JS; manual editing always works without JS.
 - **Validation (server-side, branded errors):** provider must be one of the three; Base URL must be https (http only for `localhost`/`127.0.0.1`/`::1`), no credentials/query/fragment; model required; first save requires an API key. Blank API key on a later save keeps the existing encrypted key.
 - **Encrypted save:** key is encrypted with Fernet before SQLite write; table `llm_config` holds ciphertext only. The API key is never rendered back into an input, status panel, HTML, or logs. Status shows only `Saved (encrypted)` / `From environment` / `Not saved`.
 - **Test connection:** POST `/settings/test` sends one tiny chat completion through the OpenAI SDK using the submitted values (or the saved key when the key field is blank). It never saves. On re-render the API-key field is always empty; copy tells the user to re-enter it if they want to save after testing. Results are banners: success shows provider/model/latency; failures map 401 authentication, 403 permission, 404 endpoint/model (with ChatGPT/DeepSeek URL hints), 429 rate/quota, timeout, connection/DNS/proxy, 400 request, and other HTTP errors to concise messages without echoing the key.

@@ -36,7 +36,10 @@ def friendly_connection_error(exc: Exception, config: EffectiveLLMConfig) -> str
     if isinstance(exc, openai.NotFoundError):
         hint = ""
         if config.provider == LLMProvider.DEEPSEEK:
-            hint = " For DeepSeek use https://api.deepseek.com/v1 and deepseek-chat."
+            hint = (
+                " For DeepSeek use https://api.deepseek.com/v1 and a model your key can "
+                "access (e.g. deepseek-flash)."
+            )
         elif config.provider == LLMProvider.OPENAI:
             hint = " For OpenAI use https://api.openai.com/v1 and a model your key can access."
         return (

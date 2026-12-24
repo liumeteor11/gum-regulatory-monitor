@@ -86,6 +86,8 @@ def test_provider_presets_prioritise_chatgpt_and_deepseek() -> None:
     assert PROVIDER_PRESETS[LLMProvider.OPENAI].base_url == "https://api.openai.com/v1"
     assert "gpt-4o-mini" in PROVIDER_PRESETS[LLMProvider.OPENAI].models
     assert PROVIDER_PRESETS[LLMProvider.DEEPSEEK].base_url == "https://api.deepseek.com/v1"
+    assert PROVIDER_PRESETS[LLMProvider.DEEPSEEK].default_model == "deepseek-flash"
+    assert "deepseek-flash" in PROVIDER_PRESETS[LLMProvider.DEEPSEEK].models
     assert "deepseek-chat" in PROVIDER_PRESETS[LLMProvider.DEEPSEEK].models
     assert infer_provider("https://api.openai.com/v1") == LLMProvider.OPENAI
     assert infer_provider("https://api.deepseek.com/v1") == LLMProvider.DEEPSEEK

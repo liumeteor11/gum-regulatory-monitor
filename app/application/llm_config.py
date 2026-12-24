@@ -48,9 +48,12 @@ PROVIDER_PRESETS: dict[LLMProvider, ProviderPreset] = {
         provider=LLMProvider.DEEPSEEK,
         label="DeepSeek",
         base_url="https://api.deepseek.com/v1",
-        models=("deepseek-chat", "deepseek-reasoner"),
-        default_model="deepseek-chat",
-        hint="OpenAI-compatible endpoint. deepseek-chat is the fast general model.",
+        models=("deepseek-flash", "deepseek-v4-pro", "deepseek-chat", "deepseek-reasoner"),
+        default_model="deepseek-flash",
+        hint=(
+            "OpenAI-compatible endpoint. deepseek-flash is the fast general model; "
+            "deepseek-v4-pro and deepseek-chat are also listed."
+        ),
     ),
     LLMProvider.CUSTOM: ProviderPreset(
         provider=LLMProvider.CUSTOM,

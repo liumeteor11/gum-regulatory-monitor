@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | T0–T9 complete (Part 3 + encrypted LLM settings extension); GitHub remote updated in delivery commit |
+| **Status** | T0–T9 complete (Part 3 + encrypted LLM settings); real DeepSeek `deepseek-flash` live verification passed; GitHub remote updated in delivery commit |
 | **Date** | 2026-12-25 (HKT) |
 | **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (public) · tag `part3-prototype-v1` |
 | **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9 encrypted LLM settings (Technical Contract v0.2 addendum) |
@@ -23,7 +23,7 @@
 | Produce an alert digest (email, Teams or simple page) | Digest page with impact groups, filters, counts, empty states; card detail; searchable archive; sources/runs; Markdown export `/digest.md` | Web tests + E2E + visual review; screenshots in `docs/evidence/screenshots/` | **Verified** |
 | Human review / audit (PRD §5.6, lightweight prototype scope) | Approve / Reject / Reopen with note (reject requires note); append-only review history; ignored items excluded | Unit tests + web tests + E2E approve/reject/reopen flows | **Verified** |
 | Idempotent collection, failure isolation, persistence | Unique `(source, external_id)`, content-hash skip, per-source error isolation, SQLite reopen test | Integration tests; live second run: 0 new / 0 analysed; run 1 first live: 25 new / 25 analysed | **Verified** |
-| T9 — LLM settings UI, ChatGPT / DeepSeek presets, test connection, encrypted save, errors | `/settings` page, `LLMConfigService`, `FernetSecretBox`, `OpenAICompatibleTester`, schema v2 `llm_config`, env fallback, runtime analyzer resolution | 53 new tests (169 total), 9 new E2E assertions (57 total), real OpenAI SDK path vs local mock server (success + 401), settings screenshots, DB ciphertext check | **Verified (live provider call awaits user key)** |
+| T9 — LLM settings UI, ChatGPT / DeepSeek presets, test connection, encrypted save, errors | `/settings` page, `LLMConfigService`, `FernetSecretBox`, `OpenAICompatibleTester`, schema v2 `llm_config`, env fallback, runtime analyzer resolution | 53 new tests (169 total), 9 new E2E assertions (57 total), real OpenAI SDK vs local mock (success + 401), **real DeepSeek `deepseek-flash` connection test + 25/25 live items analysed via LLM**, settings screenshots, DB ciphertext check | **Verified live (DeepSeek `deepseek-flash`)** |
 
 ---
 
@@ -86,6 +86,28 @@ HTTP/1.1 303 See Other
 location: /sources?flash=Collection+finished%3A+4%2F4+sources+healthy%2C+0+new+item%28s%29%2C+0+analysed.&flash_type=success
 ```
 
+### 3.1 Real LLM live test — DeepSeek `deepseek-flash` (2026-12-25)
+
+A real DeepSeek API key was configured through the same encrypted-save path used by `/settings` (plaintext checked and never displayed or committed). The live key is stored encrypted in local `data/app.db`; `data/.secret_key` and the DB are gitignored.
+
+- **Available models:** `GET https://api.deepseek.com/models` → 200, IDs `['deepseek-flash', 'deepseek-v4-pro']`. The DeepSeek preset now defaults to `deepseek-flash` and also suggests `deepseek-v4-pro`, `deepseek-chat`, `deepseek-reasoner`.
+- **Connection test via app service:** `ok=True` — `"Connection successful — deepseek-flash responded in 7461 ms."`
+- **Encrypted save:** stored provider `deepseek`, model `deepseek-flash`, source `settings`; ciphertext does not contain the plaintext key; `key_error=None`; mode becomes `LLM analysis`.
+- **Full live re-analysis through CLI** (`python -m app.cli collect --days 90 --limit 8 --reanalyze`, using saved DB config):
+  ```text
+  Collection summary: 4/4 healthy · 0 new · 25 analysed (ok)
+    IA    OK    fetched=8 new=0 updated=0 analysed=8 27.1s
+    MPFA  OK    fetched=1 new=0 updated=0 analysed=1 8.8s
+    SFC   OK    fetched=8 new=0 updated=0 analysed=8 38.0s
+    AMCM  OK    fetched=8 new=0 updated=0 analysed=8 33.9s
+  ```
+- **Stored state after real LLM run:** 25 cards, latest analyses `{'llm': 25}`, models `{'deepseek-flash': 25}`; impacts `Ignore 17, Low 8` (0 Unrated); evidence basis `title 8, content 17`; tags `Macau 8, Insurance & Benefits 4, MPF 4, ORSO 1`; default 30-day digest: Low 7, pending 7, ignored 11.
+- **Quality spot-checks:**
+  - MPFA cybersecurity circular: plain-English TL;DR, MPF tag, 3 verbatim quotes, board-oversight action and key dates; rating observed **Medium** in the direct sample call and **Low** after full re-run (temperature 0.1; the LLM re-rated the reminder as reiterating existing guidance with no new obligations). This variance is an honest Part 4 backtest finding — human review still matters.
+  - AMCM Bond Connect “Southbound Trading” item (Chinese): title translated to English (`Bond Connect "Southbound Trading" Officially Extends to the Macau Bond Market`), TL;DR in English, correctly rated **Ignore** as bond-market infrastructure outside GUM's MPF/ORSO/insurance scope, with two verbatim Chinese quotes preserved as evidence.
+  - IA title-only items: summaries explicitly state that only the headline is available; `evidence_basis = title`; no invented detail.
+- **Security:** the key appears only inside the local encrypted DB row; page HTML, logs and repository files do not contain it (tests assert key absence in responses; redacted output scripts never print it). Remove the saved settings in `/settings` to return to heuristic mode.
+
 **Observed source caveats (honest limits):**
 
 - IA pages return Cloudflare 403 to plain HTTP; only the official RSS is used, headline-only (`evidence_basis = title`). No bypass attempted.
@@ -122,8 +144,10 @@ location: /sources?flash=Collection+finished%3A+4%2F4+sources+healthy%2C+0+new+i
 | `sources-desktop.png` | E2E sources: 2 healthy, 1 error with message, 1 never run, runs table, rating legend |
 | `digest-mobile.png`, `sources-mobile.png`, `archive-mobile.png` | 390×844 responsive states |
 | `live-digest-desktop.png`, `live-detail-desktop.png`, `live-sources-desktop.png`, `live-archive-desktop.png`, `live-digest-mobile.png` | Real live collection output (25 items, heuristic mode, all 4 sources healthy) |
-| `settings-desktop.png`, `settings-error-desktop.png`, `settings-mobile.png` | Live Settings page: default heuristic state, provider switch to DeepSeek with auto-filled URL/model, missing-key validation error, 390 px layout |
+| `settings-desktop.png`, `settings-error-desktop.png`, `settings-mobile.png` | Settings page before a key: default heuristic state, provider switch to DeepSeek with auto-filled URL/model, missing-key validation error, 390 px layout |
 | `settings-saved-desktop.png` | E2E saved state: encrypted DeepSeek config, LLM analysis mode, key absent from form, remove action |
+| `live-settings-desktop.png`, `live-settings-mobile.png` | Live Settings page with real saved DeepSeek `deepseek-flash` config: LLM analysis, encrypted key, no key shown; mobile layout |
+| `live-digest-llm-viewport.png`, `live-digest-llm-desktop.png`, `live-detail-llm-desktop.png` | Live digest and detail after 25-item real LLM re-analysis: LLM summaries, `llm · deepseek-flash` provenance, evidence, title-only IA handling |
 
 **Defects found in visual review and fixed:**
 
@@ -168,8 +192,10 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 
 | Item | Status / reason | Impact |
 |---|---|---|
-| Live LLM analysis call | **Not verified against a real provider yet** — no real provider key was provided. The Settings page is implemented; the real OpenAI SDK connection test and LLM analysis path are covered by unit tests, a local OpenAI-compatible mock (success + 401), and fake-client LLM validation/repair/fallback tests | Until you enter a real key in `/settings` and save, the app stays in heuristic mode (Chinese AMCM items show `Unrated — needs review`). After saving, the next `Run collection` / `collect --reanalyze` uses real LLM analysis, enabling Part 4 |
+| Live LLM — provider coverage | **DeepSeek `deepseek-flash` verified live** (connection test + 25/25 items re-analysed). No real OpenAI/ChatGPT key was tested; that preset uses the same OpenAI-compatible SDK path and is covered by unit tests + local mock | ChatGPT preset unverified against the real OpenAI service; DeepSeek model names can vary by account (UI accepts any model name) |
+| LLM rating variance | MPFA cybersecurity circular rated **Medium** in one sample call and **Low** in the full re-run (temperature 0.1, same model) | Human review/Part 4 calibration still required; stored analyses are versioned and re-analysis appends a new version; the UI/provenance records model & prompt version |
 | LLM settings access control | `/settings` has no login in the prototype (consistent with the no-auth review form) | Local demo only; production should put settings behind admin auth/RBAC and keep `APP_SECRET_KEY` in a secret manager |
+| Live DeepSeek key storage | Stored encrypted in local `data/app.db` (gitignored) with generated `data/.secret_key` (gitignored); not committed; remove via `/settings` | Rotate the key if it was shared in chat or after evaluation; keep the encryption key out of backups/logs |
 | IA full text | Cloudflare blocks plain HTTP; only official RSS headlines are used | Summaries/evidence are title-only; `evidence_basis=title` shown on the card |
 | MPFA coverage | One watch page (circulars to MPF intermediaries) in the prototype, not the full ~20-page set | Sparse recent volume (1 item in 90 days at run time); no ORSO-specific page yet |
 | AMCM coverage | API returns latest 5 items per category; Chinese content | Backtest coverage limited; no full archive paging |
@@ -195,5 +221,6 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] Fresh clone + clean venv install + `check.py` passes (baseline commit `762cdb5`; re-run for T9 delivery).
 - [x] Evidence screenshots reviewed; defects fixed; no secrets/DB/venv tracked.
 - [x] T9: `/settings` supports ChatGPT/OpenAI + DeepSeek presets, test connection, encrypted save, clear errors, env fallback and removal; key plaintext never rendered/logged; v1→v2 migration preserves data.
+- [x] T9 real LLM: DeepSeek `deepseek-flash` connection test passed; 25/25 live items re-analysed with `llm` (`deepseek-flash`); live digest/detail/settings screenshots reviewed.
 - [x] Remote GitHub `main` SHA equals local `HEAD`; tag `part3-prototype-v1` pushed and verified — public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (re-verified after T9 push).
 - [x] Known limitations stated plainly above.

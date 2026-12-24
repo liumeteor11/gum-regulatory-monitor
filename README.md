@@ -4,17 +4,17 @@ An internal briefing desk that collects public announcements from four regulator
 
 Built as the Part 3 deliverable for the GUM Junior AI Product Manager take-home assignment, following the workflow in *From 0 to an Engineering-Grade Project: Our Vibe Coding Method*: confirm the product slice → technical contract → page design → task breakdown → engineering foundation → task-by-task execution with gates → acceptance evidence → Git delivery.
 
-**Live collection snapshot (no LLM key, heuristic mode):**
+**Live collection snapshot after real DeepSeek `deepseek-flash` re-analysis (25 live items):**
 
-![Live digest](docs/evidence/screenshots/live-digest-viewport.png)
+![Live digest](docs/evidence/screenshots/live-digest-llm-viewport.png)
 
 **Seeded E2E run (shows approved, rejected and needs-review states):**
 
 ![Digest with review states](docs/evidence/screenshots/digest-desktop.png)
 
-**LLM settings (ChatGPT / DeepSeek presets, encrypted save, connection test):**
+**LLM settings (live encrypted DeepSeek config, LLM mode active):**
 
-![LLM settings](docs/evidence/screenshots/settings-saved-desktop.png)
+![LLM settings](docs/evidence/screenshots/live-settings-desktop.png)
 
 More screenshots (archive, sources, detail, mobile, live run, settings errors): [`docs/evidence/screenshots/`](docs/evidence/screenshots/).
 
@@ -60,7 +60,7 @@ Without saved settings or an `.env` key the app runs in deterministic **heuristi
 ```dotenv
 LLM_API_KEY=...
 LLM_BASE_URL=https://api.openai.com/v1   # or e.g. https://api.deepseek.com/v1
-LLM_MODEL=gpt-4o-mini                    # or e.g. deepseek-chat
+LLM_MODEL=gpt-4o-mini                    # or e.g. deepseek-flash
 ```
 
 Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v1, JSON schema validation, one repair retry, evidence check, heuristic fallback on failure).
@@ -144,15 +144,17 @@ Only public data is used. No client data, PII or credentials are stored. Page co
 |---|---|
 | `python scripts/check.py` | **PASS** — format, lint, mypy, 169 tests, compileall |
 | `python scripts/e2e.py` | **PASS** — 57 browser assertions (Chromium, desktop + mobile, seeded temp DB, includes Settings save/remove and no-key validation) |
-| LLM settings | Encrypted save/keep/remove, env precedence, schema v1→v2 migration, decrypt-error recovery, provider presets and error mapping covered by unit/integration tests; real OpenAI SDK path verified against a local OpenAI-compatible mock (success + HTTP 401); live provider call awaits your real API key |
+| LLM settings | Encrypted save/keep/remove, env precedence, schema v1→v2 migration, decrypt-error recovery, provider presets and error mapping covered by unit/integration tests; real OpenAI SDK path verified against a local mock (success + HTTP 401) and against **real DeepSeek** (`deepseek-flash`) |
+| Real LLM live test (DeepSeek `deepseek-flash`) | Connection test **PASS** (7.5 s); key saved encrypted (ciphertext check) and `/models` listed `deepseek-flash`, `deepseek-v4-pro`; full live re-analysis **4/4 sources, 25/25 items analysed with `deepseek-flash`** (`llm` method); AMCM Chinese items translated and correctly triaged (e.g. Bond Connect → Ignore); live digest now shows LLM summaries/ratings |
 | Live collection smoke | **4/4 sources healthy**, 25 announcements collected and analysed; re-run **0 new / 0 analysed**; web `/run` endpoint verified live |
-| Visual review | Desktop 1280×900 and mobile 390×844 screenshots reviewed (including Settings default/saved/error states); defects fixed (logo mark, mobile metric gap, quote clipping, badge wrapping) |
+| Visual review | Desktop 1280×900 and mobile 390×844 screenshots reviewed (including Settings default/saved/error/live states and live LLM digest/detail); defects fixed (logo mark, mobile metric gap, quote clipping, badge wrapping) |
 
 Full evidence, code-inspection results, skill usage record and known limitations: [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
 ### Current prototype limits (honest list)
 
-- **No live ChatGPT/DeepSeek call yet**: no real provider key was available in this environment. The Settings page validates input, encrypts/saves the key and tests the connection against the real provider when you supply a key; unit tests and a local OpenAI-compatible mock verify the full SDK path and 401 mapping. Until a real key is saved, the app runs in heuristic mode and Chinese AMCM items show `Unrated — needs review`.
+- **Real LLM verified with DeepSeek `deepseek-flash` only** (connection test + 25-item live re-analysis). The ChatGPT/OpenAI preset uses the same OpenAI-compatible SDK path and is covered by fake-client tests and the local mock, but no real OpenAI key was tested here. DeepSeek's available model names can change — the Settings page lists suggestions and accepts any model name.
+- The live DeepSeek key is stored encrypted in the local `data/app.db` using the gitignored `data/.secret_key`; neither the key nor the key file is committed. To disable LLM mode, click **Remove saved settings** in `/settings` (or delete the local DB); the app falls back to heuristic mode.
 - Prototype scope only: no email/Teams dispatch, scheduler, 4-hour SLA/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. `/settings` is local-admin only (same no-auth prototype boundary).
 - Review form has no authentication (labelled on the page).
 - IA is headline-only; MPFA covers one watch page; AMCM is limited to the API's latest 5 per category.

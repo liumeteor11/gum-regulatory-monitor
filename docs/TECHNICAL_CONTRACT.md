@@ -212,7 +212,7 @@ All adapters return `list[RawAnnouncement]`. Public endpoints only; no login, no
 
 **Provider selection:** if `LLM_API_KEY` is set → `LLMAnalyzer` (OpenAI-compatible); otherwise → `HeuristicAnalyzer`. The active mode is shown as a badge on the Digest and Sources pages ("LLM analysis" vs "Heuristic mode — add LLM_API_KEY for full summaries"). If the LLM call fails after one retry → run `HeuristicAnalyzer` and persist with `analysis_method="heuristic_fallback"` and a needs-review flag.
 
-**LLM configuration:** `LLM_API_KEY`, `LLM_BASE_URL` (default `https://api.openai.com/v1`; works with OpenAI/DeepSeek-compatible endpoints), `LLM_MODEL` (default `gpt-4o-mini`; override e.g. `deepseek-chat`), `LLM_TIMEOUT_SECONDS=60`, `temperature=0.1`, JSON response required. Content truncated to 6,000 characters. Max one retry on invalid JSON/schema. `prompt_version = "analysis-v1"`.
+**LLM configuration:** `LLM_API_KEY`, `LLM_BASE_URL` (default `https://api.openai.com/v1`; works with OpenAI/DeepSeek-compatible endpoints), `LLM_MODEL` (default `gpt-4o-mini`; override e.g. `deepseek-flash`), `LLM_TIMEOUT_SECONDS=60`, `temperature=0.1`, JSON response required. Content truncated to 6,000 characters. Max one retry on invalid JSON/schema. `prompt_version = "analysis-v1"`. In the web app, settings saved encrypted through `/settings` take precedence over these environment values (see Addendum v0.2).
 
 **Prompt v1 (`app/infrastructure/analyzers/prompts.py`):**
 
@@ -313,7 +313,7 @@ This addendum extends §4 (now schema **v2**) and §6 (provider selection) with 
 - New ports: `LLMConfigRepository` (`get_llm_config`, `save_llm_config`, `delete_llm_config`), `SecretCipher` (`encrypt`, `decrypt`), `LLMConnectionTester` (`test`).
 - Presets (`app/application/llm_config.py`), in priority order:
   - **ChatGPT / OpenAI** — `https://api.openai.com/v1`; suggested models `gpt-4o-mini` (default), `gpt-4.1-mini`, `gpt-4o`.
-  - **DeepSeek** — `https://api.deepseek.com/v1`; suggested models `deepseek-chat` (default), `deepseek-reasoner`.
+  - **DeepSeek** — `https://api.deepseek.com/v1`; suggested models `deepseek-flash` (default, fast), `deepseek-v4-pro`, `deepseek-chat`, `deepseek-reasoner` (the live `/models` endpoint returned `deepseek-flash` and `deepseek-v4-pro` during T9 verification; legacy names remain listed for compatible endpoints).
   - **Custom (OpenAI-compatible)** — Base URL + model supplied by the user.
 - Provider validation is server-side; `LLMProvider` values only. Base URL must be `https://` (plain `http://` allowed only for `localhost`, `127.0.0.1`, `::1`), include a host, and exclude credentials, query strings and fragments. Trailing slashes are normalised away.
 
@@ -360,4 +360,4 @@ This addendum extends §4 (now schema **v2**) and §6 (provider selection) with 
 - Unit: Fernet roundtrip/key-file/env-key/invalid-key errors; provider presets; URL/provider/model validation; encrypted save; blank-key retention; env fallback/precedence; corrupt-key detection and recovery; connection tester success/empty choices/all error mappings without secret leakage.
 - Integration: v1→v2 migration preserving data; repository CRUD; runtime resolution (saved > env > heuristic, corrupt fallback); analyzer construction from decrypted config; web Settings flows (save/test/delete/env/corrupt/validation/no key in HTML or DB plaintext).
 - E2E: opens Settings, switches to DeepSeek preset and verifies auto-filled URL/model, checks missing-key validation, saves an encrypted fake key and verifies mode switches to LLM without echoing the key, removes settings and verifies heuristic mode returns.
-- Live provider call: not executed in this environment (no real provider key). The real OpenAI SDK path is verified against a local OpenAI-compatible mock server for success and HTTP 401; a real key can be entered and tested through `/settings` by the user.
+- Live provider call: **verified with DeepSeek `deepseek-flash` on 2026-12-25** — `/models` returned `deepseek-flash` and `deepseek-v4-pro`; connection test succeeded (7.5 s); the key was saved encrypted and all 25 live items were re-analysed through the CLI using `llm` / `deepseek-flash` (4/4 sources healthy). A real ChatGPT/OpenAI call was not tested (same SDK path; unit + local-mock coverage). The DeepSeek preset defaults to `deepseek-flash` and also suggests `deepseek-v4-pro`, `deepseek-chat`, `deepseek-reasoner`.

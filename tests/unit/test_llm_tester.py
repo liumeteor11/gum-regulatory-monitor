@@ -110,7 +110,7 @@ def test_not_found_includes_provider_specific_hints() -> None:
         make_config(LLMProvider.DEEPSEEK),
     )
     assert "api.deepseek.com/v1" in deepseek
-    assert "deepseek-chat" in deepseek
+    assert "deepseek-flash" in deepseek
 
     openai_msg = friendly_connection_error(
         _error(openai.NotFoundError, 404),

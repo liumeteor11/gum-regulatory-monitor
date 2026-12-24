@@ -38,7 +38,7 @@ This document fixes how the prototype is built, checked and delivered so that "i
 | `SECRET_KEY_PATH` | `data/.secret_key` | Gitignored local Fernet key file (auto-created, `0600` where supported) |
 | `LLM_API_KEY` | unset | Fallback LLM key when no settings are saved in `/settings` |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Fallback OpenAI-compatible endpoint |
-| `LLM_MODEL` | `gpt-4o-mini` | Fallback model name (e.g. `deepseek-chat`) |
+| `LLM_MODEL` | `gpt-4o-mini` | Fallback model name (e.g. `deepseek-flash`) |
 | `LLM_TIMEOUT_SECONDS` | `60` | Per-call timeout for analysis |
 | `COLLECT_DAYS` | `90` | Default collection window |
 | `COLLECT_LIMIT` | `8` | Max items per source per run |

@@ -475,7 +475,7 @@ def main() -> int:
                 "DeepSeek preset fills Base URL",
             )
             check(
-                page.input_value("#llm-model") == "deepseek-chat",
+                page.input_value("#llm-model") == "deepseek-flash",
                 "DeepSeek preset fills default model",
             )
             page.get_by_role("button", name="Save settings", exact=True).click()
