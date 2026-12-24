@@ -21,6 +21,11 @@ def strip_level_prefix(reason: str) -> str:
     return _LEVEL_PREFIX_RE.sub("", reason.strip(), count=1).strip()
 
 
+def _unrated_tail(reason: str) -> str:
+    text = strip_level_prefix(reason)
+    return re.sub(r"^needs review\s*:\s*", "", text, flags=re.IGNORECASE).strip()
+
+
 def ensure_reason_prefix(impact: Impact, reason: str) -> str:
     text = reason.strip()
     if re.match(r"^(High|Medium|Low|Ignore|Unrated)\s*[—\-–:]", text, re.IGNORECASE):
@@ -88,12 +93,12 @@ def enforce_analysis_rules(
 
     if review_reasons:
         detail = "; ".join(review_reasons)
-        original = strip_level_prefix(result.impact_reason)
+        original = _unrated_tail(result.impact_reason)
         reason = f"Unrated — needs review: {detail}."
-        if original and result.impact != Impact.UNRATED:
-            reason += f" Initial assessment: {result.impact.value} — {original}"
-        elif original and not result.impact_reason.lower().startswith("unrated"):
+        if original and result.impact == Impact.UNRATED:
             reason += f" {original}"
+        elif original:
+            reason += f" Initial assessment: {result.impact.value} — {original}"
         updates["impact"] = Impact.UNRATED
         updates["impact_reason"] = reason
     else:

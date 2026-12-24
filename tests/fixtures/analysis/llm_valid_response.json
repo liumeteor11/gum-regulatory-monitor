@@ -1,0 +1,28 @@
+{
+  "relevant": true,
+  "relevance_reason": "New conduct requirement for registered MPF intermediaries.",
+  "title_en": "Heightening Vigilance Against Cybersecurity Risks",
+  "tldr": "MPFA reminds registered intermediaries to strengthen cybersecurity controls and report incidents.",
+  "what_changed": [
+    "Registered intermediaries must review access controls and report incidents."
+  ],
+  "why_it_matters": "Applies to all MPF intermediary clients and GUM's own conduct.",
+  "recommended_action": "Ask Compliance to brief MPF teams on the new controls.",
+  "key_dates": [
+    {
+      "label": "Reporting deadline",
+      "date": "1 April 2027"
+    }
+  ],
+  "business_lines": [
+    "MPF"
+  ],
+  "geography": "Hong Kong",
+  "impact": "High",
+  "impact_reason": "High — new conduct requirement for registered intermediaries, effective 1 April, applies to all MPF clients.",
+  "confidence": 0.86,
+  "evidence_quotes": [
+    "registered intermediaries must review access controls"
+  ],
+  "evidence_basis": "content"
+}
