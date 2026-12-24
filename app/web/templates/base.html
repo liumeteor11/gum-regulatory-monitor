@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Regulatory Update Monitor{% endblock %} · GUM DoE</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="/" aria-label="GUM Department of Efficiency — Regulatory Update Monitor home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34" focusable="false">
+            <rect width="32" height="32" rx="7" fill="currentColor"></rect>
+            <path d="M8 22V10h3.2v9.2H16V22H8zm10.5 0V10h3.2v4.1h2.6V10h3.2v12h-3.2v-4.7h-2.6V22h-3.2z" fill="#fffdf8"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-org">GUM · Department of Efficiency</span>
+          <span class="brand-product">Regulatory Update Monitor</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="/" class="{% if active_page == 'digest' %}is-active{% endif %}"{% if active_page == 'digest' %} aria-current="page"{% endif %}>Digest</a>
+        <a href="/archive" class="{% if active_page == 'archive' %}is-active{% endif %}"{% if active_page == 'archive' %} aria-current="page"{% endif %}>Archive</a>
+        <a href="/sources" class="{% if active_page == 'sources' %}is-active{% endif %}"{% if active_page == 'sources' %} aria-current="page"{% endif %}>Sources</a>
+      </nav>
+
+      <form class="run-form" method="post" action="/run">
+        <button class="btn btn-primary btn-run" type="submit" data-pending-label="Running…">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+            <path d="M16.2 10a6.2 6.2 0 1 1-1.82-4.38M16.2 3.8v3.4h-3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Run collection</span>
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    {% if flash_message %}
+    <div class="flash flash-{{ flash_type|default('info') }}" role="status">
+      <span class="flash-text">{{ flash_message }}</span>
+      <a class="flash-dismiss" href="{{ request.url.path }}">Dismiss</a>
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Prototype for GUM Department of Efficiency · Public regulatory sources only · AI output supports, never replaces, professional judgement.</p>
+      <p><a href="/sources#how-it-works">How impact is rated</a> · <a href="/digest.md">Markdown digest</a></p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

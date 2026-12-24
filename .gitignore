@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local state and secrets
+.env
+data/*.db
+data/*.db-*
+data/*.sqlite*
+
+# Test and tool artifacts
+test-results/
+playwright-report/
+docs/evidence/tmp/
+*.log

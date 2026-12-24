@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Regulatory Update Monitor{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Part 3 prototype · foundation</p>
+  <h1>Regulatory Update Monitor</h1>
+  <p class="lede">The briefing desk is being fitted out. Collection, analysis and the alert digest are wired in the next stages.</p>
+</section>
+<div class="panel">
+  <p>Health check: <a href="/healthz">/healthz</a></p>
+  <p class="muted">Environment: {{ app_env }}</p>
+</div>
+{% endblock %}

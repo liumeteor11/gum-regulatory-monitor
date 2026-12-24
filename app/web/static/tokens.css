@@ -1,0 +1,63 @@
+:root {
+  /* Surface and ink */
+  --paper: #f5f1e8;
+  --surface: #fffdf8;
+  --surface-2: #fbf8f1;
+  --ink: #1b2430;
+  --muted: #5f6a75;
+  --rule: #d6d0c2;
+  --rule-strong: #bdb5a4;
+
+  /* Brand */
+  --accent: #0e5b57;
+  --accent-strong: #0a4643;
+  --accent-soft: #e2efec;
+
+  /* Impact and status */
+  --high: #b3261e;
+  --high-soft: #fae6e3;
+  --high-ink: #7f1712;
+  --medium: #9a5b00;
+  --medium-soft: #fbf0db;
+  --medium-ink: #6e4100;
+  --low: #45627a;
+  --low-soft: #e9eff4;
+  --low-ink: #30485b;
+  --unrated: #69479b;
+  --unrated-soft: #eee8f8;
+  --unrated-ink: #4a3070;
+  --ok: #2c6e49;
+  --ok-soft: #e5f0e9;
+  --ok-ink: #1e4e33;
+  --error: #b3261e;
+  --error-soft: #fae6e3;
+
+  /* Type stacks: system fonts only so the app works offline */
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 56px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-card: 0 1px 0 rgba(27, 36, 48, 0.04), 0 8px 24px rgba(27, 36, 48, 0.05);
+  --transition: 150ms ease;
+  --content-max: 1160px;
+}
