@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Sources & runs{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Coverage</p>
+  <h1>Sources &amp; runs</h1>
+  <p class="lede">Public regulator sources and the last collection result for each one.</p>
+</section>
+
+<p class="sources-summary">
+  {{ view.summary_text }} ·
+  <span class="mode-badge {% if mode_llm %}is-llm{% endif %}">{{ mode_label }}</span>
+</p>
+
+<div class="source-grid">
+  {% for item in view.items %}
+  <article class="source-card is-{{ item.status }}">
+    <div class="source-head">
+      <h2 class="source-name">{{ item.info.name }}</h2>
+      <span class="health-badge is-{{ item.status }}">{{ item.status_label }}</span>
+    </div>
+    <p class="source-kind">{{ item.info.full_name }}<br>{{ item.info.kind }}</p>
+    <p class="source-stats">
+      {% if item.latest_run %}{{ item.latest_run.fetched_count }} fetched · {{ item.latest_run.new_count }} new{% else %}No runs yet{% endif %}
+    </p>
+    <p class="source-meta">
+      Latest item: {{ item.latest_published_at|format_date if item.latest_published_at else '—' }}<br>
+      {{ item.card_count }} item{% if item.card_count != 1 %}s{% endif %} stored
+    </p>
+    {% if item.latest_run and item.latest_run.error_message %}
+    <p class="source-error">{{ item.latest_run.error_message }}</p>
+    {% endif %}
+    <a class="source-link" href="{{ item.info.watch_url }}" target="_blank" rel="noopener noreferrer">
+      Open watch page <span aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+
+{% if not view.last_run %}
+<div class="flash flash-info" role="status">
+  <span class="flash-text">No collection has run yet. Use <strong>Run collection</strong> above to fetch public updates.</span>
+</div>
+{% endif %}
+
+<section class="section-block" aria-labelledby="runs-title">
+  <div class="section-head">
+    <h2 id="runs-title">Recent runs</h2>
+    <span class="muted small">Latest 20</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Started (HKT)</th>
+          <th scope="col">Source</th>
+          <th scope="col">Status</th>
+          <th scope="col">Fetched</th>
+          <th scope="col">New</th>
+          <th scope="col">Duration</th>
+          <th scope="col">Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in view.recent_runs %}
+        <tr>
+          <td data-label="Started" class="table-nowrap">{{ run.started_at|format_datetime }}</td>
+          <td data-label="Source"><span class="source-badge">{{ run.source.value }}</span></td>
+          <td data-label="Status">
+            {% if run.status.value == 'ok' %}
+            <span class="status-pill is-approved">OK</span>
+            {% else %}
+            <span class="status-pill is-rejected">Error</span>
+            {% endif %}
+          </td>
+          <td data-label="Fetched">{{ run.fetched_count }}</td>
+          <td data-label="New">{{ run.new_count }}</td>
+          <td data-label="Duration" class="table-nowrap">{% if run.duration_ms is not none %}{{ '%.1f'|format(run.duration_ms / 1000) }}s{% else %}—{% endif %}</td>
+          <td data-label="Error"><span class="run-error">{{ run.error_message or '—' }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="muted">No collection runs yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-block" id="how-it-works" aria-labelledby="how-title">
+  <div class="section-head">
+    <h2 id="how-title">How impact is rated</h2>
+  </div>
+  <dl class="legend">
+    <dt><span class="impact-badge impact-high">High</span></dt>
+    <dd>Changes obligations, licence, conduct or disclosure for GUM or clients; action due within 30 days or already in force; precedent-setting enforcement.</dd>
+    <dt><span class="impact-badge impact-medium">Medium</span></dt>
+    <dd>Guidance, consultation, form or process change; effective in 31–90 days; affects one business line or segment; consultation with a deadline.</dd>
+    <dt><span class="impact-badge impact-low">Low</span></dt>
+    <dd>Informational or narrow; more than 90 days away; statistics, speeches, events or reminders.</dd>
+    <dt><span class="impact-badge impact-unrated">Needs review</span></dt>
+    <dd>Confidence below 0.60, missing verbatim evidence, or a Chinese item without LLM translation. A reviewer must decide; it is never auto-downgraded to Low.</dd>
+    <dt><span class="impact-badge impact-ignore">Ignore</span></dt>
+    <dd>Outside GUM's regulatory scope (events, appointments, statistics, recruitment, unrelated enforcement). Stored with a reason; shown only in the archive.</dd>
+  </dl>
+  <p class="muted small section-note">
+    Prototype boundaries: IA is headline-only via its official RSS; MPFA is one circular watch page (HTML + PDF text);
+    SFC and AMCM use public JSON APIs. Email/Teams dispatch, scheduling, login and the full ~20-page watch set are
+    production v1 scope, not part of this prototype.
+  </p>
+</section>
+{% endblock %}

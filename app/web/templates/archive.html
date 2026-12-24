@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Archive{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Record</p>
+  <h1>Archive</h1>
+  <p class="lede">Every collected announcement, including ignored and rejected items, with the reason for each decision.</p>
+</section>
+
+<form class="filter-form" method="get" action="/archive">
+  <div class="filter-grid">
+    <div class="field">
+      <label for="archive-q">Search</label>
+      <input class="input" id="archive-q" type="search" name="q" value="{{ view.filters.q }}" placeholder="Title, summary, tag">
+    </div>
+    <div class="field">
+      <label for="archive-source">Source</label>
+      <select class="select" id="archive-source" name="source">
+        <option value="">All sources</option>
+        {% for value in ['IA', 'MPFA', 'SFC', 'AMCM'] %}
+        <option value="{{ value }}" {% if view.filters.source == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="archive-tag">Tag</label>
+      <select class="select" id="archive-tag" name="tag">
+        <option value="">All tags</option>
+        {% for value in ['MPF', 'ORSO', 'Insurance & Benefits', 'Macau'] %}
+        <option value="{{ value }}" {% if view.filters.tag == value %}selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="archive-impact">Impact</label>
+      <select class="select" id="archive-impact" name="impact">
+        <option value="">All levels</option>
+        {% for value in ['High', 'Medium', 'Low', 'Unrated', 'Ignore'] %}
+        <option value="{{ value }}" {% if view.filters.impact == value %}selected{% endif %}>{% if value == 'Unrated' %}Needs review{% else %}{{ value }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="archive-status">Review</label>
+      <select class="select" id="archive-status" name="status">
+        <option value="">Any status</option>
+        <option value="pending" {% if view.filters.status == 'pending' %}selected{% endif %}>Pending review</option>
+        <option value="approved" {% if view.filters.status == 'approved' %}selected{% endif %}>Approved</option>
+        <option value="rejected" {% if view.filters.status == 'rejected' %}selected{% endif %}>Rejected</option>
+        <option value="ignored" {% if view.filters.status == 'ignored' %}selected{% endif %}>Ignored</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <label class="filter-check">
+        <input type="checkbox" name="hide_ignored" value="1" {% if view.filters.hide_ignored %}checked{% endif %}>
+        Hide ignored
+      </label>
+    </div>
+  </div>
+  <div class="filter-submit-row">
+    <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+    <a class="btn btn-quiet btn-sm" href="/archive">Reset</a>
+    <span class="muted small">Ignored items are included by default; use “Hide ignored” to exclude them.</span>
+  </div>
+</form>
+
+{% if not view.has_any %}
+<div class="empty-state">
+  <p class="eyebrow">Empty archive</p>
+  <h2>No announcements collected yet.</h2>
+  <p>Run a collection pass to populate the archive from the four regulators.</p>
+  <div class="empty-actions"><a class="btn btn-primary" href="/sources">Check source status</a></div>
+</div>
+{% elif not view.has_rows %}
+<div class="empty-state">
+  <p class="eyebrow">No match</p>
+  <h2>No items match these filters.</h2>
+  <p>Try a broader search, clear a filter, or include ignored items.</p>
+  <div class="empty-actions"><a class="btn btn-primary" href="/archive">Clear filters</a></div>
+</div>
+{% else %}
+<p class="archive-meta">
+  Showing {{ view.rows|length }} of {{ view.total }} matching item{% if view.total != 1 %}s{% endif %} · {{ view.total_announcements }} collected in total.
+</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Source</th>
+        <th scope="col">Title</th>
+        <th scope="col">Tags</th>
+        <th scope="col">Impact</th>
+        <th scope="col">Review</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for card in view.rows %}
+      {% set a = card.analysis %}
+      {% set ann = card.announcement %}
+      <tr>
+        <td data-label="Date" class="table-nowrap">{{ ann.published_at|format_date }}</td>
+        <td data-label="Source"><span class="source-badge">{{ ann.source.value }}</span></td>
+        <td data-label="Title">
+          <a class="table-title" href="/announcements/{{ ann.id }}">{{ a.title_en if a else ann.title }}</a>
+          {% if a and a.title_en != ann.title %}<span class="table-sub">Original: {{ ann.title }}</span>{% endif %}
+          {% if a and not a.relevant %}<span class="table-sub">Ignored: {{ a.relevance_reason }}</span>{% endif %}
+        </td>
+        <td data-label="Tags">
+          <div class="table-tags">
+            {% if a and a.tags %}
+              {% for tag in a.tags %}<span class="tag-chip">{{ tag }}</span>{% endfor %}
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </div>
+        </td>
+        <td data-label="Impact">
+          {% if a %}
+          <span class="impact-badge impact-{{ a.impact.value|lower }}">{{ a.impact|impact_label }}</span>
+          {% else %}
+          <span class="muted small">Pending analysis</span>
+          {% endif %}
+        </td>
+        <td data-label="Review">
+          {% if a and not a.relevant %}
+          <span class="muted">—</span>
+          {% elif a %}
+          <span class="status-pill is-{{ card.review_status.value }}">{{ card.review_status|review_label }}</span>
+          {% else %}
+          <span class="status-pill">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if view.total_pages > 1 %}
+<nav class="pagination" aria-label="Archive pagination">
+  <span>Page {{ view.page }} of {{ view.total_pages }}</span>
+  <div class="pagination-links">
+    {% if view.page > 1 %}
+    <a class="btn btn-secondary btn-sm" href="{{ archive_url(q=view.filters.q or None, source=view.filters.source, tag=view.filters.tag, impact=view.filters.impact, status=view.filters.status, hide_ignored=view.filters.hide_ignored, page=view.page - 1) }}">Newer</a>
+    {% endif %}
+    {% if view.page < view.total_pages %}
+    <a class="btn btn-secondary btn-sm" href="{{ archive_url(q=view.filters.q or None, source=view.filters.source, tag=view.filters.tag, impact=view.filters.impact, status=view.filters.status, hide_ignored=view.filters.hide_ignored, page=view.page + 1) }}">Older</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endif %}
+{% endblock %}

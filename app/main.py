@@ -13,9 +13,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.application.archive import ArchiveService
 from app.application.collect import CollectService
 from app.application.digest import DigestService
 from app.application.ports import AnnouncementRepository
+from app.application.review import ReviewService
+from app.application.source_health import SourceHealthService
 from app.bootstrap import build_repository
 from app.config import Settings
 from app.domain.timeutil import utc_now
@@ -53,6 +56,9 @@ def create_app(
     app.state.settings = settings
     app.state.repository = repo
     app.state.digest_service = DigestService(repo, now_fn=now_fn or utc_now)
+    app.state.archive_service = ArchiveService(repo)
+    app.state.source_health_service = SourceHealthService(repo)
+    app.state.review_service = ReviewService(repo, now_fn=now_fn or utc_now)
     app.state.collect_service = collect_service
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

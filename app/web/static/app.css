@@ -685,6 +685,7 @@ h3 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .impact-high {
@@ -724,6 +725,10 @@ h3 {
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   line-height: 1.4;
+}
+
+.status-pill {
+  white-space: nowrap;
 }
 
 .source-badge {
@@ -1259,6 +1264,18 @@ h3 {
   min-height: 40px;
   color: var(--ink);
   font-size: var(--text-sm);
+}
+
+.filter-submit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.section-note {
+  margin-top: var(--space-4);
 }
 
 .filter-actions {

@@ -48,6 +48,33 @@ def digest_url(
     return "/" + ("?" + urlencode(params) if params else "")
 
 
+def archive_url(
+    *,
+    q: str | None = None,
+    source: str | None = None,
+    tag: str | None = None,
+    impact: str | None = None,
+    status: str | None = None,
+    hide_ignored: bool = False,
+    page: int = 1,
+) -> str:
+    params: list[tuple[str, str]] = []
+    for key, value in (
+        ("q", q),
+        ("source", source),
+        ("tag", tag),
+        ("impact", impact),
+        ("status", status),
+    ):
+        if value:
+            params.append((key, str(value)))
+    if hide_ignored:
+        params.append(("hide_ignored", "1"))
+    if page and int(page) > 1:
+        params.append(("page", str(page)))
+    return "/archive" + ("?" + urlencode(params) if params else "")
+
+
 def register_template_helpers(templates: Jinja2Templates) -> None:
     templates.env.filters["format_date"] = format_date
     templates.env.filters["format_datetime"] = format_datetime_hkt
@@ -55,3 +82,4 @@ def register_template_helpers(templates: Jinja2Templates) -> None:
     templates.env.filters["review_label"] = review_label
     templates.env.filters["doc_type_label"] = doc_type_label
     templates.env.globals["digest_url"] = digest_url
+    templates.env.globals["archive_url"] = archive_url

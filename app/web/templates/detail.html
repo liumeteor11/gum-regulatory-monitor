@@ -3,6 +3,12 @@
 {% block content %}
 <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to digest</a>
 
+{% if review_error %}
+<div class="flash flash-error" role="alert">
+  <span class="flash-text">{{ review_error }}</span>
+</div>
+{% endif %}
+
 <header class="detail-header">
   <div class="card-top">
     {% if analysis %}
@@ -120,6 +126,30 @@
         <li><span class="meta-key">Snapshot</span><span class="meta-val" title="{{ announcement.snapshot_hash }}">{{ announcement.snapshot_hash[:12] }}…</span></li>
         <li><span class="meta-key">External ID</span><span class="meta-val">{{ announcement.external_id }}</span></li>
       </ul>
+    </section>
+    {% endif %}
+
+    {% if analysis and analysis.relevant and analysis.impact.value != 'Ignore' %}
+    <section class="review-panel" aria-labelledby="review-title">
+      <h2 id="review-title">Review</h2>
+      <p class="review-note-hint">Prototype review (no authentication). Reject removes the card from the digest; rejection requires a note. Every action is kept in the review history.</p>
+      <form method="post" action="/announcements/{{ announcement.id }}/review">
+        <div class="field">
+          <label for="reviewer">Reviewer</label>
+          <input class="input" id="reviewer" name="reviewer" type="text" value="{{ reviewer_default }}" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="note">Note</label>
+          <textarea class="textarea" id="note" name="note" rows="3" placeholder="Reason or edit note (required for rejection)">{{ review_note }}</textarea>
+        </div>
+        <div class="review-actions">
+          <button class="btn btn-primary btn-sm" type="submit" name="action" value="approve">Approve</button>
+          <button class="btn btn-danger btn-sm" type="submit" name="action" value="reject">Reject</button>
+          {% if card.latest_review %}
+          <button class="btn btn-secondary btn-sm" type="submit" name="action" value="reopen">Reopen</button>
+          {% endif %}
+        </div>
+      </form>
     </section>
     {% endif %}
 
