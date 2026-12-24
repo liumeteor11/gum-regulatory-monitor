@@ -1,9 +1,10 @@
-"""FastAPI application factory and error handlers."""
+"""FastAPI application factory, service wiring and error handlers."""
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -12,7 +13,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.application.collect import CollectService
+from app.application.digest import DigestService
+from app.application.ports import AnnouncementRepository
+from app.bootstrap import build_repository
 from app.config import Settings
+from app.domain.timeutil import utc_now
+from app.web.formatting import register_template_helpers
+from app.web.routes import router
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
@@ -20,8 +28,14 @@ TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the app; tests pass an isolated Settings instance."""
+def create_app(
+    settings: Settings | None = None,
+    *,
+    repository: AnnouncementRepository | None = None,
+    collect_service: CollectService | None = None,
+    now_fn: Callable[[], datetime] | None = None,
+) -> FastAPI:
+    """Build the app; tests inject an isolated repository and fake services."""
     settings = settings or Settings.from_env()
 
     @asynccontextmanager
@@ -35,23 +49,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url=None,
         lifespan=lifespan,
     )
+    repo = repository or build_repository(settings)
     app.state.settings = settings
+    app.state.repository = repo
+    app.state.digest_service = DigestService(repo, now_fn=now_fn or utc_now)
+    app.state.collect_service = collect_service
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+    register_template_helpers(templates)
     app.state.templates = templates
+
+    app.include_router(router)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
         return {"status": "ok", "service": "regulatory-update-monitor"}
-
-    @app.get("/", response_class=HTMLResponse)
-    def index(request: Request) -> HTMLResponse:
-        return templates.TemplateResponse(
-            request,
-            "index.html",
-            {"active_page": "digest", "app_env": settings.app_env},
-        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> HTMLResponse:

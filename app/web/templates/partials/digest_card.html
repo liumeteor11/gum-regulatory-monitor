@@ -1,0 +1,36 @@
+<article class="card card-impact-{{ analysis.impact.value|lower }}" aria-labelledby="card-{{ announcement.id }}-title">
+  <div class="card-top">
+    <span class="impact-badge impact-{{ analysis.impact.value|lower }}">{{ analysis.impact|impact_label }}</span>
+    <span class="source-badge">{{ announcement.source.value }}</span>
+    <span class="card-meta">{{ announcement.published_at|format_date }} · {{ announcement.doc_type|doc_type_label }}</span>
+    <span class="status-pill is-{{ card.review_status.value }}">{{ card.review_status|review_label }}</span>
+  </div>
+
+  <h3 class="card-title" id="card-{{ announcement.id }}-title">
+    <a href="/announcements/{{ announcement.id }}">{{ analysis.title_en }}</a>
+  </h3>
+  {% if analysis.title_en != announcement.title %}
+  <p class="card-original">Original title: {{ announcement.title }}</p>
+  {% endif %}
+
+  <p class="card-tldr">{{ analysis.tldr }}</p>
+  <p class="card-reason">{{ analysis.impact_reason }}</p>
+
+  <div class="card-tags">
+    {% for tag in analysis.tags %}<span class="tag-chip">{{ tag }}</span>{% endfor %}
+  </div>
+
+  <div class="card-footer">
+    <div class="card-actions">
+      <a class="text-link" href="/announcements/{{ announcement.id }}">Open card <span aria-hidden="true">→</span></a>
+      <a class="source-link" href="{{ announcement.url }}" target="_blank" rel="noopener noreferrer">
+        Source
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+          <path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="sr-only">(opens in new tab)</span>
+      </a>
+    </div>
+    <span class="card-meta">{{ analysis.analysis_method.value|replace('_', ' ') }} · analysed {{ analysis.created_at|format_date }}</span>
+  </div>
+</article>

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{% if analysis %}{{ analysis.title_en }}{% else %}{{ announcement.title }}{% endif %}{% endblock %}
+{% block content %}
+<a class="back-link" href="/"><span aria-hidden="true">←</span> Back to digest</a>
+
+<header class="detail-header">
+  <div class="card-top">
+    {% if analysis %}
+    <span class="impact-badge impact-{{ analysis.impact.value|lower }}">{{ analysis.impact|impact_label }}</span>
+    {% endif %}
+    <span class="source-badge">{{ announcement.source.value }}</span>
+    <span class="card-meta">{{ announcement.published_at|format_date }} · {{ announcement.doc_type|doc_type_label }}</span>
+    {% if analysis %}
+    <span class="status-pill is-{{ card.review_status.value }}">{{ card.review_status|review_label }}</span>
+    {% endif %}
+  </div>
+  <h1 class="detail-title">{{ analysis.title_en if analysis else announcement.title }}</h1>
+  {% if analysis and analysis.title_en != announcement.title %}
+  <p class="detail-original">Original title: {{ announcement.title }}</p>
+  {% endif %}
+  {% if analysis %}
+  <p class="detail-reason">{{ analysis.impact_reason }}</p>
+  <div class="detail-tags">
+    {% for tag in analysis.tags %}<span class="tag-chip">{{ tag }}</span>{% endfor %}
+  </div>
+  {% endif %}
+</header>
+
+{% if analysis and (not analysis.relevant or analysis.impact.value == 'Ignore') %}
+<div class="ignored-banner">
+  <strong>Ignored.</strong> {{ analysis.relevance_reason }} This item is stored for audit and excluded from the digest.
+</div>
+{% endif %}
+
+<div class="detail-grid">
+  <div class="detail-main">
+    {% if analysis %}
+    <section class="detail-section" aria-labelledby="section-tldr">
+      <h2 class="section-label" id="section-tldr">TL;DR</h2>
+      <p>{{ analysis.tldr }}</p>
+    </section>
+
+    <section class="detail-section" aria-labelledby="section-changed">
+      <h2 class="section-label" id="section-changed">What changed</h2>
+      {% if analysis.what_changed %}
+      <ul>
+        {% for bullet in analysis.what_changed %}<li>{{ bullet }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p>Not stated in the source.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" aria-labelledby="section-why">
+      <h2 class="section-label" id="section-why">Why it matters to GUM</h2>
+      <p>{{ analysis.why_it_matters }}</p>
+    </section>
+
+    <section class="detail-section" aria-labelledby="section-action">
+      <h2 class="section-label" id="section-action">Recommended action</h2>
+      <p>{{ analysis.recommended_action }}</p>
+    </section>
+
+    <section class="detail-section" aria-labelledby="section-dates">
+      <h2 class="section-label" id="section-dates">Key dates</h2>
+      {% if analysis.key_dates %}
+      <ul class="date-list">
+        {% for item in analysis.key_dates %}
+        <li><span class="date-label">{{ item.label }}</span><span>{{ item.date }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Not stated in the source.</p>
+      {% endif %}
+    </section>
+
+    <section class="detail-section" aria-labelledby="section-evidence">
+      <h2 class="section-label" id="section-evidence">Evidence</h2>
+      {% if analysis.evidence_quotes %}
+        {% for quote in analysis.evidence_quotes %}
+        <blockquote class="evidence-quote">
+          “{{ quote }}”
+          <span class="evidence-source">
+            {% if analysis.evidence_basis.value == 'title' %}Verbatim from title (headline-only source){% else %}Verbatim from source text{% endif %}
+          </span>
+        </blockquote>
+        {% endfor %}
+      {% else %}
+      <p>No verbatim evidence was validated; this card needs human review before use.</p>
+      {% endif %}
+      <p class="evidence-foot">
+        <a href="{{ announcement.url }}" target="_blank" rel="noopener noreferrer">Open original source <span aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a>
+      </p>
+    </section>
+    {% else %}
+    <section class="detail-section">
+      <h2 class="section-label">Analysis pending</h2>
+      <p>This item was collected but has no analysis yet. Run collection again or check <a href="/sources">source status</a>.</p>
+    </section>
+    {% endif %}
+
+    <section class="detail-section" aria-labelledby="section-snapshot">
+      <details class="snapshot-details" {% if not announcement.raw_content %}open{% endif %}>
+        <summary id="section-snapshot">Original snapshot ({{ announcement.raw_content|length }} characters)</summary>
+        <pre class="snapshot-text">{{ announcement.raw_content if announcement.raw_content else 'No full text collected. This source is headline-only.' }}</pre>
+      </details>
+    </section>
+  </div>
+
+  <aside class="detail-rail" aria-label="Card facts and review">
+    {% if analysis %}
+    <section class="detail-section">
+      <h2 class="section-label">Triage</h2>
+      <ul class="meta-list">
+        <li><span class="meta-key">Relevance</span><span class="meta-val">{% if analysis.relevant %}Relevant{% else %}Ignored{% endif %} — {{ analysis.relevance_reason }}</span></li>
+        <li><span class="meta-key">Confidence</span><span class="meta-val">{{ '%.2f'|format(analysis.confidence) }}</span></li>
+        <li><span class="meta-key">Analyzer</span><span class="meta-val">{{ analysis.analysis_method.value|replace('_', ' ') }} · {{ analysis.model_name }}</span></li>
+        <li><span class="meta-key">Prompt</span><span class="meta-val">{{ analysis.prompt_version }}</span></li>
+        <li><span class="meta-key">First seen</span><span class="meta-val">{{ announcement.first_seen_at|format_datetime }}</span></li>
+        <li><span class="meta-key">Snapshot</span><span class="meta-val" title="{{ announcement.snapshot_hash }}">{{ announcement.snapshot_hash[:12] }}…</span></li>
+        <li><span class="meta-key">External ID</span><span class="meta-val">{{ announcement.external_id }}</span></li>
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="detail-section">
+      <h2 class="section-label">Source</h2>
+      <p class="small"><a href="{{ announcement.url }}" target="_blank" rel="noopener noreferrer">Open original source <span aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a></p>
+      <p class="muted small">{{ announcement.source.value }} · {{ announcement.doc_type|doc_type_label }}{% if announcement.language %} · {{ announcement.language }}{% endif %}</p>
+    </section>
+  </aside>
+</div>
+
+{% if reviews %}
+<section class="review-history" aria-labelledby="review-history-title">
+  <h2 id="review-history-title">Review history</h2>
+  {% for event in reviews %}
+  <div class="review-event">
+    <time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at|format_datetime }}</time>
+    <strong>{{ event.action.value|capitalize }}</strong>
+    <span>by {{ event.reviewer }}</span>
+    {% if event.note %}<span class="muted">— “{{ event.note }}”</span>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

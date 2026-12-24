@@ -1605,6 +1605,10 @@ h3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .metric:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .source-grid {
     grid-template-columns: 1fr;
   }

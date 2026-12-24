@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Alert digest{% endblock %}
+{% block content %}
+<section class="digest-head">
+  <div>
+    <p class="eyebrow">Alert digest · {{ view.days }}-day window</p>
+    <h1>What changed for GUM</h1>
+    <p class="digest-window">
+      {{ view.window_start|format_date }} – {{ view.window_end|format_date }}
+      · {{ view.counts.pending }} pending review
+      · <a href="{{ digest_url(30, view.selected_impact, view.selected_tag, view.query or None) }}">30 days</a>
+      / <a href="{{ digest_url(90, view.selected_impact, view.selected_tag, view.query or None) }}">90 days</a>
+    </p>
+  </div>
+  <div class="digest-tools">
+    <span class="mode-badge {% if mode_llm %}is-llm{% endif %}">{{ mode_label }}</span>
+    <a class="btn btn-secondary btn-sm" href="/digest.md?days={{ view.days }}">Download .md</a>
+  </div>
+</section>
+
+{% if not mode_llm %}
+<p class="mode-note">
+  Keyword-based fallback is active. Add <code>LLM_API_KEY</code> to <code>.env</code> for plain-English
+  summaries (including Chinese AMCM items) and calibrated ratings.
+</p>
+{% endif %}
+
+{% if view.total_announcements == 0 %}
+  <div class="empty-state">
+    <p class="eyebrow">Empty desk</p>
+    <h2>No announcements collected yet.</h2>
+    <p>Run a collection pass to pull public updates from IA, MPFA, SFC and AMCM, then come back to this digest.</p>
+    <div class="empty-actions">
+      <a class="btn btn-primary" href="/sources">Check source status</a>
+      <a class="btn btn-secondary" href="/archive">Open archive</a>
+    </div>
+  </div>
+{% else %}
+  <div class="metrics" role="group" aria-label="Digest counts in this window">
+    <a class="metric {% if not view.selected_impact %}is-selected{% endif %}" href="{{ digest_url(view.days, None, view.selected_tag, view.query or None) }}">
+      <span class="metric-label">All relevant</span>
+      <span class="metric-value">{{ view.counts.total_relevant }}</span>
+    </a>
+    <a class="metric metric-high {% if view.selected_impact == 'High' %}is-selected{% endif %}" href="{{ digest_url(view.days, 'High', view.selected_tag, view.query or None) }}">
+      <span class="metric-label">High</span>
+      <span class="metric-value">{{ view.counts.high }}</span>
+    </a>
+    <a class="metric metric-medium {% if view.selected_impact == 'Medium' %}is-selected{% endif %}" href="{{ digest_url(view.days, 'Medium', view.selected_tag, view.query or None) }}">
+      <span class="metric-label">Medium</span>
+      <span class="metric-value">{{ view.counts.medium }}</span>
+    </a>
+    <a class="metric metric-low {% if view.selected_impact == 'Low' %}is-selected{% endif %}" href="{{ digest_url(view.days, 'Low', view.selected_tag, view.query or None) }}">
+      <span class="metric-label">Low</span>
+      <span class="metric-value">{{ view.counts.low }}</span>
+    </a>
+    <a class="metric metric-unrated {% if view.selected_impact == 'Unrated' %}is-selected{% endif %}" href="{{ digest_url(view.days, 'Unrated', view.selected_tag, view.query or None) }}">
+      <span class="metric-label">Needs review</span>
+      <span class="metric-value">{{ view.counts.unrated }}</span>
+    </a>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-row">
+      <span class="filter-label">Level</span>
+      <a class="chip {% if not view.selected_impact %}is-active{% endif %}" href="{{ digest_url(view.days, None, view.selected_tag, view.query or None) }}">All</a>
+      {% for impact_value, label in [('High', 'High'), ('Medium', 'Medium'), ('Low', 'Low'), ('Unrated', 'Needs review')] %}
+      <a class="chip {% if view.selected_impact == impact_value %}is-active{% endif %}" href="{{ digest_url(view.days, impact_value, view.selected_tag, view.query or None) }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Tags</span>
+      <a class="chip {% if not view.selected_tag %}is-active{% endif %}" href="{{ digest_url(view.days, view.selected_impact, None, view.query or None) }}">All tags</a>
+      {% for tag_value in ['MPF', 'ORSO', 'Insurance & Benefits', 'Macau'] %}
+      <a class="chip {% if view.selected_tag == tag_value %}is-active{% endif %}" href="{{ digest_url(view.days, view.selected_impact, tag_value, view.query or None) }}">{{ tag_value }}</a>
+      {% endfor %}
+      <form class="search-form" method="get" action="/">
+        {% if view.days != 30 %}<input type="hidden" name="days" value="{{ view.days }}">{% endif %}
+        {% if view.selected_impact %}<input type="hidden" name="impact" value="{{ view.selected_impact }}">{% endif %}
+        {% if view.selected_tag %}<input type="hidden" name="tag" value="{{ view.selected_tag }}">{% endif %}
+        <label class="sr-only" for="digest-search">Search cards</label>
+        <input class="input search-input" id="digest-search" type="search" name="q" value="{{ view.query }}" placeholder="Search digest">
+        <button class="btn btn-secondary btn-sm" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+
+  {% if view.visible_count == 0 %}
+    {% if view.relevant_in_window == 0 %}
+      <div class="empty-state">
+        <p class="eyebrow">Nothing actionable</p>
+        {% if view.ignored_in_window > 0 %}
+          <h2>All {{ view.ignored_in_window }} item{% if view.ignored_in_window != 1 %}s{% endif %} in this window fell outside GUM's scope.</h2>
+          <p>They are stored with reasons in the archive. Widen the window to check for older updates.</p>
+        {% else %}
+          <h2>No relevant updates in this window.</h2>
+          <p>The sources responded, but nothing relevant was published in the last {{ view.days }} days.</p>
+        {% endif %}
+        <div class="empty-actions">
+          {% if view.days < 90 %}<a class="btn btn-primary" href="{{ digest_url(90, view.selected_impact, view.selected_tag, view.query or None) }}">Try 90 days</a>{% endif %}
+          <a class="btn btn-secondary" href="/archive">Open archive</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p class="eyebrow">No match</p>
+        <h2>No cards match these filters.</h2>
+        <p>{{ view.relevant_in_window }} relevant item{% if view.relevant_in_window != 1 %}s{% endif %} exist in this window; clear the filter to see them.</p>
+        <div class="empty-actions">
+          <a class="btn btn-primary" href="{{ digest_url(view.days, None, None, None) }}">Clear filters</a>
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    {% for group in view.groups %}
+    <section class="group group-{{ group.impact.value|lower }}" aria-labelledby="group-{{ group.impact.value|lower }}">
+      <div class="group-head">
+        <h2 class="group-title" id="group-{{ group.impact.value|lower }}">{{ group.title }}</h2>
+        <span class="group-count">{{ group.count }} item{% if group.count != 1 %}s{% endif %}</span>
+      </div>
+      <div class="card-stack">
+        {% for card in group.cards %}
+          {% set analysis = card.analysis %}
+          {% set announcement = card.announcement %}
+          {% include "partials/digest_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  {% endif %}
+
+  <p class="muted small">
+    Digest excludes ignored and rejected items. Showing {{ view.visible_count }} of {{ view.relevant_in_window }} relevant item{% if view.relevant_in_window != 1 %}s{% endif %} in this window · {{ view.total_announcements }} item{% if view.total_announcements != 1 %}s{% endif %} in the archive.
+    <a href="/archive">Browse archive</a>.
+  </p>
+{% endif %}
+{% endblock %}

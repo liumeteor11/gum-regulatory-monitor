@@ -292,21 +292,32 @@ def _extract_key_dates(text: str) -> list[KeyDate]:
     return [KeyDate(label="Date mentioned in source", date=value) for value in found]
 
 
+def _clip_quote(text: str, limit: int = 260) -> str:
+    """Keep a verbatim prefix, cutting at a word boundary rather than mid-word."""
+    clean = collapse_whitespace(text)
+    if len(clean) <= limit:
+        return clean
+    cut = clean[:limit]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:")
+
+
 def _evidence_quotes(
     title: str, content: str, sentences: list[str]
 ) -> tuple[list[str], EvidenceBasis]:
     if content.strip():
         chosen = _best_sentences(sentences, count=2)
         if not chosen:
-            chosen = [collapse_whitespace(content)[:240]]
+            chosen = [content]
         quotes: list[str] = []
         for sentence in chosen:
-            quote = sentence.strip()[:240].strip()
+            quote = _clip_quote(sentence)
             if quote and quote not in quotes:
                 quotes.append(quote)
         if quotes:
             return quotes[:3], EvidenceBasis.CONTENT
-    return [title.strip()[:240]], EvidenceBasis.TITLE
+    return [_clip_quote(title)], EvidenceBasis.TITLE
 
 
 class HeuristicAnalyzer:
