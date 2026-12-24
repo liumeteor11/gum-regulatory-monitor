@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | T7 evidence complete; GitHub delivery fields updated at T8 |
+| **Status** | T0–T7 verified; T8 local delivery complete — GitHub push pending authentication |
 | **Date** | 2026-12-25 (HKT) |
-| **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (see final delivery note) |
+| **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (target public repo; push pending valid GitHub auth) |
 | **Scope** | PRD v0.5 vertical slice — Part 3 prototype |
 | **Evidence owner** | AI execution under user-confirmed Technical Contract v0.1 |
 
@@ -34,6 +34,7 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 |---|---|
 | `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (35 source files), 116 unit/integration/web tests, compileall |
 | `python scripts/e2e.py` | **PASS** — 48 browser assertions; Chromium; seeded temp DB; desktop 1280×900 + mobile 390×844; screenshots saved |
+| Fresh-clone smoke (commit `762cdb5`) | **PASS** — cloned to a temp dir, created a clean `.venv`, `pip install -r requirements-dev.txt` succeeded, `python scripts/check.py` passed 116 tests (one third-party Starlette/anyio deprecation warning, no failures) |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
@@ -175,6 +176,7 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] Digest, detail, archive, sources and Markdown export demonstrate the five Part 3 bullets.
 - [x] Approve/Reject/Reopen persists with append-only audit; ignored stored/searchable, excluded from digest.
 - [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree.
+- [x] Fresh clone + clean venv install + `check.py` passes (commit `762cdb5`).
 - [x] Evidence screenshots reviewed; defects fixed; no secrets/DB/venv tracked.
-- [ ] Remote GitHub `main` SHA equals local `HEAD`; tag pushed — **finalized in T8 delivery**.
+- [ ] Remote GitHub `main` SHA equals local `HEAD`; tag pushed — **blocked on valid GitHub authentication in this environment** (no `gh` CLI; `GITHUB_TOKEN` returns HTTP 401; no stored Git credential). Run the push steps in `docs/ENGINEERING_SETUP.md` §8 once authenticated, then verify remote SHA.
 - [x] Known limitations stated plainly above.
