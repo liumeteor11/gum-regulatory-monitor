@@ -38,15 +38,16 @@ def make_announcement(
     first_seen_at: datetime | None = datetime(2026, 12, 20, 9, 0, tzinfo=UTC),
     language: str = "en",
     doc_type: DocType = DocType.CIRCULAR,
-    url: str = "https://example.org/announcements/ext-1",
+    url: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> Announcement:
     effective = content.strip() if content.strip() else title
+    resolved_url = url or f"https://example.org/announcements/{external_id}"
     return Announcement(
         id=str(uuid4()),
         source=source,
         external_id=external_id,
-        url=url,
+        url=resolved_url,
         title=title,
         published_at=published_at,
         first_seen_at=first_seen_at or datetime(2026, 12, 20, 9, 0, tzinfo=UTC),
@@ -54,7 +55,7 @@ def make_announcement(
         doc_type=doc_type,
         raw_content=content,
         content_hash=content_hash(effective),
-        snapshot_hash=snapshot_hash(title, content, url),
+        snapshot_hash=snapshot_hash(title, content, resolved_url),
         metadata=metadata or {},
     )
 
