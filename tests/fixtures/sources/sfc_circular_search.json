@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "refNo": "26EC87",
+      "lang": "EN",
+      "title": "Circular to intermediaries, SFC-licensed virtual asset service providers and associated entities – \r\nReporting and notification of cybersecurity incidents",
+      "releasedDate": "2026-12-21T17:05:17.233",
+      "postDocType": 110,
+      "postDocSubtype": 103,
+      "appendixDocList": [],
+      "publicUrl": "intermediaries/supervision/doc?refNo=26EC87"
+    },
+    {
+      "refNo": "26EC86",
+      "lang": "EN",
+      "title": "Circular to licensed corporations, SFC-licensed virtual asset service providers and associated entities – Protection of client information and handling of data breaches",
+      "releasedDate": "2026-12-15T15:50:52.097",
+      "postDocType": 110,
+      "postDocSubtype": 103,
+      "appendixDocList": [],
+      "publicUrl": "intermediaries/supervision/doc?refNo=26EC86"
+    },
+    {
+      "refNo": "26EC84",
+      "lang": "EN",
+      "title": "Circular to intermediaries\r\nInfrastructure migration of HKEX Access Management Portal for ECP\r\n",
+      "releasedDate": "2026-12-11T17:05:57.164",
+      "postDocType": 150,
+      "postDocSubtype": 103,
+      "appendixDocList": [],
+      "publicUrl": "doc?refNo=26EC84"
+    }
+  ],
+  "total": 976
+}

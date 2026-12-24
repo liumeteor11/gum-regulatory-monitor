@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "newsRefNo": "26PR212",
+      "lang": "EN",
+      "title": "New speech by Kelvin Wong: Speech at the ceremony of HKEJ’s Listed Company Awards of Excellence 2026",
+      "newsExtLink": null,
+      "newsType": "GN",
+      "issueDate": "2026-12-10T16:10:23.839",
+      "creationTime": null,
+      "modificationTime": "2026-12-10T16:10:24"
+    },
+    {
+      "newsRefNo": "26PR210",
+      "lang": "EN",
+      "title": "SFC bans Xu Tao for 21 months",
+      "newsExtLink": null,
+      "newsType": "EF",
+      "issueDate": "2026-12-09T16:30:42.897",
+      "creationTime": null,
+      "modificationTime": "2026-12-09T16:43:32"
+    },
+    {
+      "newsRefNo": "26PR211",
+      "lang": "EN",
+      "title": "New speech by Kelvin Wong: Panel Moderator’s Remarks at 2026 Global Forum on Private Pensions",
+      "newsExtLink": null,
+      "newsType": "GN",
+      "issueDate": "2026-12-09T15:02:27.377",
+      "creationTime": null,
+      "modificationTime": "2026-12-09T15:02:27"
+    },
+    {
+      "newsRefNo": "26PR209",
+      "lang": "EN",
+      "title": "Market Misconduct Tribunal bans Sir Dickson Poon from listed company management and securities trading for three years over insider dealing and disclosure breaches",
+      "newsExtLink": null,
+      "newsType": "EF",
+      "issueDate": "2026-12-08T19:32:25.506",
+      "creationTime": null,
+      "modificationTime": "2026-12-08T19:32:26"
+    },
+    {
+      "newsRefNo": "26PR208",
+      "lang": "EN",
+      "title": "SFC suspends dealings in ContiOcean shares over suspected IPO rigging",
+      "newsExtLink": null,
+      "newsType": "EF",
+      "issueDate": "2026-12-07T16:33:19.858",
+      "creationTime": null,
+      "modificationTime": "2026-12-10T17:18:04"
+    }
+  ],
+  "total": 5391
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Protocol
 
 from app.domain.models import (
@@ -21,7 +22,9 @@ class SourceAdapter(Protocol):
     source: Source
     watch_url: str
 
-    def fetch(self, limit: int, days: int) -> list[RawAnnouncement]: ...
+    def fetch(
+        self, limit: int, days: int, now: datetime | None = None
+    ) -> list[RawAnnouncement]: ...
 
 
 class Analyzer(Protocol):

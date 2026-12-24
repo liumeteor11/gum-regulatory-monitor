@@ -1,0 +1,17 @@
+{
+  "refNo": "26EC87",
+  "lang": "EN",
+  "postDocType": 110,
+  "postDocSubtype": 103,
+  "deptCode": "IS",
+  "releasedDate": "2026-12-21T17:05:17.233",
+  "title": "Circular to intermediaries, SFC-licensed virtual asset service providers and associated entities – \r\nReporting and notification of cybersecurity incidents",
+  "html": "<div>\n <ol>\n  <li>\n   <p>The Securities and Futures Commission (SFC) reminds all intermediaries, SFC-licensed virtual asset service providers and their associated entities (collectively, “licensed or registered firms”) to notify the SFC immediately upon identifying a reportable cybersecurity incident, whether actual or suspected. Paragraphs 6 to 9 of this circular set out what to report, when and how to report it, and what information to provide. Paragraph 11 explains when to notify affected clients and what to tell them.</p>\n   <p><strong>Background</strong></p>\n  </li>\n  <li>\n   <p>A cybersecurity incident is any event, actual or suspected, in which a person acting without authority gains access to, intrudes into, manipulates, misuses or disrupts a firm’s networks, systems or information, a client’s account with the firm, or client assets held or controlled by the firm<sup>1</sup>. Misuse of a client’s account includes carrying out unauthorised transactions in the account, such as trades, withdrawals or transfers, or making unauthorised changes to client particulars.</p>\n  </li>\n  <li>\n   <p>The SFC has set out the reporting requirements for cybersecurity incidents under, amongst other things:</p>\n   <ul>\n    <li>\n     <p>paragraph 12.5 of the Code of Conduct and paragraph 16.7 of the VATP Guidelines<sup>2</sup> which require the reporting of material failure, error or defect in the operation or functioning of its trading, accounting, clearing or settlement systems; and</p>\n    </li>\n    <li>\n     <p>various circulars<sup>3</sup>, which require the reporting of hacking incidents and data breaches, etc.</p>\n    </li>\n   </ul>\n   <p>However, it has come to the SFC’s attention that some licensed or registered firms failed to report cybersecurity incidents, or failed to report them immediately. These firms either considered the incidents immaterial or concluded that reporting was not required because the incidents did not disrupt services. The absence of service disru",
+  "emailBody": "The Securities and Futures Commission (SFC) posted a circular on its website today. It is about:\r\n\r\nCircular to intermediaries, SFC-licensed virtual asset service providers and associated entities – Reporting and notification of cybersecurity incidents\r\n\r\n<document link> \r\n\r\nNote: Please do not reply directly to the sender. For inquiries, please contact your case officers-in-charge.",
+  "documentLinkUrl": null,
+  "faxFileKeySeq": 13311,
+  "appendixDocList": [],
+  "creationTime": "2026-12-21T17:05:17.233",
+  "modificationTime": "2026-12-21T17:05:17",
+  "publicUrl": "doc?refNo=26EC87"
+}
