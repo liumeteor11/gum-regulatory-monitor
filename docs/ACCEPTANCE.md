@@ -35,7 +35,7 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 |---|---|
 | `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (38 source files), 169 unit/integration/web tests, compileall |
 | `python scripts/e2e.py` | **PASS** — 57 browser assertions; Chromium; seeded temp DB; desktop 1280×900 + mobile 390×844; includes settings preset/validation/encrypted save/remove; screenshots saved |
-| Fresh-clone smoke | **PASS** (baseline commit `762cdb5`; re-run after T9 changes in final gate — see delivery commit) — clean `.venv`, `pip install -r requirements-dev.txt` succeeded, `python scripts/check.py` passed |
+| Fresh-clone smoke (commit `307e904`, after T9) | **PASS** — cloned to a temp dir, created a clean `.venv`, `pip install -r requirements-dev.txt` (including `cryptography`) succeeded, `python scripts/check.py` passed 169 tests (one third-party Starlette/anyio deprecation warning, no failures) |
 | GitHub remote delivery | **PASS** — public repo created; `main` + tag `part3-prototype-v1` pushed; `git ls-remote origin` verified remote `main` equals local `HEAD`; GitHub Actions CI workflow passed on the pushed commits |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
