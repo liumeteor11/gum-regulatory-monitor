@@ -9,3 +9,4 @@ pypdf==6.21.4
 openai==2.36.0
 python-multipart==0.0.30
 python-dotenv==1.2.2
+cryptography==50.0.2

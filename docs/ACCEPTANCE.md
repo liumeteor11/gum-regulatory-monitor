@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | T0–T8 complete; GitHub remote verified |
+| **Status** | T0–T9 complete (Part 3 + encrypted LLM settings extension); GitHub remote updated in delivery commit |
 | **Date** | 2026-12-25 (HKT) |
 | **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (public) · tag `part3-prototype-v1` |
-| **Scope** | PRD v0.5 vertical slice — Part 3 prototype |
-| **Evidence owner** | AI execution under user-confirmed Technical Contract v0.1 |
+| **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9 encrypted LLM settings (Technical Contract v0.2 addendum) |
+| **Evidence owner** | AI execution under user-confirmed Technical Contract v0.1 + v0.2 addendum |
 
 > Rule: only what was actually run or viewed is marked verified. Unverified items are listed in §7.
 
@@ -23,6 +23,7 @@
 | Produce an alert digest (email, Teams or simple page) | Digest page with impact groups, filters, counts, empty states; card detail; searchable archive; sources/runs; Markdown export `/digest.md` | Web tests + E2E + visual review; screenshots in `docs/evidence/screenshots/` | **Verified** |
 | Human review / audit (PRD §5.6, lightweight prototype scope) | Approve / Reject / Reopen with note (reject requires note); append-only review history; ignored items excluded | Unit tests + web tests + E2E approve/reject/reopen flows | **Verified** |
 | Idempotent collection, failure isolation, persistence | Unique `(source, external_id)`, content-hash skip, per-source error isolation, SQLite reopen test | Integration tests; live second run: 0 new / 0 analysed; run 1 first live: 25 new / 25 analysed | **Verified** |
+| T9 — LLM settings UI, ChatGPT / DeepSeek presets, test connection, encrypted save, errors | `/settings` page, `LLMConfigService`, `FernetSecretBox`, `OpenAICompatibleTester`, schema v2 `llm_config`, env fallback, runtime analyzer resolution | 53 new tests (169 total), 9 new E2E assertions (57 total), real OpenAI SDK path vs local mock server (success + 401), settings screenshots, DB ciphertext check | **Verified (live provider call awaits user key)** |
 
 ---
 
@@ -32,20 +33,21 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 
 | Command | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (35 source files), 116 unit/integration/web tests, compileall |
-| `python scripts/e2e.py` | **PASS** — 48 browser assertions; Chromium; seeded temp DB; desktop 1280×900 + mobile 390×844; screenshots saved |
-| Fresh-clone smoke (commit `762cdb5`) | **PASS** — cloned to a temp dir, created a clean `.venv`, `pip install -r requirements-dev.txt` succeeded, `python scripts/check.py` passed 116 tests (one third-party Starlette/anyio deprecation warning, no failures) |
+| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (38 source files), 169 unit/integration/web tests, compileall |
+| `python scripts/e2e.py` | **PASS** — 57 browser assertions; Chromium; seeded temp DB; desktop 1280×900 + mobile 390×844; includes settings preset/validation/encrypted save/remove; screenshots saved |
+| Fresh-clone smoke | **PASS** (baseline commit `762cdb5`; re-run after T9 changes in final gate — see delivery commit) — clean `.venv`, `pip install -r requirements-dev.txt` succeeded, `python scripts/check.py` passed |
 | GitHub remote delivery | **PASS** — public repo created; `main` + tag `part3-prototype-v1` pushed; `git ls-remote origin` verified remote `main` equals local `HEAD`; GitHub Actions CI workflow passed on the pushed commits |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
-Test inventory (116 passing):
+Test inventory (169 passing):
 
 - Domain & text: word caps, tag derivation, evidence normalisation, hashing, Unrated rules, title-only exceptions.
-- Repository: upsert/dedupe/update, latest analysis, append-only reviews, source runs, reopen persistence, newer-schema failure.
+- Repository & migration: upsert/dedupe/update, latest analysis, append-only reviews, source runs, reopen persistence, newer-schema failure, **v1→v2 migration with data preservation**, `llm_config` CRUD.
 - Sources: fixture parsers for IA RSS, MPFA HTML (+ PDF failure path), SFC search/detail/partial failure, AMCM JSON; HTTP allowlist/retry/403/redirect/size/JSON tests.
 - Analyzers: heuristic determinism and degraded Chinese mode; LLM valid/repair/fallback/timeout/evidence/confidence tests (fake client, no network).
 - Services: collect pipeline idempotency/change detection/failure isolation/recovery; digest grouping/filters/Markdown; archive filters/pagination; review rules; source health.
+- **LLM settings (53 new tests)**: Fernet roundtrip/key-file/env-key/invalid-key errors; provider presets/order; Base URL/provider/model validation; encrypted save; blank-key retention; env fallback/precedence; corrupt-key detection/recovery; runtime resolution saved > env > heuristic + analyzer construction; connection tester success/empty choices and 401/403/404/429/400/timeout/connection/500 mapping without key leakage; settings web flows (save/test/remove/env/corrupt/validation/no key in HTML or DB plaintext).
 - Web: digest/detail/archive/sources/run/review routes, empty states, XSS escaping, 422 validation, 404s.
 
 ---
@@ -100,7 +102,7 @@ location: /sources?flash=Collection+finished%3A+4%2F4+sources+healthy%2C+0+new+i
 | No FastAPI/Starlette/SQLite/httpx/openai/bs4/Jinja imports in `app/domain/**` or `app/application/**` | `grep` returned none |
 | `app/web/**` does not import `infrastructure.db` or `infrastructure.repositories` | `grep` returned none |
 | `app/infrastructure/sources/**` does not import analyzers or repositories | `grep` returned none |
-| Only `app/infrastructure/analyzers/llm.py` imports `openai` | one match |
+| Only `app/infrastructure/analyzers/llm.py` and `app/infrastructure/llm_tester.py` import `openai` | two matches |
 | Templates contain no inline `style=` attributes | `grep` returned none |
 | No emoji in templates/CSS/docs | scan returned none |
 | No secrets in tracked files (`.env` ignored; `.env.example` has names only) | verified at T8 gate |
@@ -120,6 +122,8 @@ location: /sources?flash=Collection+finished%3A+4%2F4+sources+healthy%2C+0+new+i
 | `sources-desktop.png` | E2E sources: 2 healthy, 1 error with message, 1 never run, runs table, rating legend |
 | `digest-mobile.png`, `sources-mobile.png`, `archive-mobile.png` | 390×844 responsive states |
 | `live-digest-desktop.png`, `live-detail-desktop.png`, `live-sources-desktop.png`, `live-archive-desktop.png`, `live-digest-mobile.png` | Real live collection output (25 items, heuristic mode, all 4 sources healthy) |
+| `settings-desktop.png`, `settings-error-desktop.png`, `settings-mobile.png` | Live Settings page: default heuristic state, provider switch to DeepSeek with auto-filled URL/model, missing-key validation error, 390 px layout |
+| `settings-saved-desktop.png` | E2E saved state: encrypted DeepSeek config, LLM analysis mode, key absent from form, remove action |
 
 **Defects found in visual review and fixed:**
 
@@ -132,10 +136,20 @@ location: /sources?flash=Collection+finished%3A+4%2F4+sources+healthy%2C+0+new+i
 **Manual checks performed:**
 
 - Browser walkthrough of digest → detail → approve with note → reload → reject without note (422 error) → reject with note → archive search → sources → mobile viewport.
-- E2E asserts no horizontal overflow at 390 px on digest, sources and archive.
-- No external asset requests from pages (system fonts, local CSS/JS/SVG only).
+- Settings walkthrough: provider select auto-fills DeepSeek Base URL/model/hint; saving without a key shows the branded 422 error; save with a key succeeds with key absent from HTML; remove restores heuristic mode; mobile Settings has no horizontal overflow.
+- E2E asserts no horizontal overflow at 390 px on digest, sources, archive and settings.
+- No external asset requests from pages (system fonts, local CSS/JS/SVG only); outbound traffic only on explicit Test connection.
 
-**Not manually verified:** full keyboard-only walkthrough, screen-reader pass, Firefox/WebKit rendering, print stylesheet. See §7.
+### LLM settings (T9) real-SDK probe
+
+Because no real provider key was available, the default `OpenAICompatibleTester` (real `openai` SDK, not a fake) was exercised against a local OpenAI-compatible HTTP mock on 127.0.0.1:
+
+- Success case: HTTP 200 chat completion → `ok=True`, `"Connection successful — mock-model responded in 9839 ms."`
+- Auth failure: HTTP 401 → `ok=False`, `"Authentication failed for the custom endpoint (HTTP 401): the API key was rejected. Check that the key is valid and active."`
+
+Encryption check (integration test): persisted `api_key_encrypted` differs from the plaintext and does not contain it; `FernetSecretBox` decrypts it back; page HTML and response bodies never contain the submitted key; `data/.secret_key` and `.env` are gitignored/tracked-file scans confirm no secrets.
+
+**Not manually verified:** a real ChatGPT/DeepSeek network call with a live key (pending user key in `/settings`), full keyboard-only walkthrough, screen-reader pass, Firefox/WebKit rendering, print stylesheet. See §7.
 
 ---
 
@@ -154,7 +168,8 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 
 | Item | Status / reason | Impact |
 |---|---|---|
-| Live LLM analysis call | **Not verified live** — no `LLM_API_KEY` in this environment. LLM path is covered by fake-client unit tests (valid JSON, one repair retry, schema failure fallback, timeout fallback, evidence/confidence downgrade) | Live demo runs in heuristic mode; English sources get extractive summaries; AMCM Chinese items stay `Unrated — needs review`. Set `LLM_API_KEY` in `.env` for full plain-English summaries and calibrated ratings |
+| Live LLM analysis call | **Not verified against a real provider yet** — no real provider key was provided. The Settings page is implemented; the real OpenAI SDK connection test and LLM analysis path are covered by unit tests, a local OpenAI-compatible mock (success + 401), and fake-client LLM validation/repair/fallback tests | Until you enter a real key in `/settings` and save, the app stays in heuristic mode (Chinese AMCM items show `Unrated — needs review`). After saving, the next `Run collection` / `collect --reanalyze` uses real LLM analysis, enabling Part 4 |
+| LLM settings access control | `/settings` has no login in the prototype (consistent with the no-auth review form) | Local demo only; production should put settings behind admin auth/RBAC and keep `APP_SECRET_KEY` in a secret manager |
 | IA full text | Cloudflare blocks plain HTTP; only official RSS headlines are used | Summaries/evidence are title-only; `evidence_basis=title` shown on the card |
 | MPFA coverage | One watch page (circulars to MPF intermediaries) in the prototype, not the full ~20-page set | Sparse recent volume (1 item in 90 days at run time); no ORSO-specific page yet |
 | AMCM coverage | API returns latest 5 items per category; Chinese content | Backtest coverage limited; no full archive paging |
@@ -176,8 +191,9 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] All 4 adapters implemented; live run 4/4 healthy; failure isolation and zero-item error tested.
 - [x] Digest, detail, archive, sources and Markdown export demonstrate the five Part 3 bullets.
 - [x] Approve/Reject/Reopen persists with append-only audit; ignored stored/searchable, excluded from digest.
-- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree.
-- [x] Fresh clone + clean venv install + `check.py` passes (commit `762cdb5`).
+- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (169 tests, 57 E2E assertions).
+- [x] Fresh clone + clean venv install + `check.py` passes (baseline commit `762cdb5`; re-run for T9 delivery).
 - [x] Evidence screenshots reviewed; defects fixed; no secrets/DB/venv tracked.
-- [x] Remote GitHub `main` SHA equals local `HEAD`; tag `part3-prototype-v1` pushed and verified — public repo at `https://github.com/liumeteor11/gum-regulatory-monitor`.
+- [x] T9: `/settings` supports ChatGPT/OpenAI + DeepSeek presets, test connection, encrypted save, clear errors, env fallback and removal; key plaintext never rendered/logged; v1→v2 migration preserves data.
+- [x] Remote GitHub `main` SHA equals local `HEAD`; tag `part3-prototype-v1` pushed and verified — public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (re-verified after T9 push).
 - [x] Known limitations stated plainly above.

@@ -10,10 +10,13 @@ from app.domain.models import (
     AnalysisResult,
     Announcement,
     CardView,
+    ConnectionTestResult,
+    EffectiveLLMConfig,
     RawAnnouncement,
     ReviewEvent,
     Source,
     SourceRun,
+    StoredLLMConfig,
     UpsertOutcome,
 )
 
@@ -55,3 +58,21 @@ class AnnouncementRepository(Protocol):
     def list_source_runs(self, limit: int = 20) -> list[SourceRun]: ...
 
     def latest_source_run(self, source: Source) -> SourceRun | None: ...
+
+
+class LLMConfigRepository(Protocol):
+    def get_llm_config(self) -> StoredLLMConfig | None: ...
+
+    def save_llm_config(self, config: StoredLLMConfig) -> StoredLLMConfig: ...
+
+    def delete_llm_config(self) -> None: ...
+
+
+class SecretCipher(Protocol):
+    def encrypt(self, plaintext: str) -> str: ...
+
+    def decrypt(self, token: str) -> str: ...
+
+
+class LLMConnectionTester(Protocol):
+    def test(self, config: EffectiveLLMConfig) -> ConnectionTestResult: ...

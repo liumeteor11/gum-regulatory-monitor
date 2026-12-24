@@ -18,11 +18,13 @@ from app.domain.models import (
     Geography,
     Impact,
     KeyDate,
+    LLMProvider,
     ReviewDecision,
     ReviewEvent,
     Source,
     SourceRun,
     SourceRunStatus,
+    StoredLLMConfig,
     UpsertOutcome,
 )
 from app.domain.timeutil import ensure_utc, parse_iso_utc
@@ -446,3 +448,49 @@ class SqliteRepository:
                 (source.value,),
             ).fetchone()
         return _source_run_from_row(row) if row is not None else None
+
+    # ----- encrypted LLM configuration -----
+
+    def get_llm_config(self) -> StoredLLMConfig | None:
+        with self.db.connection() as conn:
+            row = conn.execute("SELECT * FROM llm_config WHERE id = 1").fetchone()
+        if row is None:
+            return None
+        return StoredLLMConfig(
+            provider=LLMProvider(row["provider"]),
+            base_url=row["base_url"],
+            model=row["model"],
+            api_key_encrypted=row["api_key_encrypted"],
+            updated_at=_dt_required(row["updated_at"]),
+        )
+
+    def save_llm_config(self, config: StoredLLMConfig) -> StoredLLMConfig:
+        with self.db.connection() as conn:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO llm_config (
+                        id, provider, base_url, model, api_key_encrypted, updated_at
+                    )
+                    VALUES (1, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        provider = excluded.provider,
+                        base_url = excluded.base_url,
+                        model = excluded.model,
+                        api_key_encrypted = excluded.api_key_encrypted,
+                        updated_at = excluded.updated_at
+                    """,
+                    (
+                        config.provider.value,
+                        config.base_url,
+                        config.model,
+                        config.api_key_encrypted,
+                        _dt_to_db(config.updated_at),
+                    ),
+                )
+        return config
+
+    def delete_llm_config(self) -> None:
+        with self.db.connection() as conn:
+            with conn:
+                conn.execute("DELETE FROM llm_config WHERE id = 1")

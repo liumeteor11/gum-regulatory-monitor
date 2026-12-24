@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Proposed for confirmation — no implementation until approved |
-| **Version** | 0.1 |
+| **Status** | Implemented — v0.2 adds encrypted LLM settings |
+| **Version** | 0.2 |
 | **Date** | 2026-12-25 |
 | **Sources of truth** | `PRD_Regulatory_Update_Monitor_v0.5` (§5, Appendix A) and Part 2 proposed flowchart |
 | **Scope** | Part 3 working prototype only — a vertical slice of PRD v1 |
@@ -300,3 +300,64 @@ All adapters return `list[RawAnnouncement]`. Public endpoints only; no login, no
 | §5.6 human review + audit trail | Review events + history; no auth/rota | Partial (lightweight) |
 | §6 NFRs | Audit provenance, allowlist, tests, deterministic gate | Partial (no production ops) |
 | Appendix A edge cases | Table §8 | In scope for prototype paths |
+
+---
+
+## Addendum (v0.2, 2026-12-25) — Encrypted LLM Settings
+
+This addendum extends §4 (now schema **v2**) and §6 (provider selection) with the in-app LLM configuration page requested for the Part 4 backtest. Everything else in this contract remains in force.
+
+### A1. Domain, ports and provider presets
+
+- New domain value objects: `LLMProvider` (`openai`, `deepseek`, `custom`), `StoredLLMConfig` (`provider`, `base_url`, `model`, `api_key_encrypted`, `updated_at`), `EffectiveLLMConfig` (`api_key` with `repr=False`), `ConnectionTestResult` (`ok`, `message`, `latency_ms`, `model`).
+- New ports: `LLMConfigRepository` (`get_llm_config`, `save_llm_config`, `delete_llm_config`), `SecretCipher` (`encrypt`, `decrypt`), `LLMConnectionTester` (`test`).
+- Presets (`app/application/llm_config.py`), in priority order:
+  - **ChatGPT / OpenAI** — `https://api.openai.com/v1`; suggested models `gpt-4o-mini` (default), `gpt-4.1-mini`, `gpt-4o`.
+  - **DeepSeek** — `https://api.deepseek.com/v1`; suggested models `deepseek-chat` (default), `deepseek-reasoner`.
+  - **Custom (OpenAI-compatible)** — Base URL + model supplied by the user.
+- Provider validation is server-side; `LLMProvider` values only. Base URL must be `https://` (plain `http://` allowed only for `localhost`, `127.0.0.1`, `::1`), include a host, and exclude credentials, query strings and fragments. Trailing slashes are normalised away.
+
+### A2. Schema v2 and encryption
+
+- `SCHEMA_VERSION = 2`; `MIGRATION_2` adds:
+  - `llm_config(id INTEGER PRIMARY KEY CHECK (id = 1), provider TEXT NOT NULL, base_url TEXT NOT NULL, model TEXT NOT NULL, api_key_encrypted TEXT NOT NULL, updated_at TEXT NOT NULL)`.
+- v1 databases migrate to v2 on startup without touching existing rows (integration-tested with a pre-existing announcement). A database newer than v2 still fails fast.
+- `FernetSecretBox` (`app/infrastructure/secrets.py`) encrypts API keys with Fernet (AES-128-CBC + HMAC). Key source: `APP_SECRET_KEY` env var if set, otherwise a local file at `SECRET_KEY_PATH` (default `data/.secret_key`, auto-generated with `0600` where supported, gitignored). Invalid keys raise actionable errors without exposing key material.
+- Plaintext API keys are never persisted, logged, returned in API/HTML, or included in exceptions. A failed decrypt (wrong/rotated secret key) raises a clear configuration error; `view()` reports it and `effective()` raises `LLMConfigError`.
+
+### A3. Service rules (`LLMConfigService`)
+
+- **Save:** validate provider/URL/model; if `api_key` is non-blank, encrypt and replace; if blank, keep the existing ciphertext only after verifying it still decrypts (first save with blank key → error "API key is required for the first save."); no partial writes.
+- **Test connection:** validate provider/URL/model; use submitted key, or the saved decrypted key when blank; never save; return `ConnectionTestResult` (validation failures become `ok=False` messages). Testing never echoes the key; the HTML form clears the key field after any re-render.
+- **Clear:** delete the single row; environment fallback then applies.
+- **Effective resolution (pipeline/CLI):** saved `llm_config` (decrypted) → environment `LLM_*` config → `HeuristicAnalyzer`. If a saved row exists but cannot be decrypted, resolution raises internally and `bootstrap.resolve_runtime_llm_config` falls back to the environment config (if valid) and returns an error string for logging; with no environment config it falls back to heuristic. The UI reflects this exact mode and shows the recovery message.
+- **Provider inference for env fallback:** host `api.openai.com`/`*.openai.com` → `openai`; host containing `deepseek` → `deepseek`; otherwise `custom`.
+- **Cache invalidation:** saving or removing settings in the web app sets `app.state.collect_service = None`, so the next `/run` rebuilds the analyzer with the new configuration. CLI builds fresh per invocation.
+
+### A4. Connection tester and error mapping
+
+`OpenAICompatibleTester` (`app/infrastructure/llm_tester.py`) creates an OpenAI-compatible client from the effective config (timeout 20 s, `max_retries=0`) and sends one tiny chat completion (`max_tokens=16`, no sampling parameters). Success requires at least one choice; no API key is logged.
+
+| Failure | User-facing message (concise, key never echoed) |
+|---|---|
+| HTTP 401 `AuthenticationError` | Authentication failed for {provider} (HTTP 401): the API key was rejected. Check that the key is valid and active. |
+| HTTP 403 `PermissionDeniedError` | Access denied for {provider} (HTTP 403): this key cannot use the selected model or endpoint. |
+| HTTP 404 `NotFoundError` | Endpoint or model not found for {provider} (HTTP 404): check Base URL and model. + provider-specific URL/model hint |
+| HTTP 429 `RateLimitError` | Rate limit or quota exceeded for {provider} (HTTP 429): check plan, billing or usage limits. |
+| HTTP 400 `BadRequestError` | {provider} rejected the request (HTTP 400): check model name / chat-completions support. |
+| Timeout / connection error | Did not respond in time / could not connect: check Base URL, DNS, proxy or network. |
+| Other `APIStatusError` / unexpected | HTTP status or exception type only; no key or raw provider payload. |
+
+### A5. Web routes and UI
+
+- `GET /settings`, `POST /settings` (save, PRG with flash, 422 on validation error), `POST /settings/test` (render result, no save), `POST /settings/delete` (PRG). Settings nav item added on every page; `_base_context` derives `mode_label`, `mode_llm` and `mode_note` from the effective LLM config so Digest/Sources stay consistent.
+- Form fields: `provider`, `base_url`, `model`, `api_key` (password input, never pre-filled). Provider presets auto-fill Base URL/model/datalist/hint via progressive-enhancement JS; all server-side validation and submission work without JS.
+- UX states: not configured (heuristic), environment fallback, saved encrypted config, unreadable saved key with recovery guidance, save validation error, connection test success/failure, removed config.
+- Visual and acceptance criteria are specified in `PAGE_DESIGN.md` §7 and §10.
+
+### A6. Tests and evidence
+
+- Unit: Fernet roundtrip/key-file/env-key/invalid-key errors; provider presets; URL/provider/model validation; encrypted save; blank-key retention; env fallback/precedence; corrupt-key detection and recovery; connection tester success/empty choices/all error mappings without secret leakage.
+- Integration: v1→v2 migration preserving data; repository CRUD; runtime resolution (saved > env > heuristic, corrupt fallback); analyzer construction from decrypted config; web Settings flows (save/test/delete/env/corrupt/validation/no key in HTML or DB plaintext).
+- E2E: opens Settings, switches to DeepSeek preset and verifies auto-filled URL/model, checks missing-key validation, saves an encrypted fake key and verifies mode switches to LLM without echoing the key, removes settings and verifies heuristic mode returns.
+- Live provider call: not executed in this environment (no real provider key). The real OpenAI SDK path is verified against a local OpenAI-compatible mock server for success and HTTP 401; a real key can be entered and tested through `/settings` by the user.

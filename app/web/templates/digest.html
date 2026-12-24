@@ -18,10 +18,9 @@
   </div>
 </section>
 
-{% if not mode_llm %}
+{% if mode_note %}
 <p class="mode-note">
-  Keyword-based fallback is active. Add <code>LLM_API_KEY</code> to <code>.env</code> for plain-English
-  summaries (including Chinese AMCM items) and calibrated ratings.
+  {{ mode_note }} <a href="/settings">Open LLM settings</a>.
 </p>
 {% endif %}
 

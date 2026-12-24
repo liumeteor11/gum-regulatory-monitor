@@ -25,6 +25,8 @@ class Settings:
 
     app_env: str = "development"
     database_path: Path = Path("data/app.db")
+    app_secret_key: str | None = None
+    secret_key_path: Path = Path("data/.secret_key")
     llm_api_key: str | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o-mini"
@@ -40,9 +42,12 @@ class Settings:
     def from_env(cls) -> Settings:
         load_dotenv(override=False)
         api_key = os.getenv("LLM_API_KEY")
+        secret_key = os.getenv("APP_SECRET_KEY")
         return cls(
             app_env=os.getenv("APP_ENV", "development"),
             database_path=Path(os.getenv("DATABASE_PATH", "data/app.db")),
+            app_secret_key=secret_key if secret_key and secret_key.strip() else None,
+            secret_key_path=Path(os.getenv("SECRET_KEY_PATH", "data/.secret_key")),
             llm_api_key=api_key if api_key and api_key.strip() else None,
             llm_base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1"),
             llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini"),

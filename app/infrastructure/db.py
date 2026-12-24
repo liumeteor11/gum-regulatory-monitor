@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class SchemaVersionError(RuntimeError):
@@ -88,7 +88,20 @@ MIGRATION_1: tuple[str, ...] = (
     "CREATE INDEX idx_source_runs_source ON source_runs(source, started_at DESC)",
 )
 
-MIGRATIONS: dict[int, tuple[str, ...]] = {1: MIGRATION_1}
+MIGRATION_2: tuple[str, ...] = (
+    """
+    CREATE TABLE llm_config (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        provider TEXT NOT NULL,
+        base_url TEXT NOT NULL,
+        model TEXT NOT NULL,
+        api_key_encrypted TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+)
+
+MIGRATIONS: dict[int, tuple[str, ...]] = {1: MIGRATION_1, 2: MIGRATION_2}
 
 
 def apply_migrations(conn: sqlite3.Connection) -> None:

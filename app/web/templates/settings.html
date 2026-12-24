@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}LLM settings{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Configuration</p>
+  <h1>LLM settings</h1>
+  <p class="lede">Connect ChatGPT / OpenAI or DeepSeek for plain-English summaries, calibrated impact ratings and the Part 4 backtest. API keys are encrypted before storage and never shown again.</p>
+</section>
+
+{% if form_error %}
+<div class="flash flash-error" role="alert">
+  <span class="flash-text"><strong>Could not save settings:</strong> {{ form_error }}</span>
+</div>
+{% endif %}
+
+{% if test_result %}
+<div class="flash {{ 'flash-success' if test_result.ok else 'flash-error' }}" role="status">
+  <span class="flash-text">
+    <strong>{{ 'Connection test passed' if test_result.ok else 'Connection test failed' }}:</strong>
+    {{ test_result.message }}
+    {% if not test_result.ok %} Settings were not changed.{% endif %}
+  </span>
+</div>
+{% endif %}
+
+{% if view.key_error %}
+<div class="flash flash-error" role="alert">
+  <span class="flash-text"><strong>Saved settings need attention:</strong> {{ view.key_error }}</span>
+</div>
+{% endif %}
+
+<div class="settings-layout">
+  <section class="settings-panel" aria-labelledby="llm-form-title">
+    <p class="eyebrow">Provider &amp; key</p>
+    <h2 id="llm-form-title">Configure an LLM connection</h2>
+    <p class="form-hint">ChatGPT / OpenAI and DeepSeek are first-class presets; Custom accepts any OpenAI-compatible <code>/v1</code> endpoint. Saved settings take precedence over <code>.env</code> values.</p>
+
+    <form method="post" action="/settings" class="settings-form" data-settings-form>
+      <div class="form-grid">
+        <div class="field field-full">
+          <label for="llm-provider">Provider</label>
+          <select class="select" id="llm-provider" name="provider" data-provider-select>
+            {% for preset in presets %}
+            <option value="{{ preset.provider.value }}"
+                    data-base-url="{{ preset.base_url }}"
+                    data-default-model="{{ preset.default_model }}"
+                    data-models="{{ preset.models|join(',') }}"
+                    data-hint="{{ preset.hint }}"
+                    {% if form_provider == preset.provider.value %}selected{% endif %}>{{ preset.label }}</option>
+            {% endfor %}
+          </select>
+          <p class="form-hint" data-provider-hint>Choose a preset or enter a custom OpenAI-compatible endpoint.</p>
+        </div>
+
+        <div class="field">
+          <label for="llm-base-url">Base URL</label>
+          <input class="input" id="llm-base-url" name="base_url" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="{{ form_base_url }}" data-base-url-input placeholder="https://api.openai.com/v1">
+        </div>
+
+        <div class="field">
+          <label for="llm-model">Model</label>
+          <input class="input" id="llm-model" name="model" type="text" autocomplete="off" spellcheck="false" value="{{ form_model }}" list="llm-model-options" data-model-input placeholder="gpt-4o-mini">
+          <datalist id="llm-model-options"></datalist>
+        </div>
+
+        <div class="field field-full">
+          <label for="llm-api-key">API key{% if view.has_saved_key %}<span class="key-state">Saved (encrypted)</span>{% endif %}</label>
+          <input class="input" id="llm-api-key" name="api_key" type="password" autocomplete="new-password" spellcheck="false"
+                 placeholder="{% if view.has_saved_key %}Leave blank to keep the saved key{% else %}Paste your API key{% endif %}">
+          <p class="form-hint">
+            {% if view.has_saved_key %}
+            A key is already saved. Leave this blank to keep it while changing the model or URL; enter a new key to replace it.
+            {% else %}
+            The key is encrypted before storage and never rendered back into the page or logs.
+            {% endif %}
+            Testing clears this field; re-enter the key if you test before saving.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save settings</button>
+        <button class="btn btn-secondary" type="submit" formaction="/settings/test">Test connection</button>
+      </div>
+    </form>
+
+    {% if view.has_saved_key %}
+    <form method="post" action="/settings/delete" class="settings-remove" data-confirm="Remove the saved LLM settings? Environment configuration (.env) applies if present.">
+      <button class="btn btn-danger btn-sm" type="submit">Remove saved settings</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <aside class="settings-side" aria-label="Current LLM configuration and security notes">
+    <section class="detail-section" aria-labelledby="current-config-title">
+      <h2 class="section-label" id="current-config-title">Current configuration</h2>
+      <div class="config-mode">
+        <span class="mode-badge {% if view.mode_llm %}is-llm{% endif %}">{{ view.mode }}</span>
+        <span class="small muted">{{ view.source_label }}</span>
+      </div>
+      <ul class="meta-list">
+        {% if view.saved_provider %}
+        <li><span class="meta-key">Source</span><span class="meta-val">Saved in app (encrypted)</span></li>
+        <li><span class="meta-key">Provider</span><span class="meta-val">{{ view.saved_provider_label }}</span></li>
+        <li><span class="meta-key">Model</span><span class="meta-val">{{ view.saved_model }}</span></li>
+        <li><span class="meta-key">Base URL</span><span class="meta-val">{{ view.saved_base_url }}</span></li>
+        <li><span class="meta-key">API key</span><span class="meta-val">{% if view.key_error %}Unreadable — re-enter the key{% else %}Saved (encrypted){% endif %}</span></li>
+        <li><span class="meta-key">Updated</span><span class="meta-val">{{ view.saved_updated_at|format_datetime }}</span></li>
+        {% if view.env_configured %}
+        <li><span class="meta-key">Fallback</span><span class="meta-val">Environment (.env): {{ view.env_provider_label }} · {{ view.env_model }}</span></li>
+        {% endif %}
+        {% elif view.env_configured %}
+        <li><span class="meta-key">Source</span><span class="meta-val">Environment (.env) — no settings saved in the app</span></li>
+        <li><span class="meta-key">Provider</span><span class="meta-val">{{ view.env_provider_label }}</span></li>
+        <li><span class="meta-key">Model</span><span class="meta-val">{{ view.env_model }}</span></li>
+        <li><span class="meta-key">Base URL</span><span class="meta-val">{{ view.env_base_url }}</span></li>
+        <li><span class="meta-key">API key</span><span class="meta-val">From environment (.env)</span></li>
+        {% else %}
+        <li><span class="meta-key">Status</span><span class="meta-val">No LLM configured; heuristic mode is active.</span></li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <section class="detail-section" aria-labelledby="key-protection-title">
+      <h2 class="section-label" id="key-protection-title">How the key is protected</h2>
+      <p class="small">Saved API keys are encrypted with Fernet (AES-128-CBC + HMAC) before being written to SQLite. The encryption key comes from <code>APP_SECRET_KEY</code> if set, otherwise a gitignored local file at <code>data/.secret_key</code>. The API key is never rendered back into this page or written to logs.</p>
+      <p class="small muted">If the encryption key changes, the saved API key becomes unreadable; re-enter it here. For production, keep <code>APP_SECRET_KEY</code> in a managed secret store.</p>
+    </section>
+
+    <section class="detail-section" aria-labelledby="test-note-title">
+      <h2 class="section-label" id="test-note-title">About the connection test</h2>
+      <p class="small">Testing sends one tiny chat completion to verify the key, Base URL and model. It does not save anything, and it clears the API key field afterwards. For DeepSeek use <code>https://api.deepseek.com/v1</code> and <code>deepseek-chat</code>; for OpenAI use <code>https://api.openai.com/v1</code> and a model your key can access.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

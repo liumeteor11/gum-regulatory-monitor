@@ -1530,6 +1530,89 @@ h3 {
   color: var(--muted);
 }
 
+/* ---------- Settings ---------- */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.settings-panel {
+  padding: var(--space-6);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.settings-panel > h2 {
+  margin-bottom: var(--space-2);
+}
+
+.settings-form {
+  margin-top: var(--space-5);
+}
+
+.settings-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.form-grid .field {
+  margin-bottom: 0;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.form-hint {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
+}
+
+.key-state {
+  margin-left: var(--space-2);
+  color: var(--ok-ink);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.settings-remove {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.settings-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.config-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
@@ -1558,6 +1641,10 @@ h3 {
 @media (max-width: 1024px) {
   .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-layout {
+    grid-template-columns: 1fr;
   }
 
   .source-grid {
@@ -1620,6 +1707,14 @@ h3 {
 @media (max-width: 640px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-panel {
+    padding: var(--space-4);
+  }
+
+  .settings-form .form-grid {
+    grid-template-columns: 1fr;
   }
 
   .metric:last-child:nth-child(odd) {

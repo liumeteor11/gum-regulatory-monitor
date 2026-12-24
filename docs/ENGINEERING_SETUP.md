@@ -20,7 +20,8 @@ This document fixes how the prototype is built, checked and delivered so that "i
 | Validation | Pydantic v2 | One schema shared by LLM output, domain, and API boundaries |
 | Storage | SQLite via stdlib `sqlite3` | Zero-ops persistence; inspectable; survives restart |
 | HTTP / parsing | `httpx`, BeautifulSoup + lxml, `pypdf` | Timeouts/retries, robust HTML/PDF extraction |
-| LLM | `openai` SDK (OpenAI-compatible) | Works with OpenAI/DeepSeek-compatible endpoints; optional |
+| LLM | `openai` SDK (OpenAI-compatible) | Works with ChatGPT/OpenAI, DeepSeek and custom `/v1` endpoints; optional |
+| Secrets | `cryptography` (Fernet: AES-128-CBC + HMAC) | Encrypts saved LLM API keys at rest |
 | Tests | pytest, FastAPI TestClient, Playwright (Chromium) | Unit, integration, web, E2E |
 | Quality | Ruff (format + lint), mypy | Fast, single config in `pyproject.toml` |
 | Packaging | `requirements.txt` + `requirements-dev.txt` (exact `==` pins) | No `uv` dependency; reproducible installs |
@@ -33,12 +34,16 @@ This document fixes how the prototype is built, checked and delivered so that "i
 |---|---|---|
 | `APP_ENV` | `development` | `development` / `test` / `production` |
 | `DATABASE_PATH` | `data/app.db` | SQLite file path |
-| `LLM_API_KEY` | unset | Enables LLM analyzer when present |
-| `LLM_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible endpoint |
-| `LLM_MODEL` | `gpt-4o-mini` | Model name (e.g. `deepseek-chat`) |
-| `LLM_TIMEOUT_SECONDS` | `60` | Per-call timeout |
+| `APP_SECRET_KEY` | unset | Fernet key for encrypting saved LLM API keys; if unset a key file is generated at `SECRET_KEY_PATH` |
+| `SECRET_KEY_PATH` | `data/.secret_key` | Gitignored local Fernet key file (auto-created, `0600` where supported) |
+| `LLM_API_KEY` | unset | Fallback LLM key when no settings are saved in `/settings` |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | Fallback OpenAI-compatible endpoint |
+| `LLM_MODEL` | `gpt-4o-mini` | Fallback model name (e.g. `deepseek-chat`) |
+| `LLM_TIMEOUT_SECONDS` | `60` | Per-call timeout for analysis |
 | `COLLECT_DAYS` | `90` | Default collection window |
 | `COLLECT_LIMIT` | `8` | Max items per source per run |
+
+Saved settings from `/settings` take precedence over the `LLM_*` environment fallback. Never commit `.env` or `data/.secret_key`.
 
 ---
 
@@ -54,7 +59,7 @@ source .venv/Scripts/activate
 pip install -r requirements.txt -r requirements-dev.txt
 python -m playwright install chromium   # only needed for E2E
 
-cp .env.example .env                     # optional; add LLM_API_KEY for LLM mode
+cp .env.example .env                     # optional; LLM keys can also be saved encrypted at /settings
 
 python -m app.cli collect --days 90 --limit 8   # collect + analyse + persist
 python -m app.cli digest --days 30               # print Markdown digest
@@ -75,18 +80,21 @@ Part3_Prototype/
   app/
     main.py              create_app(), routes wiring, error handlers
     config.py            Settings from env (single source)
+    bootstrap.py         dependency wiring: repository, adapters, analyzer resolution, LLM config service
     cli.py               collect | digest | serve
     domain/              models.py, rules.py — no framework/IO imports
-    application/         ports.py, collect.py, digest.py, review.py — orchestration only
+    application/         ports.py, collect.py, digest.py, archive.py, review.py, source_health.py, llm_config.py
     infrastructure/
-      db.py              connection, schema v1, ordered migrations
+      db.py              connection, schema v2, ordered migrations
       repositories.py    SQLite repository implementations
+      secrets.py         FernetSecretBox (encrypt/decrypt saved API keys)
+      llm_tester.py      OpenAI-compatible connection test + error mapping
       http.py            allowlist, UA, timeout, retry/backoff, size guard
       sources/           base.py, ia.py, mpfa.py, sfc.py, amcm.py
-      analyzers/         base.py, prompts.py, heuristic.py, llm.py
+      analyzers/         prompts.py, heuristic.py, llm.py
     web/
       routes.py          HTML + form handlers; calls application services
-      templates/         base + pages + partials
+      templates/         base + pages + partials (incl. settings.html)
       static/            tokens.css, app.css, app.js
   tests/
     fixtures/            real trimmed source snapshots + fake LLM payloads
@@ -101,7 +109,8 @@ Part3_Prototype/
 - `app/domain/**` imports no FastAPI, sqlite3, httpx, openai, BeautifulSoup, Jinja2.
 - `app/web/**` never imports `infrastructure.db/repositories`; routes call services/ports.
 - `app/infrastructure/sources/**` never imports analyzers or repositories.
-- Only `app/infrastructure/analyzers/llm.py` imports `openai`.
+- Only `app/infrastructure/analyzers/llm.py` and `app/infrastructure/llm_tester.py` import `openai`.
+- API key plaintext never crosses into templates or logs; only `LLMConfigService`/`SecretCipher` handle it inside the application/infrastructure boundary.
 
 ---
 
@@ -144,11 +153,11 @@ python scripts/e2e.py     # required before T7/T8 gates, not on every inner-loop
 
 ## 6. Data versioning and migrations
 
-- `meta.schema_version` starts at `1`; `apply_migrations(conn)` applies ordered migrations in a transaction.
-- Part 3 ships only v1. The migration runner + reopen round-trip test are mandatory so v2 can add columns/tables without data loss (article failure mode 17.4).
+- `meta.schema_version` starts at `1`; `apply_migrations(conn)` applies ordered migrations in a transaction. Current schema version is **2**.
+- Migration 2 adds `llm_config` (single-row encrypted LLM settings). A v1 database migrates automatically to v2 on startup; the migration test builds a real v1 database with an announcement and proves the row survives and the new table exists (article failure mode 17.4).
 - No destructive migration, no automatic DB reset in any environment. If the file's version is newer than the code supports: fail fast with instructions.
-- Fixtures are split by schema version when a future v2 arrives; old fixtures remain readable via migration test.
-- Backups for demo: SQLite file can be copied; `data/*.db` is gitignored and never committed.
+- Old fixtures remain readable via the migration test; future schema changes must add a migration + a vN → vN+1 data-preservation test.
+- Backups for demo: SQLite file can be copied; `data/*.db`, `data/.secret_key` and `.env` are gitignored and never committed.
 
 ---
 

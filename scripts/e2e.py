@@ -466,7 +466,51 @@ def main() -> int:
             check("How impact is rated" in sources_text, "sources page shows rating legend")
             page.screenshot(path=str(SHOTS / "sources-desktop.png"), full_page=True)
 
-            # 7. Markdown digest matches current state and is downloadable.
+            # 7. LLM settings: validation, preset fill, encrypted save, mode switch, remove.
+            page.goto(f"{base}/settings", wait_until="networkidle")
+            check("LLM settings" in page.locator("main").inner_text(), "settings page renders")
+            page.select_option("#llm-provider", "deepseek")
+            check(
+                page.input_value("#llm-base-url") == "https://api.deepseek.com/v1",
+                "DeepSeek preset fills Base URL",
+            )
+            check(
+                page.input_value("#llm-model") == "deepseek-chat",
+                "DeepSeek preset fills default model",
+            )
+            page.get_by_role("button", name="Save settings", exact=True).click()
+            page.wait_for_load_state("networkidle")
+            check(
+                "API key is required for the first save." in page.locator("main").inner_text(),
+                "saving without an API key shows validation error",
+            )
+            fake_key = "sk-e2e-fake-key-not-a-real-secret"
+            page.locator("#llm-api-key").fill(fake_key)
+            page.get_by_role("button", name="Save settings", exact=True).click()
+            page.wait_for_load_state("networkidle")
+            settings_saved = page.locator("main").inner_text()
+            settings_saved_cf = settings_saved.casefold()
+            check("LLM settings saved." in settings_saved, "saving settings shows confirmation")
+            check(
+                "llm analysis" in settings_saved_cf
+                and "saved in app (encrypted)" in settings_saved_cf,
+                "saved settings switch app to LLM mode",
+            )
+            check(fake_key not in page.content(), "saved API key is not rendered back")
+            page.screenshot(path=str(SHOTS / "settings-saved-desktop.png"), full_page=True)
+            page.on("dialog", lambda dialog: dialog.accept())
+            page.get_by_role("button", name="Remove saved settings", exact=True).click()
+            page.wait_for_load_state("networkidle")
+            check(
+                "Saved LLM settings removed." in page.locator("main").inner_text(),
+                "removing saved settings shows confirmation",
+            )
+            check(
+                "heuristic mode" in page.locator("main").inner_text().casefold(),
+                "removing saved settings restores heuristic mode",
+            )
+
+            # 8. Markdown digest matches current state and is downloadable.
             digest_response = context.request.get(f"{base}/digest.md")
             check(digest_response.ok, "digest.md endpoint returns 200")
             markdown = digest_response.text()
@@ -479,7 +523,7 @@ def main() -> int:
                 "markdown excludes newly rejected card",
             )
 
-            # 8. Mobile viewport: no horizontal overflow and key controls visible.
+            # 9. Mobile viewport: no horizontal overflow and key controls visible.
             mobile = browser.new_context(viewport={"width": 390, "height": 844})
             mpage = mobile.new_page()
             mpage.set_default_timeout(10_000)

@@ -25,6 +25,12 @@ class Source(StrEnum):
     AMCM = "AMCM"
 
 
+class LLMProvider(StrEnum):
+    OPENAI = "openai"
+    DEEPSEEK = "deepseek"
+    CUSTOM = "custom"
+
+
 class BusinessLine(StrEnum):
     MPF = "MPF"
     ORSO = "ORSO"
@@ -96,6 +102,38 @@ def derive_tags(business_lines: list[BusinessLine], geography: Geography) -> lis
     if geography == Geography.MACAU and "Macau" not in tags:
         tags.append("Macau")
     return tags
+
+
+class StoredLLMConfig(BaseModel):
+    """Encrypted LLM provider configuration persisted in SQLite."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    provider: LLMProvider
+    base_url: str
+    model: str
+    api_key_encrypted: str
+    updated_at: datetime
+
+
+class EffectiveLLMConfig(BaseModel):
+    """Resolved LLM configuration used for analysis or a connection test."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    provider: LLMProvider = LLMProvider.CUSTOM
+    base_url: str
+    model: str
+    api_key: str = Field(repr=False)
+    source: str = "settings"
+    updated_at: datetime | None = None
+
+
+class ConnectionTestResult(BaseModel):
+    ok: bool
+    message: str
+    latency_ms: int | None = None
+    model: str | None = None
 
 
 class RawAnnouncement(BaseModel):

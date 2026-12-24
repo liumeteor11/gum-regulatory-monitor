@@ -450,3 +450,59 @@ Open GitHub repo in browser (or IAB) and check README, docs links, screenshot re
 
 ### 完成定义
 GitHub repo exists and is verified; README + docs + code consistent; clean working tree; tagged release; final delivery card posted with repo URL, commit SHA, test/E2E results, live smoke counts, known limitations, and next steps for Part 4.
+
+---
+
+## Addendum — T9: Encrypted LLM settings (post-Part 3 extension)
+
+Added after Part 3 delivery when the user asked for an in-app LLM API settings page (ChatGPT / DeepSeek first, testable connection, encrypted storage, clear errors) as the prerequisite for the Part 4 real-LLM backtest. It follows the same task/gate protocol.
+
+### 目标
+Let a user configure ChatGPT / OpenAI, DeepSeek or a custom OpenAI-compatible endpoint from the web app, test the connection before saving, store the API key encrypted at rest, see clear validation/network errors, and have the collection/analysis pipeline use the saved configuration for real LLM analysis.
+
+### 范围
+- Schema v2: `llm_config` single-row table + v1→v2 migration preserving existing data.
+- `FernetSecretBox` with `APP_SECRET_KEY` or generated gitignored `data/.secret_key`; encrypt/decrypt + error handling.
+- `LLMConfigService`: provider presets (OpenAI, DeepSeek, Custom), Base URL/provider/model validation, encrypted save, blank-key retention, clear/remove, environment fallback, corruption detection/recovery, `test()` orchestration.
+- `OpenAICompatibleTester`: real OpenAI SDK chat-completions probe; friendly 401/403/404/429/400/timeout/connection/status errors without echoing the key.
+- Runtime wiring: saved settings > `LLM_*` env fallback > heuristic; saving/removing settings invalidates the cached collection service; CLI and web `/run` use the resolved analyzer.
+- Settings page `/settings` + routes `GET /settings`, `POST /settings`, `POST /settings/test`, `POST /settings/delete`; nav item; provider presets JS enhancement; current-configuration panel; key-protection notes; screenshots.
+- Docs updates (README, PAGE_DESIGN, TECHNICAL_CONTRACT, ENGINEERING_SETUP, ACCEPTANCE) and E2E extension.
+
+### 非范围
+- Real live provider call in this environment (no user key yet); the user will enter a real key in `/settings` and press Test connection.
+- Multi-user access control on `/settings` (prototype remains no-auth; production adds admin auth).
+- Supporting non-OpenAI-compatible providers, streaming, model discovery APIs, key rotation UI beyond re-entering the key.
+- Part 4 backtest report itself (next step, powered by the real LLM once a key is saved).
+
+### 前置依赖
+T0–T8 complete. No change to source adapters, digest/review/archive semantics.
+
+### 涉及模块
+`app/domain/models.py`; `app/application/ports.py`, `app/application/llm_config.py`; `app/infrastructure/db.py`, `repositories.py`, `secrets.py`, `llm_tester.py`; `app/bootstrap.py`, `app/main.py`; `app/web/routes.py`, `templates/settings.html`, `templates/base.html`, `templates/digest.html`, `templates/sources.html`, `static/app.css`, `static/app.js`; tests `test_secrets.py`, `test_llm_config.py`, `test_llm_tester.py`, `test_llm_storage.py`, `test_web_settings.py`; `scripts/e2e.py`; docs.
+
+### 业务规则
+- Provider order: ChatGPT / OpenAI, DeepSeek, Custom. Presets fill Base URL/default model/datalist/hint for UX; server-side validation is authoritative.
+- Base URL: https only; http allowed only for localhost/127.0.0.1/::1; no credentials/query/fragment; trailing slash trimmed.
+- First save requires an API key; later blank key keeps the existing encrypted key only if it still decrypts.
+- Test connection uses submitted key or saved key when blank; never saves; key field is always cleared on re-render; errors are concise and never include the key.
+- Saved settings take precedence over env fallback; corrupt saved key → error state + UI recovery (re-enter key), pipeline falls back to env or heuristic; no silent data loss.
+- API key ciphertext only in SQLite; never in HTML/logs/errors.
+- Saving/removing settings invalidates the cached collect service; next `/run` uses the new provider.
+
+### 自动化测试
+- `test_secrets.py`: Fernet roundtrip, wrong key, generated file persistence, env precedence, invalid env/file key messages, empty secret.
+- `test_llm_config.py`: presets/order, URL normalisation + rejects, provider validation, encrypted save, no-key leak in view/repr, blank key retention, first-save key required, env fallback/precedence, corrupt-key detection/recovery, active mode fallback, test() success/blank-key/validation/tester exception paths.
+- `test_llm_tester.py`: real call payload shape, success, empty choices, all error mappings with provider hints and no secret leakage, factory exception handling.
+- `test_llm_storage.py`: v1→v2 migration with data preservation, repository CRUD, runtime resolution saved > env > heuristic, corrupt fallback, analyzer construction with decrypted config, key-file roundtrip.
+- `test_web_settings.py`: defaults, encrypted save + DB ciphertext + mode switch + cache invalidation, blank key retention, validation errors without key echo, test success/failure/no-save/blank saved key, remove, env fallback/precedence, corrupt recovery + digest note.
+- E2E: Settings open, DeepSeek preset auto-fill, missing-key validation, encrypted save, mode switch, key not rendered, remove restores heuristic.
+- Manual: real OpenAI SDK path against a local OpenAI-compatible mock server (success + 401), since no real provider key is available yet.
+
+### 人工验收
+- Visual review of Settings default, error, saved, and mobile states at 1280×900 and 390×844; no horizontal overflow.
+- Confirm API key never appears in page HTML, DB plaintext column (only ciphertext), or logs.
+- With a real key: open `/settings`, select provider, paste key, Test connection, Save, Run collection → verify cards switch to LLM analysis and AMCM Chinese items receive plain-English summaries.
+
+### 完成定义
+All existing + new tests pass (`check.py`), E2E passes including settings flow, docs/screenshots updated, no secrets committed, changes committed and pushed to GitHub with CI green; real-LLM Part 4 remains ready for the user's key.

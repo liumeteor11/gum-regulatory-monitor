@@ -10,8 +10,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.application.collect import CollectService
 from app.application.digest import CardDetailView, render_markdown
+from app.application.llm_config import PROVIDER_LIST, LLMConfigError
 from app.application.review import ReviewError
 from app.bootstrap import build_collect_service
+from app.domain.models import ConnectionTestResult
 
 router = APIRouter()
 
@@ -36,16 +38,28 @@ def parse_positive_int(raw: str | None, default: int = 1) -> int:
 
 
 def _base_context(request: Request, active_page: str) -> dict[str, Any]:
-    settings = request.app.state.settings
     flash_type = request.query_params.get("flash_type", "info")
     if flash_type not in {"info", "success", "error"}:
         flash_type = "info"
+    config_view = request.app.state.llm_config_service.view()
+    if config_view.key_error:
+        mode_note = (
+            "Saved LLM settings could not be decrypted. Open Settings to re-enter the API key."
+        )
+    elif not config_view.mode_llm:
+        mode_note = (
+            "Keyword-based fallback is active. Add a ChatGPT / OpenAI or DeepSeek API key "
+            "in Settings (or via LLM_API_KEY) for plain-English summaries and calibrated ratings."
+        )
+    else:
+        mode_note = ""
     return {
         "active_page": active_page,
         "flash_message": request.query_params.get("flash"),
         "flash_type": flash_type,
-        "mode_llm": settings.llm_enabled,
-        "mode_label": "LLM analysis" if settings.llm_enabled else "Heuristic mode",
+        "mode_llm": config_view.mode_llm,
+        "mode_label": config_view.mode,
+        "mode_note": mode_note,
     }
 
 
@@ -225,6 +239,115 @@ def submit_review(
         url=(
             f"/announcements/{announcement_id}?"
             + urlencode({"flash": flash, "flash_type": "success"})
+        ),
+        status_code=303,
+    )
+
+
+def _settings_context(
+    request: Request,
+    *,
+    provider: str | None = None,
+    base_url: str | None = None,
+    model: str | None = None,
+    form_error: str | None = None,
+    test_result: ConnectionTestResult | None = None,
+) -> dict[str, Any]:
+    view = request.app.state.llm_config_service.view()
+    context = _base_context(request, "settings")
+    context.update(
+        {
+            "view": view,
+            "presets": PROVIDER_LIST,
+            "form_provider": provider if provider is not None else view.form_provider,
+            "form_base_url": base_url if base_url is not None else view.form_base_url,
+            "form_model": model if model is not None else view.form_model,
+            "form_error": form_error,
+            "test_result": test_result,
+        }
+    )
+    return context
+
+
+@router.get("/settings", response_class=HTMLResponse)
+def settings_page(request: Request) -> HTMLResponse:
+    return _render(request, "settings.html", _settings_context(request))
+
+
+@router.post("/settings", response_class=HTMLResponse)
+def save_settings(
+    request: Request,
+    provider: str = Form(""),
+    base_url: str = Form(""),
+    model: str = Form(""),
+    api_key: str = Form(""),
+) -> Response:
+    service = request.app.state.llm_config_service
+    try:
+        service.save(
+            provider=provider,
+            base_url=base_url,
+            model=model,
+            api_key=api_key,
+        )
+    except LLMConfigError as exc:
+        context = _settings_context(
+            request,
+            provider=provider,
+            base_url=base_url,
+            model=model,
+            form_error=str(exc),
+        )
+        return _render(request, "settings.html", context, status_code=422)
+    request.app.state.collect_service = None
+    flash = (
+        "LLM settings saved. The API key is stored encrypted; the next collection run "
+        "will use this provider."
+    )
+    return RedirectResponse(
+        url="/settings?" + urlencode({"flash": flash, "flash_type": "success"}),
+        status_code=303,
+    )
+
+
+@router.post("/settings/test", response_class=HTMLResponse)
+def test_llm_settings(
+    request: Request,
+    provider: str = Form(""),
+    base_url: str = Form(""),
+    model: str = Form(""),
+    api_key: str = Form(""),
+) -> HTMLResponse:
+    result = request.app.state.llm_config_service.test(
+        provider=provider,
+        base_url=base_url,
+        model=model,
+        api_key=api_key,
+    )
+    context = _settings_context(
+        request,
+        provider=provider,
+        base_url=base_url,
+        model=model,
+        test_result=result,
+    )
+    return _render(request, "settings.html", context)
+
+
+@router.post("/settings/delete")
+def delete_llm_settings(request: Request) -> RedirectResponse:
+    request.app.state.llm_config_service.clear()
+    request.app.state.collect_service = None
+    return RedirectResponse(
+        url="/settings?"
+        + urlencode(
+            {
+                "flash": (
+                    "Saved LLM settings removed. Environment configuration (.env) applies "
+                    "if present."
+                ),
+                "flash_type": "success",
+            }
         ),
         status_code=303,
     )
