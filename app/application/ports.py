@@ -1,0 +1,54 @@
+"""Ports (Protocols) between application services and infrastructure."""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+from app.domain.models import (
+    AnalysisRecord,
+    AnalysisResult,
+    Announcement,
+    CardView,
+    RawAnnouncement,
+    ReviewEvent,
+    Source,
+    SourceRun,
+    UpsertOutcome,
+)
+
+
+class SourceAdapter(Protocol):
+    source: Source
+    watch_url: str
+
+    def fetch(self, limit: int, days: int) -> list[RawAnnouncement]: ...
+
+
+class Analyzer(Protocol):
+    mode: str
+
+    def analyze(self, announcement: Announcement) -> AnalysisResult: ...
+
+
+class AnnouncementRepository(Protocol):
+    def upsert_announcement(
+        self, announcement: Announcement
+    ) -> tuple[UpsertOutcome, Announcement]: ...
+
+    def add_analysis(self, record: AnalysisRecord) -> AnalysisRecord: ...
+
+    def get_latest_analysis(self, announcement_id: str) -> AnalysisRecord | None: ...
+
+    def add_review(self, event: ReviewEvent) -> ReviewEvent: ...
+
+    def list_reviews(self, announcement_id: str) -> list[ReviewEvent]: ...
+
+    def get_card(self, announcement_id: str) -> CardView | None: ...
+
+    def list_cards(self) -> list[CardView]: ...
+
+    def add_source_run(self, run: SourceRun) -> SourceRun: ...
+
+    def list_source_runs(self, limit: int = 20) -> list[SourceRun]: ...
+
+    def latest_source_run(self, source: Source) -> SourceRun | None: ...
