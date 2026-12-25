@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | Audit completed 2026-12-25 after the user challenged whether 115 items in 3 months is too few |
-| **Verdict** | **115 is not the full 3-month universe; it is the output of the prototype's current watch pages. Several material MPFA/IA publications were missed, including at least one High-impact rule change.** |
-| **Consequence for Part 4** | The 96.4% recall in `PART4_BACKTEST_AND_ONGOING_PLAN.md` and `backtest_90d_v4.md` is **conditional on the 115 collected items**. It must not be read as full-market recall until sources are expanded and the golden set is re-labelled. |
+| **Verdict** | **115 was not the full 3-month universe; it was the output of the prototype's original watch pages. Several material MPFA/IA publications were missed, including High-impact rule changes.** **MPFA expansion has since been implemented** (133 items; results below); **IA remains a coverage gap** (Cloudflare-blocked circulars/guidelines; discovery CLI added). |
+| **Consequence for Part 4** | Metrics in `PART4_BACKTEST_AND_ONGOING_PLAN.md` and `backtest_90d_expanded_v4.md` apply to the **expanded 133-item dataset** (SFC 82, MPFA 19, IA 16, AMCM 16): recall 97.6%, precision 97.6%, rating exact 90.5%, false High 1, 0 missed High among collected items. They are still **conditional on source coverage** because IA circulars/guidelines are not yet collected. |
 
 ---
 
@@ -119,15 +119,38 @@ Therefore:
 
 ---
 
+## 4.1 Update — MPFA expansion implemented (2026-12-25)
+
+- **MPFA adapter expanded** using MPFA's public JSON listing API (`/api/feature/article/data`, `/api/feature/pressrelease/data`) plus server-rendered pages:
+  - MPF intermediary circulars (legacy watch page kept for stable identity)
+  - MPF circulars and ORSO circulars (PDF text + original PDF attachment)
+  - Press releases (detail body extracted)
+  - Enforcement news (deduplicated against press releases)
+  - Guidelines "Latest Changes to MPF Guidelines" (brief PDF text + attachment, effective date parsed)
+- **Collection result:** MPFA went from **1 to 19 items** in the 3-month window (18 new: 16 press releases, ORSO cyber circular, December 2026 guidelines update); total dataset **133 items**.
+- **Re-labelled and re-ran backtests (prompt v4):**
+  - Latest 30 days (58 items, 19 relevant): recall 100% (19/19), precision 95.0%, rating exact 100%, false High 0, fallback 0. One false positive: 10 Dec eMPF workshop event.
+  - Previous 60 days (75 items, 23 relevant): recall 95.7% (22/23), precision 100%, rating exact 82.6%, false High 1 (Chairman's Blog commentary on Full Portability rated High vs manual Low), fallback 0; missed Low = AMCM individual penalty notice.
+  - Full 3 months (133 items, 42 relevant / 91 Ignore): **recall 97.6% (41/42), precision 97.6% (41/42), rating exact 90.5% (38/42), false High 1, fallback 0**, business-line tag exact 85.4%, regulator tag exact 100%. **Both manual High items** (MPFA Full Portability press release and revised Guidelines/Code) were caught and rated High.
+- **Duplicate fix:** duplicate-title grouping now includes HKT publication date, so the MPF 30 Nov and ORSO 14 Dec cyber circulars are not falsely grouped; the IA/MPFA/SFC joint scam warning is correctly flagged as a 3-card duplicate group.
+- Earlier estimate that adding missed items would drop recall to ~75% was based on an assumption that MPFA items would remain uncollected; after implementing MPFA collection, the system caught 14 of 14 newly collected relevant MPFA items (with 3 rating mismatches and 1 event FP). IA items still remain outside the collected set.
+
+## 4.2 Web-search discovery fallback and headless-browser policy
+
+- **Implemented discovery-only fallback:** `python -m app.cli discover --source IA --days 90 --out discovery_ia.md` queries Google News RSS across several IA-specific searches (circular/guideline/consultation/Conduct in Focus/cybersecurity), rate-limited (1.5s between queries), and outputs candidate titles/dates/links with an explicit "verify on official site" warning. It does **not** auto-ingest search results as full text or silently replace official source URLs.
+- **Discovery result during audit:** the IA query surfaced the 18 Dec 2026 cyber circular, Conduct in Focus Issue 13 articles (Nov 2026), IA consultation/premium levy items, and other IA guidance pages; Google News intermittently rate-limits (429), so multiple queries are rolled up and partial failures are reported.
+- **Headless-browser fallback:** a Playwright browser is only appropriate for robots-allowed public JS pages, with 1–2s delays and single/low concurrency. It is **not used for IA** because IA returns a Cloudflare challenge/403 (no bypass permitted), and it is **not needed for MPFA/SFC/AMCM** because their official JSON APIs/RSS work; MPFA's internal listing API replaced what would otherwise have been a browser scrape.
+- **Production recommendation for IA:** use IA's official email subscription and/or an approved authenticated browser session for circulars/guidelines/Conduct in Focus; keep the discovery CLI as an operator safety net and manual review queue until the official channel is connected.
+
 ## 5. Recommended next steps (source expansion)
 
 | Priority | Source | Change | Notes |
 |---|---|---|---|
-| P0 | MPFA | Add watch pages/parsers for MPF circulars, ORSO circulars, press releases, enforcement news, and guidelines/latest-changes (PDF text for brief/guidelines) | MPFA is the largest blind spot; press-release/circular listing pages are JS-rendered (`/api/feature/article/data` or browser-rendered fallback); guidelines page exposes latest changes and PDF links |
-| P0 | IA | Replace/augment RSS with IA circulars/guidelines/consultations/Conduct in Focus/CPD pages via official email subscription or approved browser session; add a manual-link review queue while blocked | IA returns Cloudflare 403 from this network; no bypass; email subscription is the production fallback already in PRD |
+| P0 | MPFA | **Done** — official listing APIs + server-rendered pages for MPF/ORSO circulars, press releases, enforcement, guidelines latest changes | 1 → 19 MPFA items; 18 new; tests cover API payloads, PDFs, guidelines brief, dedupe |
+| P0 | IA | **Discovery fallback done** (`discover --source IA`); still need official email subscription/approved browser-session ingestion for circulars/guidelines/Conduct in Focus/CPD; add manual-link review queue while blocked | IA returns Cloudflare 403 from this network; no bypass; 18 Dec cyber circular remains outside collected dataset |
 | P1 | AMCM | Add insurance rules/notices/circulars pages and pagination/archive checks beyond `home_news` latest 5 | No major Sep–Dec rule found, but historical backtest completeness is unproven |
 | P1 | SFC | Add guidelines/policy statements/consultations pages/API checks; keep news+circular API | Consultation API checked: none in window |
-| P1 | Backtest CLI | Count known “golden items not collected” as misses in an expanded-set mode; keep current report as watched-source baseline | Prevents missing-item bias in future scoring |
+| P1 | Backtest CLI | Count known “golden items not collected” as misses in an expanded-set mode; keep current report as watched-source baseline | Prevents missing-item bias in future scoring; IA gaps should be added once ingest path exists |
 | P2 | Dedupe/tag calibration | Cross-source duplicate linking; tighten ORSO tag conservatism | See main Part 4 report |
 
 Artifacts referenced: `PART4_BACKTEST_AND_ONGOING_PLAN.md`, `backtest_90d_v4.md`, `golden_set_90d.json`, `ONGOING_RUNNING_PLAN.md`.

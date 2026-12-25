@@ -597,3 +597,23 @@ Evidence-backed 3-month backtest against manual labels, staged latest-30d → pr
 
 ### 完成定义
 Backtest reports and golden sets committed; docs consistent; check.py + E2E green; push when GitHub credentials are available.
+
+
+---
+
+## Addendum — T13: Expanded sources, web-search discovery fallback
+
+Added after user asked to expand sources and consider web search / headless browser as fallback.
+
+### 范围
+- MPFA adapter expanded with official JSON listing APIs (`/api/feature/article/data`, `/api/feature/pressrelease/data`) + server-rendered pages: MPF/ORSO circulars, press releases, enforcement news, guidelines latest changes; PDF text/attachments; alias dedupe; tests.
+- `python -m app.cli discover --source IA --days 90` uses Google News RSS across multiple IA queries (1.5s delay, discovery-only, verify links; HTTP allowlisted redirects).
+- Headless browser evaluated: MPFA needed no browser due official API; IA blocks headless Chromium with Cloudflare (no bypass); policy documented in audit.
+- Expanded 3m dataset 133 items (SFC 82, MPFA 19, IA 16, AMCM 16); re-labelled golden sets 58/75/133; reran expanded backtests (recall 97.6%, precision 97.6%, rating exact 90.5%, false High 1, fallback 0, 0 missed High; both manual Highs caught).
+- Updated Part 4 report, coverage audit, ongoing plan, README/ACCEPTANCE/LLM chain.
+
+### 验证
+191 tests + 67 E2E; live 133/133 `llm`/`deepseek-flash`/`analysis-v4`.
+
+### 未解决
+IA circulars/guidelines ingestion (official email subscription/approved browser session), cross-source duplicate merge, rating calibration for blog/commentary items, AMCM historical completeness.

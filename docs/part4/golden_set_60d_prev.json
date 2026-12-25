@@ -7,6 +7,21 @@
   "method": "Manual desk review of titles, stored source text and regulator context: relevant if it changes or interprets obligations/expectations for GUM's MPF/ORSO/employee-benefits/insurance advisory work or clients; Low for informational/benchmark items; Ignore for routine/out-of-scope items; borderline goes to Low.",
   "items": [
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20260928",
+      "title": "Enhanced measures to protect MPF scheme members Combat false early withdrawal of MPF",
+      "published_at": "2026-09-27T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Enhanced measures against false early withdrawal of MPF; updated form MPF(S)-W(O) and original-document checks affect member withdrawal support."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR156",
       "title": "SFC and AFRC extend regulatory cooperation to financial reporting of licensed firms and funds under new MoU",
@@ -110,6 +125,36 @@
       "rationale": "Malaysia-HK listing arrangement; outside GUM scope."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261004",
+      "title": "MPFA Chairman’s Blog - eMPF™ launches one-stop MPF Account Information Enquiry Service",
+      "published_at": "2026-10-03T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "eMPF one-stop MPF Account Information Enquiry Service; Low service enhancement relevant to member support."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261006",
+      "title": "MPFA releases provisional data on MPF investment returns",
+      "published_at": "2026-10-05T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Provisional MPF investment-return data; Low data release for GUM MPF research."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR160",
       "title": "Hong Kong’s securities brokers post strong earnings growth in first half of 2026",
@@ -205,6 +250,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "IPO/corporate misconduct enforcement tools; outside GUM scope."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261013",
+      "title": "MPFA and eMPF Company Chairman encourages employers to take a long-term view to strengthen employees’ retirement protection",
+      "published_at": "2026-10-12T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPFA/eMPF chairman encourages employers on long-term retirement support; Low informational."
     },
     {
       "source": "SFC",
@@ -347,6 +407,21 @@
       "rationale": "Provisional insurance-industry statistics; borderline Low data release supporting GUM market/benefits benchmarking, no new duty."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261025",
+      "title": "MPFA Chairman’s Blog - A New Chapter for MPF Full Portability",
+      "published_at": "2026-10-24T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Chairman's Blog on MPF Full Portability; Low informational thought leadership, not the rule itself."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR174",
       "title": "SFC approves first-ever secondary trading of tokenised public funds",
@@ -356,6 +431,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "Tokenised public fund secondary trading; virtual-asset/tokenisation outside GUM scope."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261027",
+      "title": "MPFA reminds occupational retirement scheme administrators and employers of importance in complying with statutory audit obligations",
+      "published_at": "2026-10-26T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "ORSO"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPFA reminder to ORSO administrators/employers of statutory audit obligations; governance reminder, no new rule."
     },
     {
       "source": "SFC",
@@ -781,6 +871,21 @@
       "rationale": "FATF high-risk/increased-monitoring statements relayed to SFC licensed firms; relevant Low AML/CFT benchmark for GUM controls."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261123",
+      "title": "MPFA Releases the September 2026 Issue of the Mandatory Provident Fund Schemes Statistical Digest Quarterly Report",
+      "published_at": "2026-11-22T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPF Statistical Digest September 2026; Low data release supporting GUM MPF research/benchmarking."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR196",
       "title": "New speech by Kelvin Wong: Remarks at ChinaAMC Offshore RMB Bond ETF Launch Ceremony",
@@ -812,6 +917,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "Listing ceremony speech; general market commentary."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261125",
+      "title": "Phase One MPF Full Portability to commence on 21 December Trustees begin issuing notices to MPF scheme members",
+      "published_at": "2026-11-24T16:00:00+00:00",
+      "relevant": true,
+      "impact": "High",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Phase One MPF Full Portability commences 21 Dec 2026; employer mandatory-contribution benefits transferable; trustees issuing notices; high impact on GUM MPF transfer/member advice."
     }
   ]
 }

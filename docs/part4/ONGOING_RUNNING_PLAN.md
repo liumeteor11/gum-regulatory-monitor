@@ -24,7 +24,14 @@ This plan aligns with the PRD v0.5 operating model (§4.3, §5.5, §7, FR-06–F
 6. Detect cross-source duplicates (same title/normalised publication) and link them to one canonical card; keep both original links.
 7. Route alerts and write run logs, source health, and an append-only audit record.
 
-**Production additions beyond the prototype:** a scheduler (APScheduler/cron/worker), persistent job lock so only one collection runs at a time, conditional GET/ETag where supported, and a run heartbeat page/alert.
+**Layer order for source expansion (per methodology):**
+1. Official API/open data first: SFC e-Distribution APIs, AMCM `home_news`, MPFA listing JSON APIs (`/api/feature/article/data`, `/api/feature/pressrelease/data`).
+2. Official RSS/feeds: IA `rss_news_en.xml`; MPFA/IA/SFC email subscriptions where available.
+3. Official HTML listings: MPFA guidelines latest changes, enforcement news.
+4. Headless browser fallback: only robots-allowed public JS pages, single page, 1–2s delay; never bypass CAPTCHA/Cloudflare. Not used for IA because Cloudflare challenge blocks it and no bypass is permitted; not needed for MPFA because the official API works.
+5. Web-search discovery fallback: `python -m app.cli discover --source IA --days 90` uses Google News RSS (multiple IA queries, 1.5s delay) as a **discovery-only** safety net; results carry a "verify on official site" warning and are not ingested as full regulatory text.
+
+**Production additions beyond the prototype:** a scheduler (APScheduler/cron/worker), persistent job lock so only one collection runs at a time, conditional GET/ETag where supported, an IA official email-subscription/manual-link queue, and a run heartbeat page/alert.
 
 ---
 

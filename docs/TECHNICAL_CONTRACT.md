@@ -458,3 +458,11 @@ This addendum moves the prompt to **`analysis-v4`** and adds the Part 4 backtest
 ### D4. Ongoing running plan
 
 - Production operating model documented in `docs/part4/ONGOING_RUNNING_PLAN.md`: 15-min weekday/60-min off-hours polling, reviewer alerts for pending High/Medium/Unrated with original source links, daily/weekly approved digests, source health + heartbeat/quality/cost monitoring, monthly rolling golden-set backtest and prompt/model versioning. Telegram/IM remains future plan; token logs + two-stage triage remain design-only W0/W1.
+
+
+### D5. Source expansion and fallback policy (T13)
+
+- **Private official API first:** MPFA exposes listing JSON endpoints used by its own pages (`/api/feature/article/data` for MPF/ORSO circulars; `/api/feature/pressrelease/data` for press releases) plus server-rendered guidelines/enforcement pages. The adapter uses these before any browser fallback; legacy MPF-intermediaries page kept first for stable external IDs; alias duplicates removed by `(title, date)`.
+- **IA:** official RSS remains primary. IA circulars/guidelines return Cloudflare 403/challenge to HTTP and headless browser; no bypass is implemented. `python -m app.cli discover --source IA --days 90` provides a **discovery-only** fallback via Google News RSS (5 IA queries, 1.5s spacing, allowlisted redirects only) with a verification warning; results are not ingested as full regulatory text. Production should use IA official email subscription/manual-link queue.
+- **Headless browser policy:** only for robots-allowed public JS pages, single page, 1–2s delay, stop on CAPTCHA/human-verification challenge. Not used for IA; not needed for MPFA/SFC/AMCM because official APIs/HTML work.
+- **Backtest:** duplicate-title candidates include the HKT publication date to avoid grouping similarly titled circulars from different regimes/dates; expanded golden sets (30d 58 items, previous 60d 75, 3m 133) and reports under `docs/part4/`.

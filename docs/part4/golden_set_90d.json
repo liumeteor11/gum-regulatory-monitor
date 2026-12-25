@@ -7,6 +7,21 @@
   "method": "Manual desk review of titles, stored source text and regulator context: relevant if it changes or interprets obligations/expectations for GUM's MPF/ORSO/employee-benefits/insurance advisory work or clients; Low for informational/benchmark items; Ignore for routine/out-of-scope items; borderline goes to Low.",
   "items": [
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20260928",
+      "title": "Enhanced measures to protect MPF scheme members Combat false early withdrawal of MPF",
+      "published_at": "2026-09-27T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Enhanced measures against false early withdrawal of MPF; updated form MPF(S)-W(O) and original-document checks affect member withdrawal support."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR156",
       "title": "SFC and AFRC extend regulatory cooperation to financial reporting of licensed firms and funds under new MoU",
@@ -110,6 +125,36 @@
       "rationale": "Malaysia-HK listing arrangement; outside GUM scope."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261004",
+      "title": "MPFA Chairman’s Blog - eMPF™ launches one-stop MPF Account Information Enquiry Service",
+      "published_at": "2026-10-03T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "eMPF one-stop MPF Account Information Enquiry Service; Low service enhancement relevant to member support."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261006",
+      "title": "MPFA releases provisional data on MPF investment returns",
+      "published_at": "2026-10-05T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Provisional MPF investment-return data; Low data release for GUM MPF research."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR160",
       "title": "Hong Kong’s securities brokers post strong earnings growth in first half of 2026",
@@ -205,6 +250,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "IPO/corporate misconduct enforcement tools; outside GUM scope."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261013",
+      "title": "MPFA and eMPF Company Chairman encourages employers to take a long-term view to strengthen employees’ retirement protection",
+      "published_at": "2026-10-12T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPFA/eMPF chairman encourages employers on long-term retirement support; Low informational."
     },
     {
       "source": "SFC",
@@ -347,6 +407,21 @@
       "rationale": "Provisional insurance-industry statistics; borderline Low data release supporting GUM market/benefits benchmarking, no new duty."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261025",
+      "title": "MPFA Chairman’s Blog - A New Chapter for MPF Full Portability",
+      "published_at": "2026-10-24T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Chairman's Blog on MPF Full Portability; Low informational thought leadership, not the rule itself."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR174",
       "title": "SFC approves first-ever secondary trading of tokenised public funds",
@@ -356,6 +431,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "Tokenised public fund secondary trading; virtual-asset/tokenisation outside GUM scope."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261027",
+      "title": "MPFA reminds occupational retirement scheme administrators and employers of importance in complying with statutory audit obligations",
+      "published_at": "2026-10-26T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "ORSO"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPFA reminder to ORSO administrators/employers of statutory audit obligations; governance reminder, no new rule."
     },
     {
       "source": "SFC",
@@ -781,6 +871,21 @@
       "rationale": "FATF high-risk/increased-monitoring statements relayed to SFC licensed firms; relevant Low AML/CFT benchmark for GUM controls."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261123",
+      "title": "MPFA Releases the September 2026 Issue of the Mandatory Provident Fund Schemes Statistical Digest Quarterly Report",
+      "published_at": "2026-11-22T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPF Statistical Digest September 2026; Low data release supporting GUM MPF research/benchmarking."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR196",
       "title": "New speech by Kelvin Wong: Remarks at ChinaAMC Offshore RMB Bond ETF Launch Ceremony",
@@ -812,6 +917,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "Listing ceremony speech; general market commentary."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261125",
+      "title": "Phase One MPF Full Portability to commence on 21 December Trustees begin issuing notices to MPF scheme members",
+      "published_at": "2026-11-24T16:00:00+00:00",
+      "relevant": true,
+      "impact": "High",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Phase One MPF Full Portability commences 21 Dec 2026; employer mandatory-contribution benefits transferable; trustees issuing notices; high impact on GUM MPF transfer/member advice."
     },
     {
       "source": "SFC",
@@ -933,6 +1053,24 @@
       "rationale": "Joint HKMA/SFC/IA/MPFA scam warning after data breaches; informational awareness for GUM member communications; no new duty."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261202",
+      "title": "HKMA, SFC, IA and MPFA urge public to guard against scams and frauds following data breaches",
+      "published_at": "2026-12-01T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "MPFA",
+        "IA",
+        "SFC"
+      ],
+      "rationale": "MPFA copy of joint regulator scam warning (duplicate of IA/SFC cards); informational Low."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR203",
       "title": "HKMA, SFC, IA and MPFA urge public to guard against scams and frauds following data breaches",
@@ -965,6 +1103,21 @@
         "SFC"
       ],
       "rationale": "AML/CFT webinar materials for SFC licensed firms; useful compliance training resource (borderline Low), no new duty."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261203",
+      "title": "MPFA welcomes court ruling on unregistered MPF marketing",
+      "published_at": "2026-12-02T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Court ruling on unregistered MPF marketing; direct intermediary marketing/registration compliance precedent for GUM."
     },
     {
       "source": "AMCM",
@@ -1022,6 +1175,21 @@
       "rationale": "Legal proceedings against listed-company directors; outside GUM scope."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261206",
+      "title": "MPFA Chairman’s Blog - Global experts gather in Hong Kong to advance retirement protection",
+      "published_at": "2026-12-05T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Chairman's Blog on global retirement-protection experts; Low thought leadership."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR206",
       "title": "New speech by Kelvin Wong: Keynote at CIMA Annual Dinner 2026",
@@ -1070,6 +1238,21 @@
       "rationale": "IA thematic study on mental health and insurance; informational relevant to employee benefits, no new duty."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261208",
+      "title": "2026 Global Forum on Private Pensions Opens",
+      "published_at": "2026-12-07T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Global Forum on Private Pensions opening; relevant Low pension-policy/retirement information."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR209",
       "title": "Market Misconduct Tribunal bans Sir Dickson Poon from listed company management and securities trading for three years over insider dealing and disclosure breaches",
@@ -1090,6 +1273,17 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "Annual report publication; routine."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261209",
+      "title": "MPFA Executive Director (Policy) elected as a Vice President of International Organisation of Pension Supervisors",
+      "published_at": "2026-12-08T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IOPS vice-president election; routine."
     },
     {
       "source": "SFC",
@@ -1117,6 +1311,17 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "SFC ban of individual licensed representative at an asset manager; no MPF/insurer nexus or new GUM duty."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261210",
+      "title": "About 100 pension supervisors and regulators around the world participate in thematic workshop on eMPF™ Platform",
+      "published_at": "2026-12-09T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "eMPF workshop for overseas pension supervisors; event notice."
     },
     {
       "source": "SFC",
@@ -1176,6 +1381,21 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "Conference attendance and motor-insurance experience sharing."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/-/media/files/information-centre/legislation-and-regulations/circulars/orso/20261214/heightening-vigilance-against-cybersecurity-risks-and-continuously-strengthening-cybersecurity-resil.pdf",
+      "title": "Heightening Vigilance Against Cybersecurity Risks and Continuously Strengthening Cybersecurity Resilience",
+      "published_at": "2026-12-13T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "ORSO"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "MPFA ORSO circular to scheme administrators on cybersecurity, AI risks and incident notification; relevant to GUM's ORSO advisory."
     },
     {
       "source": "AMCM",
@@ -1250,6 +1470,21 @@
       "rationale": "SFC quarterly market statistics/report; general market data."
     },
     {
+      "source": "MPFA",
+      "external_id": "/en/-/media/files/information-centre/legislation-and-regulations/guidelines/brief-for-website/dec-2026/brief_for_website.pdf",
+      "title": "Latest Changes to MPF Guidelines (December 2026)",
+      "published_at": "2026-12-17T16:00:00+00:00",
+      "relevant": true,
+      "impact": "High",
+      "business_lines": [
+        "MPF"
+      ],
+      "regulators": [
+        "MPFA"
+      ],
+      "rationale": "Revised MPF Guidelines IV.3/VI.2/VI.3 and Code on Disclosure for Phase One Full Portability, effective 18/21 Dec 2026; direct intermediary conduct/annual-return/transfer/disclosure impact on GUM."
+    },
+    {
       "source": "SFC",
       "external_id": "26PR215",
       "title": "New speech by Elisa Ng: Keynote address at Hong Kong REITS Association Seminar",
@@ -1281,6 +1516,17 @@
       "business_lines": [],
       "regulators": [],
       "rationale": "RMB clearing bank appointment; outside GUM scope."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261221",
+      "title": "MPFA Chairman welcomes appointment of Chief Executive Officer of eMPF Platform Company Limited",
+      "published_at": "2026-12-20T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "eMPF CEO appointment; routine."
     },
     {
       "source": "SFC",
@@ -1352,6 +1598,17 @@
         "IA"
       ],
       "rationale": "IA general vigilance notice to industry; Low awareness, no new obligation."
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261223",
+      "title": "eMPF Company receives two awards in recognition of excellence and contributions in project management and digital transformation",
+      "published_at": "2026-12-22T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "eMPF company awards; routine."
     },
     {
       "source": "AMCM",

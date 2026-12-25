@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Iterable
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 
@@ -36,12 +36,16 @@ class HttpClient:
         max_bytes: int = 5_000_000,
         transport: httpx.BaseTransport | None = None,
         user_agent: str = DEFAULT_USER_AGENT,
+        follow_redirects: bool = False,
+        max_redirects: int = 3,
     ) -> None:
         self.allowed_hosts = {host.lower() for host in allowed_hosts}
         self.timeout = timeout
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
         self.max_bytes = max_bytes
+        self.follow_redirects = follow_redirects
+        self.max_redirects = max_redirects
         self._client = httpx.Client(
             timeout=timeout,
             follow_redirects=False,
@@ -65,7 +69,14 @@ class HttpClient:
         if parts.hostname.lower() not in self.allowed_hosts:
             raise SourceError(f"Host not allowlisted: {parts.hostname}")
 
-    def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+    def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        _redirect_depth: int = 0,
+        **kwargs: Any,
+    ) -> httpx.Response:
         self._check_url(url)
         last_error = "unknown error"
         for attempt in range(self.max_retries + 1):
@@ -82,6 +93,16 @@ class HttpClient:
 
             status = response.status_code
             if 300 <= status < 400:
+                location = response.headers.get("location")
+                if self.follow_redirects and location and _redirect_depth < self.max_redirects:
+                    next_url = urljoin(url, location)
+                    self._check_url(next_url)
+                    return self._request(
+                        method,
+                        next_url,
+                        _redirect_depth=_redirect_depth + 1,
+                        **kwargs,
+                    )
                 raise SourceError(
                     f"Redirect HTTP {status} was not followed for {url}", status_code=status
                 )

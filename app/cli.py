@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -21,6 +22,13 @@ from app.bootstrap import build_collect_service, build_digest_service, build_rep
 from app.config import Settings
 from app.domain.models import Source
 from app.domain.timeutil import ensure_utc
+from app.infrastructure.http import HttpClient
+from app.infrastructure.sources.websearch import (
+    DISCOVERY_QUERIES,
+    DiscoveryCandidate,
+    GoogleNewsRSSDiscovery,
+    render_discovery_markdown,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -60,6 +68,22 @@ def _build_parser() -> argparse.ArgumentParser:
         "--json-out", type=Path, default=None, help="Write machine-readable summary JSON"
     )
     backtest.add_argument("--title", default=None, help="Report title override")
+
+    discover = sub.add_parser(
+        "discover",
+        help="Web-search discovery fallback (Google News RSS; discovery-only, not full text)",
+    )
+    discover.add_argument(
+        "--source",
+        choices=["IA", "MPFA", "SFC", "AMCM"],
+        default="IA",
+        help="Source preset",
+    )
+    discover.add_argument("--query", default=None, help="Override the search query")
+    discover.add_argument("--days", type=int, default=90, help="Lookback window in days")
+    discover.add_argument("--limit", type=int, default=30, help="Max candidates (default 30)")
+    discover.add_argument("--out", type=Path, default=None, help="Write Markdown candidates")
+    discover.add_argument("--json-out", type=Path, default=None, help="Write JSON candidates")
 
     digest = sub.add_parser("digest", help="Print or write the Markdown alert digest")
     digest.add_argument("--days", type=int, default=30, help="Digest window in days (default: 30)")
@@ -192,6 +216,58 @@ def main(argv: list[str] | None = None) -> int:
             args.json_out.parent.mkdir(parents=True, exist_ok=True)
             args.json_out.write_text(
                 json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+        return 0
+
+    if args.command == "discover":
+        source = args.source.upper()
+        queries = (args.query,) if args.query else DISCOVERY_QUERIES[source]
+        discovery = GoogleNewsRSSDiscovery(
+            HttpClient(GoogleNewsRSSDiscovery.allowed_hosts, follow_redirects=True)
+        )
+        candidates_by_id: dict[str, DiscoveryCandidate] = {}
+        errors = []
+        for index, query in enumerate(queries):
+            if index:
+                time.sleep(1.5)
+            try:
+                found = discovery.search(
+                    source=source,
+                    query=query,
+                    days=args.days,
+                    limit=args.limit,
+                )
+            except Exception as exc:
+                errors.append(f"{query}: {type(exc).__name__}: {exc}")
+                continue
+            for candidate in found:
+                candidates_by_id.setdefault(candidate.external_id, candidate)
+        if errors and not candidates_by_id:
+            print("Discovery failed: " + "; ".join(errors), file=sys.stderr)
+            return 1
+        candidates = sorted(
+            candidates_by_id.values(), key=lambda item: item.published_at, reverse=True
+        )[: args.limit]
+        if errors:
+            print("Discovery partial: " + "; ".join(errors), file=sys.stderr)
+        markdown = render_discovery_markdown(
+            candidates,
+            title=f"Discovery candidates — {source} (last {args.days} days)",
+        )
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(markdown, encoding="utf-8")
+            print(f"Discovery written to {args.out}: {len(candidates)} candidate(s)")
+        else:
+            print(markdown)
+        if args.json_out is not None:
+            args.json_out.parent.mkdir(parents=True, exist_ok=True)
+            args.json_out.write_text(
+                json.dumps(
+                    [candidate.as_dict() for candidate in candidates], ensure_ascii=False, indent=2
+                )
+                + "\n",
+                encoding="utf-8",
             )
         return 0
 

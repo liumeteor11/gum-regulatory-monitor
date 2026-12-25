@@ -18,7 +18,7 @@ from app.domain.models import (
     Regulator,
     Source,
 )
-from app.domain.timeutil import format_date
+from app.domain.timeutil import HKT, ensure_utc, format_date
 
 _IMPACT_RANK = {Impact.LOW: 1, Impact.MEDIUM: 2, Impact.HIGH: 3}
 _NORMALISE_TITLE_RE = re.compile(r"[^a-z0-9]+")
@@ -274,13 +274,16 @@ def evaluate_backtest(
     labelled_keys = set(labels)
     unlabelled = tuple(card for card in window_cards if _card_key(card) not in labelled_keys)
 
-    duplicate_groups: dict[str, list[CardView]] = {}
+    duplicate_groups: dict[tuple[str, str], list[CardView]] = {}
     for card in window_cards:
         normalised = _normalise_title(card.announcement.title)
         # Avoid false duplicate groups from non-Latin titles that normalise to only
-        # a year/number (e.g. Macau statistics releases).
+        # a year/number (e.g. Macau statistics releases). Include the HKT publication
+        # date so similarly titled circulars for different regimes/dates stay separate.
         if len(normalised) >= 25:
-            duplicate_groups.setdefault(normalised, []).append(card)
+            published = card.announcement.published_at or card.announcement.first_seen_at
+            hkt_date = ensure_utc(published).astimezone(HKT).date().isoformat()
+            duplicate_groups.setdefault((normalised, hkt_date), []).append(card)
     duplicates = tuple(tuple(group) for group in duplicate_groups.values() if len(group) > 1)
 
     tp = fp = fn = tn = 0

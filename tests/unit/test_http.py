@@ -92,6 +92,38 @@ def test_redirects_are_not_followed() -> None:
     assert calls == 1
 
 
+def test_follow_redirects_option_follows_allowlisted_redirects() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if request.url.path == "/feed":
+            return httpx.Response(302, headers={"Location": "/rss"})
+        return httpx.Response(200, text="final feed")
+
+    with make_client(handler, follow_redirects=True) as client:
+        assert client.get_text("https://example.org/feed") == "final feed"
+    assert calls == ["https://example.org/feed", "https://example.org/rss"]
+
+
+def test_follow_redirects_option_still_blocks_external_host() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(302, headers={"Location": "https://evil.example/secret"})
+
+    with make_client(handler, follow_redirects=True) as client:
+        with pytest.raises(SourceError, match="Host not allowlisted"):
+            client.get_text("https://example.org/feed")
+
+
+def test_follow_redirects_option_limits_redirect_depth() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(302, headers={"Location": "https://example.org/loop"})
+
+    with make_client(handler, follow_redirects=True, max_redirects=2) as client:
+        with pytest.raises(SourceError, match="Redirect HTTP 302"):
+            client.get_text("https://example.org/loop")
+
+
 def test_post_json_sends_payload_and_parses_object() -> None:
     captured: dict[str, object] = {}
 

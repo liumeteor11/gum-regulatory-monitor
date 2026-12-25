@@ -1,0 +1,1294 @@
+{
+  "window_start": "2026-11-25T12:00:00+00:00",
+  "window_end": "2026-12-25T12:00:00+00:00",
+  "generated_at": "2026-12-25T05:41:41.144253+00:00",
+  "metrics": {
+    "labelled": 58,
+    "collected": 58,
+    "missing_labels": 0,
+    "unlabelled_cards": 0,
+    "manual_relevant": 19,
+    "manual_ignore": 39,
+    "system_relevant": 20,
+    "tp": 19,
+    "fp": 1,
+    "fn": 0,
+    "tn": 38,
+    "recall": 1.0,
+    "precision": 0.95,
+    "rating_exact": 19,
+    "rating_total": 19,
+    "rating_agreement": 1.0,
+    "overrated": 0,
+    "underrated": 0,
+    "false_high": 0,
+    "tag_line_exact": 14,
+    "tag_regulator_exact": 19,
+    "tag_total": 19,
+    "fallback_count": 0,
+    "unanalysed_count": 0
+  },
+  "rows": [
+    {
+      "source": "SFC",
+      "external_id": "26PR199",
+      "title": "New speech by Elisa Ng: Speech at the Capital Markets Hong Kong Forum 2026",
+      "published_at": "2026-11-26T08:21:48.255000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Speech on capital markets/RMB internationalisation; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR200",
+      "title": "SFC obtains disqualification orders against three former directors of China Longevity Group Company Limited over material financial misstatements and disclosure failures",
+      "published_at": "2026-11-26T08:59:38.613000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Director disqualification for listed-company misstatements; not MPF/insurance intermediary.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1451",
+      "title": "2026年第三季澳門綜合利率",
+      "published_at": "2026-11-27T02:02:42+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "AMCM quarterly interest-rate statistic; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1452",
+      "title": "2026年6月證券投資調查結果",
+      "published_at": "2026-11-27T02:07:38+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Securities investment survey statistics; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1453",
+      "title": "兩家保險公司涉資料安全事故 金管局籲市民慎防詐騙",
+      "published_at": "2026-11-29T13:17:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "AMCM"
+      ],
+      "manual_rationale": "AMCM notice on data security incidents at two insurers; relevant to Macau group insurance servicing; informational, restates existing duties.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "Insurance & Benefits",
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/-/media/files/supervision/mpf-intermediaries/circulars/cir-20261130-e.pdf",
+      "title": "Heightening Vigilance Against Cybersecurity Risks and Continuously Strengthening Cybersecurity Resilience",
+      "published_at": "2026-11-29T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Medium",
+      "manual_business_lines": [
+        "MPF"
+      ],
+      "manual_regulators": [
+        "MPFA"
+      ],
+      "manual_rationale": "MPFA circular to intermediaries reiterating cybersecurity governance and incident reporting; guidance/expectations, no new deadline.",
+      "system_relevant": true,
+      "system_impact": "Medium",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": [
+        "Business-line tags differ"
+      ]
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR201",
+      "title": "New speech by Elisa Ng: Speech at 2026 APIC Pension and Social Security Funds Summit",
+      "published_at": "2026-11-30T08:29:49.499000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "ORSO"
+      ],
+      "manual_regulators": [
+        "SFC"
+      ],
+      "manual_rationale": "SFC speech on private assets in pension portfolios; informational relevant to MPF/ORSO fund menus; no new duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR202",
+      "title": "New speech by Elisa Ng: Speech at AFA Executive Seminar",
+      "published_at": "2026-12-01T09:50:20.037000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Tokenisation keynote speech; general market commentary.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "IA",
+      "external_id": "6cf5eb703a5975339e83e0d24bd9d7a3ee3f1819",
+      "title": "HKMA, SFC, IA and MPFA urge public to guard against scams and frauds following data breaches",
+      "published_at": "2026-12-01T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "IA",
+        "MPFA",
+        "SFC"
+      ],
+      "manual_rationale": "Joint HKMA/SFC/IA/MPFA scam warning after data breaches; informational awareness for GUM member communications; no new duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "IA",
+        "MPFA",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": [
+        "Business-line tags differ"
+      ]
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261202",
+      "title": "HKMA, SFC, IA and MPFA urge public to guard against scams and frauds following data breaches",
+      "published_at": "2026-12-01T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "MPFA",
+        "IA",
+        "SFC"
+      ],
+      "manual_rationale": "MPFA copy of joint regulator scam warning (duplicate of IA/SFC cards); informational Low.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "MPFA",
+        "SFC",
+        "IA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": [
+        "Business-line tags differ"
+      ]
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR203",
+      "title": "HKMA, SFC, IA and MPFA urge public to guard against scams and frauds following data breaches",
+      "published_at": "2026-12-02T06:01:38.060000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "SFC",
+        "MPFA",
+        "IA"
+      ],
+      "manual_rationale": "SFC copy of joint regulator scam warning (duplicates IA 1 Dec item); informational Low, no new duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "MPFA",
+        "IA",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": [
+        "Business-line tags differ"
+      ]
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC81",
+      "title": "Circular to Licensed Corporations, SFC-licensed Virtual Asset Service Providers and Associated Entities - Anti-Money Laundering / Counter-Financing of Terrorism Webinar Materials",
+      "published_at": "2026-12-02T07:41:15.758000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "SFC"
+      ],
+      "manual_rationale": "AML/CFT webinar materials for SFC licensed firms; useful compliance training resource (borderline Low), no new duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": [
+        "Business-line tags differ"
+      ]
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261203",
+      "title": "MPFA welcomes court ruling on unregistered MPF marketing",
+      "published_at": "2026-12-02T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Medium",
+      "manual_business_lines": [
+        "MPF"
+      ],
+      "manual_regulators": [
+        "MPFA"
+      ],
+      "manual_rationale": "Court ruling on unregistered MPF marketing; direct intermediary marketing/registration compliance precedent for GUM.",
+      "system_relevant": true,
+      "system_impact": "Medium",
+      "system_tags": [
+        "MPF",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1454",
+      "title": "2026年10月貨幣及金融統計",
+      "published_at": "2026-12-03T04:37:31+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Monetary and financial statistics release.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC82",
+      "title": "Online Seminar on the Uncertificated Securities Market (USM) Regime",
+      "published_at": "2026-12-03T08:54:52.661000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Online seminar on USM regime for brokerage operations; event notice.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR204",
+      "title": "New speech by Rico Leung: Speech at the 10th Anniversary Ceremony of Shenzhen-Hong Kong Stock Connect",
+      "published_at": "2026-12-04T04:20:50.321000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Stock Connect anniversary speech; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC83",
+      "title": "Circular to intermediaries SFC and HKMA joint product survey 2026",
+      "published_at": "2026-12-04T06:50:54.404000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "SFC/HKMA joint product survey for Type 1/4 licensed firms; GUM not in scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR205",
+      "title": "SFC commences legal proceedings against former directors and senior management of Victory City International Holdings Limited over suspected false or misleading financial disclosures",
+      "published_at": "2026-12-04T08:15:32.985000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Legal proceedings against listed-company directors; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261206",
+      "title": "MPFA Chairman’s Blog - Global experts gather in Hong Kong to advance retirement protection",
+      "published_at": "2026-12-05T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF"
+      ],
+      "manual_regulators": [
+        "MPFA"
+      ],
+      "manual_rationale": "Chairman's Blog on global retirement-protection experts; Low thought leadership.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR206",
+      "title": "New speech by Kelvin Wong: Keynote at CIMA Annual Dinner 2026",
+      "published_at": "2026-12-07T01:18:09.374000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Corporate governance dinner keynote; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR207",
+      "title": "SFC welcomes first four Hong Kong ETF cross-listings in Malaysia",
+      "published_at": "2026-12-07T04:47:23.119000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "ETF cross-listing milestone; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR208",
+      "title": "SFC suspends dealings in ContiOcean shares over suspected IPO rigging",
+      "published_at": "2026-12-07T08:33:19.858000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Trading suspension for suspected IPO rigging; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "IA",
+      "external_id": "b90163cd3c04e235b72db8daf1a3c535702001c2",
+      "title": "Insurance Authority publishes report of a thematic study on mental health and insurance in Hong Kong",
+      "published_at": "2026-12-07T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "IA"
+      ],
+      "manual_rationale": "IA thematic study on mental health and insurance; informational relevant to employee benefits, no new duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "Insurance & Benefits",
+        "IA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261208",
+      "title": "2026 Global Forum on Private Pensions Opens",
+      "published_at": "2026-12-07T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF"
+      ],
+      "manual_regulators": [
+        "MPFA"
+      ],
+      "manual_rationale": "Global Forum on Private Pensions opening; relevant Low pension-policy/retirement information.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR209",
+      "title": "Market Misconduct Tribunal bans Sir Dickson Poon from listed company management and securities trading for three years over insider dealing and disclosure breaches",
+      "published_at": "2026-12-08T11:32:25.506000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Market Misconduct Tribunal order against listed-company director; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "IA",
+      "external_id": "e69cd0b9754e0c3f8fde07239805758b6ddd3570",
+      "title": "Insurance Authority publishes its Annual Report 2025-26",
+      "published_at": "2026-12-08T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Annual report publication; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "IA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261209",
+      "title": "MPFA Executive Director (Policy) elected as a Vice President of International Organisation of Pension Supervisors",
+      "published_at": "2026-12-08T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "IOPS vice-president election; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR211",
+      "title": "New speech by Kelvin Wong: Panel Moderator’s Remarks at 2026 Global Forum on Private Pensions",
+      "published_at": "2026-12-09T07:02:27.377000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "ORSO"
+      ],
+      "manual_regulators": [
+        "SFC"
+      ],
+      "manual_rationale": "SFC chairman speech at Global Forum on Private Pensions on retirement outcomes/market infrastructure; relevant Low informational.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR210",
+      "title": "SFC bans Xu Tao for 21 months",
+      "published_at": "2026-12-09T08:30:42.897000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "SFC ban of individual licensed representative at an asset manager; no MPF/insurer nexus or new GUM duty.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261210",
+      "title": "About 100 pension supervisors and regulators around the world participate in thematic workshop on eMPF™ Platform",
+      "published_at": "2026-12-09T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "eMPF workshop for overseas pension supervisors; event notice.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": [
+        "False positive"
+      ]
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR212",
+      "title": "New speech by Kelvin Wong: Speech at the ceremony of HKEJ’s Listed Company Awards of Excellence 2026",
+      "published_at": "2026-12-10T08:10:23.839000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Listed-company awards speech; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC84",
+      "title": "Circular to intermediaries Infrastructure migration of HKEX Access Management Portal for ECP",
+      "published_at": "2026-12-11T09:05:57.164000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "HKEX Access Management Portal migration for securities HKIDR reporting; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1458",
+      "title": "金管局籲居民提高警覺防詐騙",
+      "published_at": "2026-12-11T09:07:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "AMCM"
+      ],
+      "manual_rationale": "AMCM public fraud/cyber alert affecting financial institutions; relevant awareness for Macau benefits servicing; no new duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "Insurance & Benefits",
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1457",
+      "title": "“過數易”下週一新增人民幣服務 本澳快速支付系統邁入三幣並行新階段",
+      "published_at": "2026-12-11T09:33:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Faster Payment System service update; not insurance/pension.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1461",
+      "title": "澳門金管局赴聖多美和普林西比出席ASEL會員大會及年會 分享澳門保險業發展及強制車險數碼監管創新經驗",
+      "published_at": "2026-12-11T09:39:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Conference attendance and motor-insurance experience sharing.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/-/media/files/information-centre/legislation-and-regulations/circulars/orso/20261214/heightening-vigilance-against-cybersecurity-risks-and-continuously-strengthening-cybersecurity-resil.pdf",
+      "title": "Heightening Vigilance Against Cybersecurity Risks and Continuously Strengthening Cybersecurity Resilience",
+      "published_at": "2026-12-13T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Medium",
+      "manual_business_lines": [
+        "ORSO"
+      ],
+      "manual_regulators": [
+        "MPFA"
+      ],
+      "manual_rationale": "MPFA ORSO circular to scheme administrators on cybersecurity, AI risks and incident notification; relevant to GUM's ORSO advisory.",
+      "system_relevant": true,
+      "system_impact": "Medium",
+      "system_tags": [
+        "ORSO",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1462",
+      "title": "2026年10月物業按揭貸款統計",
+      "published_at": "2026-12-15T02:02:16+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Property mortgage loan statistics.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1463",
+      "title": "2026年11月外匯儲備數字及澳匯指數",
+      "published_at": "2026-12-15T02:09:39+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Foreign exchange reserves and Pataca index statistics.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC86",
+      "title": "Circular to licensed corporations, SFC-licensed virtual asset service providers and associated entities – Protection of client information and handling of data breaches",
+      "published_at": "2026-12-15T07:50:52.097000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "SFC"
+      ],
+      "manual_rationale": "SFC circular on client data protection and breach handling; relevant benchmark for GUM client-data controls; no direct GUM duty.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR213",
+      "title": "SFC bans Pun Ko Fung for life for serious misconduct",
+      "published_at": "2026-12-15T08:43:16.922000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Life ban of former securities broker responsible officer; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1464",
+      "title": "慎防涉及手機近場通訊（NFC）功能的詐騙",
+      "published_at": "2026-12-17T05:00:09+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "General NFC scam warning; not specific to insurance/pension.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR214",
+      "title": "SFC shares latest data on Hong Kong’s 2026 markets",
+      "published_at": "2026-12-17T10:42:33.044000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "SFC quarterly market statistics/report; general market data.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/-/media/files/information-centre/legislation-and-regulations/guidelines/brief-for-website/dec-2026/brief_for_website.pdf",
+      "title": "Latest Changes to MPF Guidelines (December 2026)",
+      "published_at": "2026-12-17T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "High",
+      "manual_business_lines": [
+        "MPF"
+      ],
+      "manual_regulators": [
+        "MPFA"
+      ],
+      "manual_rationale": "Revised MPF Guidelines IV.3/VI.2/VI.3 and Code on Disclosure for Phase One Full Portability, effective 18/21 Dec 2026; direct intermediary conduct/annual-return/transfer/disclosure impact on GUM.",
+      "system_relevant": true,
+      "system_impact": "High",
+      "system_tags": [
+        "MPF",
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR215",
+      "title": "New speech by Elisa Ng: Keynote address at Hong Kong REITS Association Seminar",
+      "published_at": "2026-12-18T03:54:23.856000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "REIT market keynote speech; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR216",
+      "title": "SFC welcomes Process Review Panel Report 2025-26",
+      "published_at": "2026-12-18T08:18:15.952000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "SFC Process Review Panel report on internal case handling; no new duty.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1465",
+      "title": "中國人民銀行委任葡語國家人民幣清算行",
+      "published_at": "2026-12-19T07:15:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "RMB clearing bank appointment; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261221",
+      "title": "MPFA Chairman welcomes appointment of Chief Executive Officer of eMPF Platform Company Limited",
+      "published_at": "2026-12-20T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "eMPF CEO appointment; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC87",
+      "title": "Circular to intermediaries, SFC-licensed virtual asset service providers and associated entities – Reporting and notification of cybersecurity incidents",
+      "published_at": "2026-12-21T09:05:17.233000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "SFC"
+      ],
+      "manual_rationale": "SFC cyber incident reporting circular addressed to SFC licensed/registered firms; GUM is not SFC-licensed, so industry benchmark only, not a direct High obligation.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC88",
+      "title": "Circular to licensed virtual asset service providers, associated entities and licensed corporations providing virtual asset dealing services Safeguarding client assets from unauthorised virtual asset withdrawals",
+      "published_at": "2026-12-21T09:14:42.285000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Virtual-asset client withdrawal safeguards for licensed VA firms; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC89",
+      "title": "Circular to licensed corporations – Safeguarding internet trading systems, monitoring client transactions and responding to and reporting suspicious transactions",
+      "published_at": "2026-12-21T09:54:48.591000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Internet trading system safeguards for licensed corporations; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR217",
+      "title": "SFC issues comprehensive guidance to strengthen cybersecurity resilience of financial industry",
+      "published_at": "2026-12-21T10:00:54.591000+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "SFC"
+      ],
+      "manual_rationale": "SFC cybersecurity guidance for licensed firms; sector guidance/benchmark, no direct obligation for GUM; relevant Low.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits",
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "IA",
+      "external_id": "d8d18bc57fa07e950fc9cb1950020723c21ee605",
+      "title": "Insurance Authority urges industry stakeholders to maintain vigilance",
+      "published_at": "2026-12-22T16:00:00+00:00",
+      "manual_relevant": true,
+      "manual_impact": "Low",
+      "manual_business_lines": [
+        "Insurance & Benefits"
+      ],
+      "manual_regulators": [
+        "IA"
+      ],
+      "manual_rationale": "IA general vigilance notice to industry; Low awareness, no new obligation.",
+      "system_relevant": true,
+      "system_impact": "Low",
+      "system_tags": [
+        "Insurance & Benefits",
+        "IA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "MPFA",
+      "external_id": "/en/info-centre/press-releases/20261223",
+      "title": "eMPF Company receives two awards in recognition of excellence and contributions in project management and digital transformation",
+      "published_at": "2026-12-22T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "eMPF company awards; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "MPFA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1466",
+      "title": "“反詐程式”資料庫預警提示 延伸至“跨境支付通” 司警局與金管局深化協作 築牢跨境資金安全防線",
+      "published_at": "2026-12-23T04:58:03+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Cross-border payment anti-scam notice; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1467",
+      "title": "債券通“南向通”輻射澳門債券市場正式啓動",
+      "published_at": "2026-12-23T06:39:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Bond Connect market infrastructure news; outside GUM scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "AMCM"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC76",
+      "title": "Circular on examination requirements for licensed individuals engaging in virtual asset-related activities",
+      "published_at": "2026-12-23T08:36:14.564000+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Examination requirements for SFC-licensed individuals in virtual-asset activities; outside GUM's MPF/ORSO/benefits scope.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "SFC"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "IA",
+      "external_id": "3d9d434ce508fdcfa98a7ed5bbbaeea79dcc404a",
+      "title": "Appointments to Insurance Authority announced (Government press release)",
+      "published_at": "2026-12-23T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Board appointment announcement; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "IA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    },
+    {
+      "source": "IA",
+      "external_id": "a6bb63fa9c5693872d8f050c6290610d8a446640",
+      "title": "Insurance Authority welcomes appointments of Non-Executive Directors",
+      "published_at": "2026-12-23T16:00:00+00:00",
+      "manual_relevant": false,
+      "manual_impact": "Ignore",
+      "manual_business_lines": [],
+      "manual_regulators": [],
+      "manual_rationale": "Board appointment announcement; routine.",
+      "system_relevant": false,
+      "system_impact": "Ignore",
+      "system_tags": [
+        "IA"
+      ],
+      "system_method": "llm",
+      "system_prompt_version": "analysis-v4",
+      "issues": []
+    }
+  ],
+  "missing": [],
+  "unlabelled": [],
+  "duplicates": [
+    [
+      "SFC:26PR203",
+      "MPFA:/en/info-centre/press-releases/20261202",
+      "IA:6cf5eb703a5975339e83e0d24bd9d7a3ee3f1819"
+    ]
+  ]
+}

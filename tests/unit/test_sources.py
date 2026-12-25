@@ -186,6 +186,135 @@ def test_mpfa_pdf_failure_falls_back_to_title_only(monkeypatch: pytest.MonkeyPat
     assert items[0].attachments == []
 
 
+def test_mpfa_expanded_streams_use_official_api_and_pages(monkeypatch: pytest.MonkeyPatch) -> None:
+    legacy_url = "https://www.mpfa.org.hk/en/-/media/files/supervision/mpf-intermediaries/circulars/legacy.pdf"
+    legacy_pdf = b"legacy"
+    orso_url = "https://www.mpfa.org.hk/en/-/media/files/information-centre/legislation-and-regulations/circulars/orso/20261214/oro.pdf"
+    brief_url = (
+        "https://www.mpfa.org.hk/en/-/media/files/information-centre/legislation-and-regulations/"
+        "guidelines/brief-for-website/dec-2026/brief_for_website.pdf"
+    )
+    press_url = "https://www.mpfa.org.hk/en/info-centre/press-releases/20261125"
+    court_url = "https://www.mpfa.org.hk/en/info-centre/press-releases/20261203"
+
+    class MpfaFake(FakeHttpClient):
+        def post_json(
+            self, url: str, payload: dict[str, Any], *, headers: Any = None
+        ) -> dict[str, Any]:
+            self.calls.append(("POST", url, payload))
+            ds = payload["dataSourceId"]
+            if ds == "{652C7091-95F9-4CB5-9932-00FC2134646C}":
+                return {
+                    "news": [
+                        {
+                            "url": (
+                                "/en/-/media/files/supervision/mpf-intermediaries/"
+                                "circulars/legacy.pdf"
+                            ),
+                            "date": "30/11/2026",
+                            "title": "<a href='x'>MPF legacy circular</a>",
+                        }
+                    ]
+                }
+            if ds == "{647F3DCD-6DC0-4FF2-8456-9B4F59EBCA2B}":
+                return {
+                    "news": [
+                        {
+                            "url": (
+                                "/en/-/media/files/information-centre/legislation-and-"
+                                "regulations/circulars/orso/20261214/oro.pdf"
+                            ),
+                            "date": "14/12/2026",
+                            "title": "<a href='x'>ORSO cyber circular</a>",
+                        }
+                    ]
+                }
+            if ds == "{FDB292CA-7C79-43B7-A40B-D546423BBF74}":
+                return {
+                    "news": [
+                        {
+                            "url": "/en/info-centre/press-releases/20261125",
+                            "date": "25/11/2026",
+                            "title": "<a href='x'>Phase One MPF Full Portability</a>",
+                        },
+                        {
+                            "url": "/en/info-centre/press-releases/20261203",
+                            "date": "03/12/2026",
+                            "title": "<a href='x'>MPFA welcomes court ruling</a>",
+                        },
+                    ]
+                }
+            raise AssertionError(f"unexpected data source {ds}")
+
+    fake = MpfaFake(
+        text={
+            MPFAAdapter.watch_url: (
+                "<p>30/11/2026: <a href='/en/-/media/files/supervision/"
+                "mpf-intermediaries/circulars/legacy.pdf'>MPF legacy circular</a></p>"
+            ),
+            "https://www.mpfa.org.hk/en/info-centre/laws-and-regulations/guidelines": (
+                "<a href='/en/-/media/files/information-centre/legislation-and-regulations/"
+                "guidelines/brief-for-website/dec-2026/brief_for_website.pdf'>here</a>"
+            ),
+            "https://www.mpfa.org.hk/en/enforcement/mpf-intermediary/enforcement-news": (
+                "<section class='text-editor'><p><strong>3-Dec-2026:</strong> "
+                f"<a href='{court_url}'>MPFA welcomes court ruling</a></p></section>"
+            ),
+            press_url: (
+                "<section class='text-editor'><h1>Phase One</h1><p>Full body text</p></section>"
+            ),
+            court_url: "<section class='text-editor'><p>Court body text</p></section>",
+        },
+        json_map={},
+        bytes_map={legacy_url: legacy_pdf, orso_url: b"orso", brief_url: b"brief"},
+    )
+
+    def fake_extract(data: bytes) -> str:
+        if data == b"brief":
+            return (
+                "Latest Changes to MPF Guidelines (December 2026) The MPFA issued revised "
+                "Guidelines IV.3 and VI.2. The revised Code becomes effective on 18 December 2026."
+            )
+        if data == b"orso":
+            return "ORSO cyber circular body text."
+        return "MPF legacy circular body text."
+
+    monkeypatch.setattr("app.infrastructure.sources.mpfa.extract_pdf_text", fake_extract)
+    items = MPFAAdapter(fake).fetch(limit=20, days=90, now=datetime(2026, 12, 31, tzinfo=UTC))  # type: ignore[arg-type]
+    by_title = {item.title: item for item in items}
+    assert set(by_title) == {
+        "MPF legacy circular",
+        "ORSO cyber circular",
+        "Phase One MPF Full Portability",
+        "MPFA welcomes court ruling",
+        "Latest Changes to MPF Guidelines (December 2026)",
+    }
+    legacy = by_title["MPF legacy circular"]
+    assert legacy.external_id.endswith("legacy.pdf")
+    assert legacy.content == "MPF legacy circular body text."
+    assert legacy.attachments and legacy.attachments[0].data == legacy_pdf
+    orso = by_title["ORSO cyber circular"]
+    assert orso.doc_type == DocType.CIRCULAR
+    assert orso.metadata["stream"] == "orso_circulars"
+    assert orso.content == "ORSO cyber circular body text."
+    assert orso.attachments
+    press = by_title["Phase One MPF Full Portability"]
+    assert press.doc_type == DocType.PRESS_RELEASE
+    assert press.metadata["stream"] == "press_releases"
+    assert press.content == "Phase One Full body text"
+    court = by_title["MPFA welcomes court ruling"]
+    assert court.metadata["stream"] == "press_releases"  # enforcement URL deduped against press API
+    guideline = by_title["Latest Changes to MPF Guidelines (December 2026)"]
+    assert guideline.doc_type == DocType.GUIDELINE
+    assert guideline.published_at == datetime(2026, 12, 17, 16, 0, tzinfo=UTC)
+    assert guideline.content.startswith("Latest Changes to MPF Guidelines")
+    assert guideline.attachments and guideline.attachments[0].data == b"brief"
+    api_payloads = [call[2] for call in fake.calls if call[0] == "POST"]
+    assert api_payloads
+    assert all(payload["currentPage"] == 0 for payload in api_payloads)
+    assert len(items) == 5
+
+
 def test_extract_pdf_text_returns_empty_for_invalid_bytes() -> None:
     assert extract_pdf_text(b"not a pdf") == ""
 

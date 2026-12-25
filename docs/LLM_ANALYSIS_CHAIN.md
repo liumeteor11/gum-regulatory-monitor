@@ -239,13 +239,13 @@ The user requirement: key content must retain the original body and PDF (if any)
 ### 6.1 Current state — prompt v4, 3-month backtest dataset (T12/Part 4)
 
 - `/models`: `deepseek-flash`, `deepseek-v4-pro`; preset defaults to `deepseek-flash`.
-- **115/115 latest analyses = `llm` / `deepseek-flash` / `analysis-v4`**, 0 fallback, 0 unanalysed. Dataset: SFC 82, IA 16, AMCM 16, MPFA 1 (all items in the 2026-09-26 → 2026-12-25 window).
-- Final impacts: **Ignore 88, Low 23, Medium 4, High 0, Unrated 0**; 90-day digest: 4 Medium, 23 Low, 27 pending, 88 ignored; 30-day digest: 1 Medium, 12 Low, 13 pending, 35 ignored.
+- **133/133 latest analyses = `llm` / `deepseek-flash` / `analysis-v4`**, 0 fallback, 0 unanalysed. Dataset after MPFA expansion: SFC 82, **MPFA 19**, IA 16, AMCM 16 (all items in the 2026-09-26 → 2026-12-25 window).
+- Final impacts: **Ignore 91, Low 30, Medium 9, High 3, Unrated 0**; 90-day digest: 3 High, 9 Medium, 30 Low, 42 pending, 91 ignored; 30-day digest: 1 High, 3 Medium, 16 Low, 20 pending, 38 ignored.
 - Prompt iterations on the latest 30 days (48 items; manual golden set 13 relevant / 35 Ignore):
   - v2 baseline: recall 92.3%, precision 85.7%, rating exact 69.2%, false High 1, fallback 1.
   - v3: recall 100%, precision 81.3%, rating exact 92.3%, false High 0, fallback 0 (over-corrected SFC VA/trading cyber and a general scam notice to Low).
   - v4: recall **100%**, precision **100%**, rating exact **100%**, false High **0**, fallback **0**.
-- Full 3-month v4 backtest (115 items; manual golden set 28 relevant / 87 Ignore): recall **96.4%** (27/28), precision **100%**, rating exact **96.4%** (27/28; 27/27 among caught), false High **0**, fallback **0**, business-line tag exact 81.5%, regulator tag exact 100%. One Low AMCM individual insurance-intermediary penalty notice was missed; one duplicate pair (IA/SFC joint scam warning) is stored as two cards. Full report: `docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md`. **Coverage caveat:** these metrics apply only to the 115 watched-source items; a post-backtest web audit found missed MPFA/IA high-impact items (see `docs/part4/SOURCE_COVERAGE_AUDIT.md`), so 96.4% is not full-market recall.
+- Full 3-month v4 backtest after MPFA expansion (133 items; manual golden set 42 relevant / 91 Ignore): recall **97.6%** (41/42), precision **97.6%** (41/42), rating exact **90.5%** (38/42; 38/41 among caught), false High **1** (Chairman's Blog commentary), fallback **0**, business-line tag exact 85.4%, regulator tag exact 100%. Both manual Highs (MPFA Full Portability press release and revised Guidelines/Code) were caught High; one Low AMCM individual penalty notice was missed; a triple IA/MPFA/SFC duplicate of the joint scam warning is stored as three cards. Full report: `docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md`. **Coverage caveat:** IA circulars/guidelines (incl. 18 Dec cyber circular) remain outside the RSS-only adapter; use `discover --source IA`/official email subscription. See `docs/part4/SOURCE_COVERAGE_AUDIT.md`.
 - Quality spot-checks (prompt v4):
   - **MPFA cybersecurity circular** → Medium, `MPF`/`MPFA` (extra conservative `ORSO`/`Insurance & Benefits` tags), full PDF evidence, GUM intermediary compliance action; saved PDF + 19,891 chars unchanged.
   - **IA/SFC joint scam warning** → both copies Low after v4 (v2 had Low vs Medium), same tag set, original source links retained; duplicate candidate flagged in backtest.
@@ -258,7 +258,7 @@ The user requirement: key content must retain the original body and PDF (if any)
   - Network fetch to regulators can fail transiently with TLS `UNEXPECTED_EOF`; per-source retry/backoff handles most runs, and failures are recorded honestly. No source bypass is attempted.
   - LLM validation word caps previously applied to Ignore items; a verbose Ignore could fail validation and become a false `Unrated` fallback. Fixed: card word caps apply to relevant cards only.
   - Rating boundaries remain soft (earlier MPFA Medium → Low → Medium across runs); prompt v4 restored Medium for direct MPFA/IA circulars.
-  - One AMCM individual insurance-intermediary penalty notice was still Ignored; candidate for the next golden-set iteration.
+  - One AMCM individual insurance-intermediary penalty notice was still Ignored; candidate for the next golden-set iteration. MPFA expansion (official listing APIs + press/guidelines) added 18 items and caught both manual Highs; prompt calibration remains for blog/commentary over-rating and conservative ORSO tags.
 
 ### 6.2 Historical runs
 
@@ -274,7 +274,7 @@ The user requirement: key content must retain the original body and PDF (if any)
 | Long documents | Prompt truncates at 30k; one shot | Chunk + map-reduce or "quote-first, then summarise" for very long consultations/PDFs; record which pages/chunks were used |
 | Evidence traceability | 1–3 quotes validated as substrings; not mapped claim-by-claim | Require each `what_changed` bullet to carry a quote id; validate per-claim citations; surface missing citations in review queue |
 | Dates | Prompt says only stated dates; no hard validator | Validate `key_dates` against date strings found in source text; flag ungrounded dates |
-| Relevance/rating consistency | Backtest v4: 96.4% recall, 100% precision, 96.4% rating exact, 0 false High, 0 fallback (115 items) | Keep rolling golden-set regression; next: AMCM individual enforcement example, cross-source duplicate linking, ORSO tag calibration |
+| Relevance/rating consistency | Backtest v4 expanded: 97.6% recall, 97.6% precision, 90.5% rating exact, 1 false High, 0 fallback (133 items) | Keep rolling golden-set regression; next: blog/commentary rating example, AMCM individual enforcement example, cross-source duplicate linking, ORSO tag calibration; IA ingestion |
 | SFC appendix PDFs / IA full text | Not fetched (prototype limits) | Add SFC appendix download support; IA browser-session adapter or email-subscription parsing in production |
 | Source coverage | AMCM latest 5/category; MPFA one watch page; IA RSS headline-only | Expand watch pages/sitemaps/email ingestion; measure coverage against source archives |
 | Failure handling | One repair retry then provisional Unrated fallback | Add exponential backoff/retry for 429/5xx, token/latency/cost logging, alerting on fallback rate, batch/concurrency limits |

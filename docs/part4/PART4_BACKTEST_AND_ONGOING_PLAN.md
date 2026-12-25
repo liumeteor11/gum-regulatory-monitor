@@ -2,211 +2,201 @@
 
 | | |
 |---|---|
-| **Status** | Backtest completed on the 3-month live dataset; ongoing plan documented; prompt/rules improved from v2 → v4 |
+| **Status** | Backtest completed on the expanded 3-month dataset (MPFA press releases/ORSO circulars/guidelines added; IA RSS + web-search discovery fallback); ongoing plan documented; prompt `analysis-v4` |
 | **Date** | 2026-12-25 |
 | **Windows** | Latest 30 days: 2026-11-25 12:00 UTC → 2026-12-25 12:00 UTC · Previous 60 days: 2026-09-26 12:00 UTC → 2026-11-25 12:00 UTC · Full 3 months: 2026-09-26 → 2026-12-25 |
-| **Model / prompt** | DeepSeek `deepseek-flash` · final `analysis-v4` |
-| **Artifacts** | `docs/part4/golden_set_30d.json`, `golden_set_60d_prev.json`, `golden_set_90d.json`, `backtest_30d_v2.md`, `backtest_30d_v3.md`, `backtest_30d_v4.md`, `backtest_60d_v4.md`, `backtest_90d_v4.md`, `ONGOING_RUNNING_PLAN.md`, `SOURCE_COVERAGE_AUDIT.md` |
+| **Model / prompt** | DeepSeek `deepseek-flash` · `analysis-v4` |
+| **Artifacts** | `golden_set_30d.json`, `golden_set_60d_prev.json`, `golden_set_90d.json`; `backtest_30d_expanded_v4.md`, `backtest_60d_expanded_v4.md`, `backtest_90d_expanded_v4.md`; historical `backtest_30d_v2/v3/v4.md`; `SOURCE_COVERAGE_AUDIT.md`; `ONGOING_RUNNING_PLAN.md` |
 
-> **Coverage correction (added after the user challenged the 115-item count):** 115 is the output of the prototype's current watch pages, **not the full 3-month regulator universe**. A web/source audit found material missed MPFA and IA items — including MPFA Phase One MPF Full Portability (High) and an IA cyber-testing/incident-notification circular covering licensed brokers (High/Medium). The 96.4% recall below is therefore **recall on the watched-source dataset only**; including the missed items would lower it to roughly 75% and introduce at least one missed High. See `SOURCE_COVERAGE_AUDIT.md` before using these metrics as a go-live gate.
+> **Coverage note:** the first 115-item pass only covered SFC news+circulars, IA RSS, AMCM latest-5 and one MPFA circular page. After the user challenged the count, MPFA was expanded using its **official listing APIs/HTML** (MPF/ORSO circulars, press releases, enforcement news, guidelines latest changes), taking the dataset to **133 items**. IA circulars/guidelines (e.g. the 18 Dec 2026 cyber-testing/incident-notification circular for licensed brokers) are still outside the RSS-only adapter because IA blocks direct fetch with Cloudflare; a **web-search discovery CLI** (`discover --source IA`) is now provided as a discovery-only safety net. The metrics below are conditional on the expanded, still-partial source coverage.
 
 ---
 
 ## 1. Executive summary
 
-We ran the tool on **115 announcements from the last 3 months** across the four regulators and compared its output with a manual desk review of every item (28 relevant, 87 Ignore).
+We ran the tool on **133 announcements** across the four regulators and compared its output with a manual desk review of every item (**42 relevant, 91 Ignore**).
 
-The staged approach requested by the user worked:
-
-1. **Latest 30 days first (48 items).** The baseline (prompt v2) caught 12 of 13 relevant items, missed one pension speech, raised two false positives (one caused by an LLM-fallback validation bug), overrated three items including one **false High**, and showed one duplicate pair. Fixing the root causes (SFC pagination bug, ignored-item word-cap validation, prompt scope rules) improved the 30-day result to **100% recall / 100% precision / 100% rating exact / 0 false High / 0 fallback** on prompt v4.
-2. **Previous 60 days only after that passed (67 items).** Prompt v4 caught 14 of 15 relevant items (93.3% recall), with **100% precision**, no false High, no fallback, and one Low miss (an AMCM individual insurance-intermediary penalty notice).
-3. **Combined 3 months (115 items):**
+1. **Latest 30 days first (58 items; 19 relevant).** The original 48-item pass exposed bugs and prompt scope problems and was fixed to 100% recall/precision/rating (v2 baseline: 92.3% recall, 85.7% precision, 69.2% rating, 1 false High, 1 fallback). After MPFA expansion, the latest-30-day v4 result is **100% recall (19/19), 95.0% precision (19/20), 100% rating exact, 0 false High, 0 fallback**; the one false positive is an eMPF event workshop item.
+2. **Previous 60 days only after that passed (75 items; 23 relevant).** v4 caught 22/23 relevant (**95.7% recall**), **100% precision**, 19/23 rating exact (82.6%), no miss of High, but **1 false High** (a Chairman's Blog commentary on Full Portability rated High instead of Low) and two other over-ratings; one Low miss (AMCM individual insurance-intermediary penalty notice).
+3. **Combined 3 months (133 items):**
 
 | Metric | Result | PRD A2 target |
 |---|---|---|
-| Relevant items caught (TP / manual relevant) | **27 / 28 — 96.4% recall** | ≥95% |
-| Missed High items | **0** (no manual High items existed in this period) | 0 missed High |
-| Precision (system relevant that were right) | **27 / 27 — 100%** | ≥90% |
-| Rating exact agreement | **27 / 28 — 96.4%** (27/27 among caught items) | ≥80% |
-| False High alarms | **0** | ≤1/week |
-| Heuristic fallback | **0** of 115 | — |
-| Business-line tag exact | 22 / 27 — 81.5% (all mismatches were extra conservative `ORSO`, plus one missing `MPF`) | not specified |
-| Regulator tag exact | **27 / 27 — 100%** | not specified |
-| Duplicate candidate | 1 pair (IA and SFC copies of the same joint scam warning) | — |
+| Manual relevant / Ignore | 42 / 91 | — |
+| TP / FP / FN / TN | 41 / 1 / 1 / 90 | — |
+| Recall | **97.6% (41/42)** | ≥95% |
+| Missed High items | **0** — 2 manual Highs (MPFA Full Portability press release and revised Guidelines/Code), both caught High | 0 missed High |
+| Precision | **97.6% (41/42)** | ≥90% |
+| Rating exact agreement | **38/42 — 90.5%** (38/41 among caught items) | ≥80% |
+| False High alarms | **1** (Chairman's Blog commentary, 25 Oct) | ≤1/week |
+| Heuristic fallback | **0/133** | — |
+| Business-line tag exact | 35/41 — 85.4% | not specified |
+| Regulator tag exact | **41/41 — 100%** | not specified |
+| Duplicate candidates | 1 group: IA + MPFA + SFC copies of the same joint scam warning | — |
 
-**What it caught:** 27 relevant items — 4 Medium (SFC retail-fund-code changes, IA AML/CFT enforcement against insurance intermediaries, IA consultation on annual fees/premium levy, MPFA cybersecurity circular) and 23 Low (pension/retirement speeches, SFC fund circulars/guidance, IA conduct updates, AMCM insurer data-security/fraud notices, etc.).
+**What it caught:** 41 relevant items including 2 High (MPFA Phase One Full Portability press release and revised Guidelines IV.3/VI.2/VI.3 + Code on Disclosure), 7 Medium (SFC retail fund code, IA AML discipline, IA fees/premium levy consultation, MPFA cyber circular, MPFA ORSO cyber circular, MPFA unregistered-marketing ruling, MPFA false early-withdrawal measures) and 32 Low (pension/retirement speeches, fund guidance, conduct updates, Macau insurer data/fraud alerts, statistics/thought leadership, etc.).
 
-**What it missed or got wrong:** one Low AMCM individual enforcement notice was ignored; business-line tags were conservative (extra `ORSO` on five 30-day items and one missing `MPF` on a fund-guidance item); IA/SFC joint release was stored as two cards (same title, same Low rating after v4, links not merged). No High item was missed and no false High was raised.
+**What it missed or got wrong:** one Low miss (AMCM individual insurance-intermediary penalty notice); one false positive (eMPF workshop event); three over-ratings (25 Oct Chairman's Blog High vs Low — the only false High; 4 Oct eMPF blog Medium vs Low; 27 Oct ORSO statutory-audit reminder Medium vs Low); six business-line tag mismatches (mostly extra `ORSO`); a triple-source duplicate of the joint scam warning. Outside the collected set, **IA's 18 Dec cybersecurity-testing/incident-notification circular (covers licensed brokers/agencies)** and several IA Conduct in Focus items remain a coverage gap; the new discovery CLI surfaces candidates for verification.
 
-**Ongoing plan:** poll every 15 min Mon–Fri 07:45–20:00 HKT and hourly otherwise; route pending High/Medium/Unrated immediately to the owner/reviewer with original source link; approved business digests at 08:30 HKT (Medium daily, Low Monday); monitor source health, scheduler heartbeat, fallback rate, queue SLA, dispatch failures and cost; run a monthly rolling 3-month backtest and feed reviewer overrides back into the golden set. Details: `docs/part4/ONGOING_RUNNING_PLAN.md`.
+**Ongoing plan:** 15-min weekday/60-min off-hours polling; pending High/Medium/Unrated routed immediately to the owner/reviewer with the original source link; approved Medium daily 08:30 HKT and Low Monday 08:30 HKT digests; monitor source health, heartbeat, fallback/validation rate, queue SLA, dispatch failures and cost; monthly rolling 3-month backtest and prompt/model versioning. Details: `docs/part4/ONGOING_RUNNING_PLAN.md`.
 
 ---
 
 ## 2. Method
 
-### 2.1 Staged plan
+### 2.1 Staged plan and source expansion
 
-1. Collect and analyse the **latest 30 days** with the tool.
-2. Manually label every item in that window; run the backtest; identify bugs/misses/wrong ratings; fix and re-score.
-3. Proceed to the **previous 60 days** only after the latest 30 days met the relevance/rating gate.
-4. Combine into a **3-month** report and a production ongoing plan.
+1. Collect and analyse the latest 30 days with the original watch pages; manually label; run backtest; fix bugs/prompt scope.
+2. Add MPFA streams using the official JSON listing API (`/api/feature/article/data`, `/api/feature/pressrelease/data`) and server-rendered pages:
+   - MPF intermediary circulars (legacy watch page kept for identity compatibility)
+   - MPF circulars and ORSO circulars (PDF text + original PDF saved)
+   - Press releases (detail body extracted)
+   - Enforcement news (deduped against press releases)
+   - Guidelines "Latest Changes to MPF Guidelines" (brief PDF text + attachment; effective date parsed)
+3. Deduplicate MPFA aliases by `(title, date)` and URL; fetch content only for items selected by `days`/`limit`; a failing stream does not block the others.
+4. Recollect the 3-month window, manually add labels for the new MPFA cards, rerun latest-30d → previous-60d → 3-month backtests.
+5. For IA, direct circular/guideline pages still return Cloudflare blocks; add **Google News RSS discovery fallback** (`python -m app.cli discover --source IA --days 90`) for operator verification. This is discovery-only, not full text and not auto-ingested.
 
-### 2.2 Data collection
+### 2.2 Data
 
-- All four source adapters were used. Collection was done through the real CLI with saved DeepSeek config, prompt v4 for the final pass:
-  - `python -m app.cli collect --days 30 --limit 200`
-  - `python -m app.cli collect --days 90 --limit 200 --source SFC`
-  - `python -m app.cli collect --days 90 --limit 200 --source IA --source MPFA --source AMCM`
-- All 115 items in the 3-month window were collected with full available text/attachments; **115/115 latest analyses are `llm` / `deepseek-flash` / `analysis-v4`**, 0 fallback, 0 unanalysed.
-- The 90-day run had a transient TLS failure on the MPFA fetch; its single circular was already stored from the 30-day run, so the 3-month MPFA coverage is complete for the one watch page used.
-- **SFC pagination fix:** the SFC search API treats `pageNo` as zero-based. The original adapter sent `pageNo=1`, skipping the newest page (only 3 recent SFC items stored from the first 30-day check). After fixing it to start at `pageNo=0` and paginate in 50-row pages, the tool returned 28 SFC items in the last 30 days and 82 in 90 days. A regression test asserts `pageNo=0` and multi-page traversal.
+- All 133 items in the 3-month window: `collect --days 90 --limit 200` (SFC/IA/AMCM) and `collect --days 90 --limit 200 --source MPFA` (expanded).
+- **133/133 latest analyses are `llm` / `deepseek-flash` / `analysis-v4`**, 0 fallback, 0 unanalysed.
+- One transient MPFA guidelines fallback occurred on first ingest (`what_changed exceeds 60 words` after repair); a direct retry produced High/llm and was appended; final dataset has 0 fallback.
+- **Manual golden set:** every collected card in each window was labelled by manual desk review of title, stored source text and regulator context; labels and rationale are in `docs/part4/golden_set_*.json`. Boundary note: dates are UTC; a press release dated 25 Nov HKT (24 Nov 16:00 UTC) falls in the previous-60-day window under the 12:00 UTC boundary.
+- **Single-reviewer limitation:** the manual baseline was produced in this exercise (agent-led); it is not a double-blinded GUM Compliance sign-off. An independent reviewer should validate the labels and expand them with IA circulars discovered via the web-search fallback.
 
-### 2.3 Manual golden set
+### 2.3 Metrics
 
-- Every collected card in each window was labelled by manual desk review of its title, stored source text and regulator context:
-  - **Relevant:** changes or interprets obligations/expectations for GUM's MPF/ORSO/employee-benefits/insurance advisory work, its own intermediary compliance, or client employer/trustee/member duties.
-  - **Impact:** uses the PRD/prompt rubric. Direct regulator circulars/guidance to GUM's intermediaries are normally Medium when they set/reiterate conduct, governance or reporting expectations; informational/benchmark items are Low; borderline Low vs Ignore goes to Low.
-  - **Ignore:** routine corporate items, appointments, statistics, general market commentary/speeches, general securities/listed-company enforcement, virtual-asset/trading-system-only operational circulars, investor education, events.
-  - **Tags:** business lines actually affected and regulators materially involved; no geography tags.
-- Every item in the window is labelled (no unlabelled cards, no golden labels missing from the collection).
-- **Important honesty note:** this is a single-reviewer manual baseline produced in this exercise (agent-led, based on the stored sources); it is not a double-blinded GUM Compliance sign-off. Labels and rationale are stored in the JSON files so a GUM reviewer can review and amend them.
-
-### 2.4 Metrics
-
-- **Recall** = system-relevant items correctly matching manual relevant / all manual relevant.
-- **Precision** = system-relevant items matching manual relevant / all system-relevant items.
-- **Rating exact** = caught items whose impact equals the manual impact / all manual relevant items collected (a missed item counts against exact agreement); we also report exact agreement among caught items in the narrative.
-- **False High** = system High when manual label is not High.
-- **Tag exact** = expected business-line or regulator tag set equals system output.
-- **Duplicate candidate** = two cards with the same normalised title (≥25 characters after normalisation) in the same window.
+- **Recall** = system-relevant items matching manual relevant / all manual relevant.
+- **Precision** = system-relevant items matching manual relevant / all system-relevant.
+- **Rating exact** = caught items whose impact equals manual impact / all manual relevant items (a missed item counts against exact agreement; caught-only exact is given in narrative).
+- **False High** = system High when manual is not High.
+- **Duplicate candidate** = same normalised title (≥25 chars) + same HKT publication date in the window.
 
 ---
 
-## 3. Source coverage
+## 3. Source coverage after MPFA expansion
 
-| Source | 30-day items | 60-day previous items | 3-month items | Manual relevant (3m) | Coverage note |
-|---|---|---|---|---|---|
-| **SFC** | 28 | 54 | 82 | 14 | Search API now paginated from `pageNo=0`; 82 detail bodies fetched with 0 detail failures; appendix PDFs not fetched |
-| **IA** | 6 | 10 | 16 | 10 | Official RSS only; headline-only (Cloudflare blocks plain HTTP); no bypass; some items rated Low/Medium from title |
-| **AMCM** | 13 | 3 | 16 | 3 | API returns latest 5 per category; Chinese content translated by LLM; historical coverage below is limited by API window |
-| **MPFA** | 1 | 0 | 1 | 1 | One circular watch page; PDF full text + attachment saved; no older circular in window on that page |
-| **Total** | **48** | **67** | **115** | **28** | 57 new items collected during the 90-day pass (46 SFC, 8 IA, 3 AMCM) |
+| Source | 30d items | Previous 60d items | 3m items | Manual relevant (3m) | Coverage note |
+|---|---:|---:|---:|---:|---|
+| **SFC** | 28 | 54 | 82 | 14 | News + circular API paginated from `pageNo=0`; consultations API checked (none Sep–Dec 2026); appendix PDFs not fetched |
+| **IA** | 6 | 10 | 16 | 10 | Official RSS only; headline-only. **Still missing circulars/guidelines/Conduct in Focus/CPD** (e.g. 18 Dec cyber circular); Cloudflare blocks direct fetch; discovery CLI added |
+| **AMCM** | 13 | 3 | 16 | 3 | `home_news` latest 5 per category; Chinese content; older/archival completeness unproven |
+| **MPFA** | 11 | 8 | 19 | 15 | Legacy circular page + MPF/ORSO circular APIs, press releases, enforcement links, guidelines latest changes; full text + PDF where available |
+| **Total** | **58** | **75** | **133** | **42** | 75 new items over the 90-day collection (46 SFC, 8 IA, 3 AMCM, 18 MPFA) |
 
-**Blind spots not measurable from this dataset:** AMCM's latest-5-per-category endpoint cannot prove whether older notices were missed; MPFA's single circular page is one of many production watch pages; IA RSS may not cover every IA section (consultations/guidelines); SFC appendix PDFs and IA full text are not available. The ongoing plan includes email/sitemap safety nets and source expansion.
+**Remaining blind spots:** IA circulars/guidelines (the biggest remaining gap, including the 18 Dec cyber circular and Conduct in Focus Issue 13); AMCM older-than-latest-5/category; MPFA other pages (e.g. press releases JS list is now covered; other guideline revisions/consultations pages not yet); SFC guidelines/policy statements (not separately watched). See `SOURCE_COVERAGE_AUDIT.md`.
 
 ---
 
 ## 4. Backtest results by stage
 
-### 4.1 Stage 1 — latest 30 days (48 items; 13 manual relevant, 35 Ignore)
+### 4.1 Stage 1 — latest 30 days
+
+**Original 48-item pass (before MPFA expansion; 13 relevant, 35 Ignore):**
 
 | Iteration | System relevant | TP | FP | FN | Recall | Precision | Rating exact | False High | Fallback |
-|---|---|---|---|---|---|---|---|---|---|
-| **v2 baseline** | 14 | 12 | 2 | 1 | 92.3% | 85.7% | 9/13 (69.2%) | 1 | 1 |
-| **v3** | 16 | 13 | 3 | 0 | 100% | 81.3% | 12/13 (92.3%) | 0 | 0 |
-| **v4 (final)** | 13 | 13 | 0 | 0 | **100%** | **100%** | **13/13 (100%)** | **0** | **0** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v2 baseline | 14 | 12 | 2 | 1 | 92.3% | 85.7% | 9/13 (69.2%) | 1 | 1 |
+| v3 | 16 | 13 | 3 | 0 | 100% | 81.3% | 12/13 (92.3%) | 0 | 0 |
+| v4 | 13 | 13 | 0 | 0 | 100% | 100% | 13/13 (100%) | 0 | 0 |
 
-**What the v2 baseline missed or got wrong**
+Fixes found here: SFC `pageNo=0` pagination (28 vs 3 recent SFC items); ignored-item word-cap validation (no false Unrated fallback); prompt v3/v4 scope rules (GUM not SFC-licensed; VASP/trading-only Ignore; public scam notices Ignore; direct MPFA/IA circulars Medium; joint warnings Low; pension speeches Low relevant).
 
-| Item | Issue | Why | Fix |
-|---|---|---|---|
-| SFC speech at 2026 Global Forum on Private Pensions (`26PR211`) | Missed relevant (Low) | Treated as a general speech despite pension/retirement subject | Prompt v3: speeches directly about MPF/ORSO/retirement policy may be Low relevant |
-| SFC bans Xu Tao for 21 months (`26PR210`) | False positive (Low) | Treated an individual asset-manager representative ban as a GUM compliance reminder | Prompt v3: general securities/individual-licensee enforcement is Ignore unless it sets a principle directly affecting MPF/ORSO/benefits advice |
-| SFC cybersecurity incident-reporting circular (`26EC87`) | False High (manual Low) | Model assumed GUM is SFC-regulated and subject to 12/24-hour reporting | Prompt v3/v4: GUM is not SFC-licensed; SFC licensed-firm-only cyber reporting is a Low industry benchmark, never High for GUM |
-| SFC comprehensive cybersecurity guidance (`26PR217`) | Overrated (Medium → Low) | Treated licensed-firm guidance as direct GUM change | Same scope clarification; v4 also removed heuristic/validation noise |
-| SFC copy of joint scam warning (`26PR203`) | Overrated (Medium → Low) | Joint public warning restating duties was treated as Medium | Prompt v4: joint regulator public warnings with no new duty are Low |
-| SFC circular on virtual-asset examination requirements (`26EC76`) | False positive via heuristic fallback (`Unrated`) | LLM returned a verbose Ignore; irrelevant-item word cap rejected it, repair failed, fallback became provisional Unrated | Relaxed word caps for Ignore items (card caps apply to relevant cards only); re-ran as Ignore |
-| IA + SFC joint scam warning | Duplicate pair | Same release appears on both feeds; both Low after v4, stored as two cards | Ongoing: cross-source duplicate linking (proposed); reported as duplicate candidate |
-
-**v3 intermediate regression:** fixing the SFC scope made SFC virtual-asset withdrawal / internet-trading circulars (`26EC88`, `26EC89`) and a general AMCM NFC scam notice (`1464`) Low relevant — three false positives, and MPFA was under-rated Low once. Prompt v4 added explicit Ignore rules for VASP/trading-system operational circulars and general public scam notices, restored MPFA direct-circular Medium guidance, and returned to 100% precision/rating.
-
-**Final v4 30-day result:** caught all 13 relevant (including both copies of the joint warning at Low); no misses, no false positives, no false High, no fallback. Remaining discrepancy: business-line tag over-tagging on 4 items (extra `ORSO` on MPFA circular, joint warning copies and SFC AML webinar materials), while regulator tags were 13/13 exact.
-
-### 4.2 Stage 2 — previous 60 days (67 items; 15 manual relevant, 52 Ignore)
+**Expanded 30-day window (58 items; 19 relevant, 39 Ignore) — prompt v4:**
 
 | Metric | Result |
 |---|---|
-| TP / FP / FN / TN | 14 / 0 / 1 / 52 |
-| Recall | 93.3% (14/15) |
-| Precision | 100% (14/14) |
-| Rating exact | 14/15 (93.3%; 14/14 among caught) |
+| TP / FP / FN / TN | 19 / 1 / 0 / 38 |
+| Recall | **100%** |
+| Precision | **95.0%** (1 FP: 10 Dec eMPF workshop event) |
+| Rating exact | **19/19 (100%)** |
 | False High | 0 |
 | Fallback | 0 |
-| Business-line tag exact | 13/14 (92.9%) |
-| Regulator tag exact | 14/14 (100%) |
+| Business-line tag exact | 14/19 (73.7%; mostly extra `ORSO`) |
+| Regulator tag exact | 19/19 (100%) |
 
-**Miss:** AMCM notice `第009/2023號違法行為程序｜科處行政處罰的公示通知` (12 Oct 2026) — an individual administrative fine under Macau's insurance-intermediary law. Manual label: **Low** (relevant conduct awareness for Macau insurance advisory); system: Ignore. This is a narrow individual enforcement notice, not a High or systemic change; adding an example for AMCM insurance-intermediary enforcement notices is a candidate for the next prompt version.
+New MPFA items caught correctly include the **High** revised MPF Guidelines/Code (high transfer/conduct/disclosure) and **Medium** ORSO cyber circular, unregistered-marketing ruling, plus the MPFA copy of the joint scam warning. The full-portability press release falls in the previous-60-day window under the UTC boundary and is assessed there.
 
-**Tag mismatch:** SFC `SFC issues guidance to support enhancements to Hong Kong's retail fund regime` (`26PR176`) — system `ORSO, SFC`, manual `MPF, ORSO, SFC` (missing `MPF`).
-
-### 4.3 Combined 3 months (115 items; 28 manual relevant, 87 Ignore)
+### 4.2 Stage 2 — previous 60 days (75 items; 23 relevant, 52 Ignore)
 
 | Metric | Result |
 |---|---|
-| Labelled / collected / unlabelled / missing | 115 / 115 / 0 / 0 |
-| Manual relevant / Ignore | 28 / 87 |
-| TP / FP / FN / TN | 27 / 0 / 1 / 87 |
-| Recall | **96.4%** |
-| Precision | **100%** |
-| Rating exact | **96.4%** (27/28; 27/27 among caught) |
-| Overrated / underrated among caught | 0 / 0 |
-| False High | **0** |
-| Heuristic fallback | **0** |
-| Business-line tag exact | 22/27 (81.5%) |
-| Regulator tag exact | **27/27 (100%)** |
-| Duplicate candidate | 1 pair (IA + SFC joint scam warning) |
+| TP / FP / FN / TN | 22 / 0 / 1 / 52 |
+| Recall | 95.7% (22/23) |
+| Precision | 100% (22/22) |
+| Rating exact | 19/23 (82.6%; 19/22 among caught) |
+| Overrated / underrated | 3 / 0 |
+| False High | 1 — MPFA Chairman's Blog "A New Chapter for MPF Full Portability" (manual Low, system High) |
+| Fallback | 0 |
+| Business-line tag exact | 21/22 (95.5%) |
+| Regulator tag exact | 22/22 (100%) |
 
-Manual impact distribution of the 28 relevant items: **Low 24, Medium 4, High 0**. Therefore "0 missed High" is satisfied but **not stress-tested on a real High item** in this window; the 4 Medium items were all caught with exact Medium ratings, which is the strongest rating signal available here.
+Additional rating mismatches: eMPF one-stop enquiry blog (manual Low, system Medium) and ORSO statutory-audit reminder press release (manual Low, system Medium). Miss: AMCM individual insurance-intermediary penalty notice (Low vs Ignore). The actual Full Portability press release was caught **High**, as were the false early-withdrawal measures **Medium** and unregistered-marketing ruling **Medium**.
+
+### 4.3 Combined 3 months (133 items; 42 relevant, 91 Ignore)
+
+| Metric | Result |
+|---|---|
+| Labelled / collected / unlabelled / missing | 133 / 133 / 0 / 0 |
+| Manual relevant / Ignore | 42 / 91 |
+| TP / FP / FN / TN | 41 / 1 / 1 / 90 |
+| Recall | **97.6%** |
+| Precision | **97.6%** |
+| Rating exact | **38/42 — 90.5%** (38/41 among caught) |
+| Overrated / underrated among caught | 3 / 0 |
+| False High | **1** |
+| Heuristic fallback | **0** |
+| Business-line tag exact | 35/41 (85.4%) |
+| Regulator tag exact | **41/41 (100%)** |
+| Duplicate candidate | IA + MPFA + SFC joint scam warning (3 cards, same title/date) |
+
+Manual impact distribution: **Low 33, Medium 7, High 2**. Both High items (MPFA Full Portability press release and revised Guidelines/Code) were caught and rated High; "0 missed High" is now tested on two real Highs, though a larger High calibration set is still recommended.
 
 ---
 
-## 5. What it caught, missed or got wrong — comparison with reading by hand
+## 5. What it caught, missed or got wrong — comparison with manual reading
 
-### 5.1 What it caught well
+### 5.1 Caught well
 
-- **MPF/ORSO fund-rule changes:** SFC retail fund regime enhancements (`26PR161` Medium), fund guidance/KFS (`26PR176`), fund authorisation/liquidity circulars (`26EC68`, `26EC67`), SFC pension/private-assets speech (`26PR201`) and private-pensions forum speech (`26PR211`) were all caught with relevant evidence.
-- **Insurance/intermediary conduct:** IA AML/CFT disciplinary actions (`d5d8…` Medium), IA annual fees/premium levy consultation (`503c…` Medium), IA intermediary ban (`9087…` Low), AGM/conduct updates, AMCM insurer data-security/fraud alerts (`1453`, `1458`) were caught.
-- **GUM's own direct regulatory item:** MPFA cybersecurity circular was caught as Medium with full PDF evidence, correct `MPF`+`MPFA` tags, and source/action alignment.
-- **Noise suppression:** 87/87 manual Ignore items were correctly Ignored after v4; zero false Highs across 115 items.
-- **Consistency:** after the v4 prompt fixes, both copies of the IA/SFC joint warning received Low and the same regulator/business-line sets; v2 had rated them Low and Medium.
+- **MPF Full Portability package:** press release (High) and revised Guidelines IV.3/VI.2/VI.3 + Code on Disclosure (High) were caught after MPFA expansion, with GUM-specific why/action and correct `MPF`+`MPFA` tags; the revised guidelines brief and PDFs are stored.
+- **Other MPFA streams:** ORSO cyber circular (Medium), false early withdrawal measures (Medium), unregistered MPF marketing ruling (Medium), eMPF enquiry/service blogs (caught; overrated), retirement/MPF statistics, blogs and forum items (caught Low/Ignore appropriately).
+- **SFC fund and pension items:** retail fund regime changes (Medium), fund guidance/KFS/liquidity circulars (Low), pension/private-asset speeches (Low).
+- **Insurance/intermediary conduct:** IA AML/CFT disciplinary actions (Medium), IA annual-fees/premium-levy consultation (Medium), IA intermediary bans/conduct items (Low), AMCM insurer data-security/fraud alerts (Low).
+- **Noise suppression:** 90/91 manual Ignore items correctly Ignored; false High limited to one blog commentary.
 
-### 5.2 What it missed or got wrong
+### 5.2 Missed or wrong
 
 | Type | Item(s) | Impact on GUM / severity | Explanation / follow-up |
 |---|---|---|---|
-| Missed Low | AMCM `第009/2023號違法行為程序` | Low: individual insurance-intermediary fine; conduct awareness only | Narrow individual enforcement; candidate prompt example or rules enhancement; no High/Medium missed |
-| Business-line tags | 5 cards: SFC `26PR176` missing `MPF`; 30-day MPFA joint warning/AML cards extra `ORSO` | Low operational noise: extra tag filters or a missing filter; regulator tags 100% | Tag set is conservative; next calibration pass should tighten ORSO scope and add MPF fund-guidance example |
-| Duplicate cards | IA `6cf5…` and SFC `26PR203` same joint release | Reviewer sees two cards for one publication | Dedupe/link cross-source duplicates before digest; both keep original links; add canonical-card rule |
-| Source blind spots | AMCM older-than-latest-5/category; MPFA one watch page; IA headline-only; SFC appendix PDFs | Could miss older/other-page items not in the available feeds | Production source expansion + email/sitemap safety nets in ongoing plan; measured as coverage gaps, not model errors |
+| Missed Low | AMCM `第009/2023號違法行為程序` (12 Oct) | Low: individual insurance-intermediary fine; conduct awareness | Narrow individual enforcement; add AMCM enforcement example in next prompt version |
+| False High / over-rating | MPFA Chairman's Blog "A New Chapter for MPF Full Portability" (25 Oct) | Low: commentary describing the reform, not the rule itself | System rated High; prompt should distinguish a blog/commentary from the underlying circular/guidelines. Also eMPF blog (4 Oct) and ORSO audit reminder (27 Oct) rated Medium vs Low |
+| False positive | MPFA eMPF workshop for overseas supervisors (10 Dec) | Low operational noise | Event/workshop item; tighten event/workshop Ignore rules |
+| Business-line tags | 6 cards: extra `ORSO` on MPF/cyber/joint-warning cards; one missing `MPF` on SFC fund guidance | Extra tag filters; regulator tags 100% | Tighten business-line scope in prompt or calibrate with reviewer overrides |
+| Duplicate cards | IA + MPFA + SFC copies of joint scam warning | Reviewer sees three cards for one release | Cross-source canonical linking before dispatch; keep all source links |
+| Source blind spots | IA circulars/guidelines/Conduct in Focus (incl. 18 Dec cyber circular for brokers); AMCM archival; SFC guidelines/policy statements | Could miss high-impact IA requirements | IA official email subscription/manual queue; use `discover --source IA`; expand IA when access path approved |
 
 ### 5.3 Manual reading vs tool — time and coverage
 
 | Dimension | Manual reading (estimate, single reviewer) | Tool run (measured) |
 |---|---|---|
-| Latest 30 days (48 items) | ~45–60 min to skim titles + read full text for ~16 candidates and record labels | Collection + 30 new analyses: **4.1 min** (SFC 187s, AMCM 47s, IA 12s, MPFA 1s); one failed network attempt before success |
-| Full 3 months (115 items) | ~2–3 h to read titles + ~30 full texts and label all items | SFC 82 fetched/46 new analysed 217s + IA 16 fetched/8 new 36s + AMCM 16 fetched/3 new 48s + 10 older reanalysed ~30s ≈ **5.5 min** for 57 new items (plus one prompt-evaluation reanalysis pass during tuning) |
-| Consistency | Effort grows linearly; human fatigue can vary ratings | 115/115 `analysis-v4`; same rubric/prompt, evidence-backed; rating exact 96.4% |
+| Latest 30 days (58 items) | ~60–75 min to skim titles + read full text for ~20 candidates and record labels | Original 30d collection + 30 new analyses 4.1 min; MPFA expansion 19 fetched/18 new analysed 2.3 min → ~**6.4 min** (excluding tuning re-runs) |
+| Full 3 months (133 items) | ~2.5–3.5 h to read titles + ~35 full texts and label all items | Earlier 90d pass (57 new) ~5.5 min + MPFA expansion (18 new) 2.3 min → ~**7.8 min** for 75 new items (excluding prompt-evaluation re-runs) |
+| Consistency | Effort grows linearly; human fatigue can vary ratings | 133/133 `analysis-v4`; evidence-backed; recall 97.6%, precision 97.6%, rating 90.5%, false High 1 |
 
-Manual reading had two advantages the tool lacked: it noticed the narrow AMCM individual-enforcement nuance and the cross-source duplicate immediately. The tool is much faster, scales with volume, records verbatim evidence/provenance, and had a better false-High record after prompt v4. Time figures are estimates for manual work and measured wall-clock for tool runs; they are not a controlled time study.
+Manual reading still caught the narrow AMCM enforcement nuance, the false-High blog/commentary issue and the cross-source duplicate faster than the tool. Time figures are estimates for manual work and wall-clock for tool runs, not a controlled time study.
 
 ---
 
 ## 6. Ongoing running plan (summary)
 
-Full operational detail, roles and runbook: [`docs/part4/ONGOING_RUNNING_PLAN.md`](ONGOING_RUNNING_PLAN.md).
+Full operational detail: [`ONGOING_RUNNING_PLAN.md`](ONGOING_RUNNING_PLAN.md).
 
-- **How often it checks:** every **15 minutes** Mon–Fri 07:45–20:00 HKT; every **60 minutes** otherwise/weekends/HK public holidays. Per-source isolation, allowlist, backoff only for transient errors, no Cloudflare bypass. Email/RSS subscriptions act as a safety net.
-- **What happens on a new item:** fetch → normalise → upsert by `(source, external_id)` + content hash → save full text/PDF → analyse with prompt v4 (one repair retry; safe provisional Unrated fallback) → validate evidence/quotes/word caps → dedupe/link cross-source → append analysis version → route alerts.
-- **How alerts are sent:**
-  - Pending **High, Medium and Unrated** items go immediately to the single owner/reviewer with `UNVERIFIED — AI DRAFT` / `NEEDS REVIEW`, impact reason, action and **original source link** (no internal card link required; Telegram/IM deferred to future plan).
-  - **High** reminder ladder in production: 30/60 business-minute reminders, 120-minute escalation, 180-minute auto-dispatch `UNVERIFIED — pending review`.
-  - Reviewed **Medium** digest daily 08:30 HKT; reviewed **Low** digest Monday 08:30 HKT; business subscribers receive only approved `VERIFIED` items.
-  - Current prototype exposes the in-app digest/review queue; email/Teams/Slack dispatch and scheduler are the first production additions.
-- **How we monitor it is working:**
-  - Source health: last success, latency, fetched/new, error, consecutive failures/unexpected zero items/stale source → mark unhealthy, alert operator within one cycle, pause SLA; prototype Sources page/`source_runs`, production adds scheduler heartbeat and alerting.
-  - Pipeline/quality: scheduler heartbeat, per-source outcomes, fallback/repair/validation rates, pending queue age/SLA, dispatch failures, token/cost usage (planned W0), rating/tag distribution.
-  - Daily 5-min health check; weekly 5–10 card manual audit; monthly rolling 3-month backtest + calibration; quarterly source coverage review and runbook/secret drill.
-- **How it improves over time:** every reviewer approve/reject/edit reason feeds the golden set; prompts/rules/model versions are recorded per analysis; changes run against the golden-set backtest and shadow mode before promotion; prompt v2 → v4 in this exercise is the worked example; token-optimization W0/W1 and source expansion follow the roadmap.
+- **Polling:** every **15 minutes** Mon–Fri 07:45–20:00 HKT; every **60 minutes** otherwise/weekends/HK public holidays. Per-source isolation, allowlist, backoff for transient errors, no Cloudflare bypass. MPFA uses official listing APIs + HTML/pdfs; SFC/AMCM use official APIs; IA uses official RSS plus web-search discovery safety net.
+- **Per item:** fetch → normalise → upsert by `(source, external_id)` + content hash → save full text/PDF → analyse with prompt v4 (one repair retry; safe Unrated fallback) → validate evidence/caps → dedupe/link cross-source → append analysis version → route alerts.
+- **Alerts:** pending **High, Medium and Unrated** go immediately to the single owner/reviewer with `UNVERIFIED — AI DRAFT` / `NEEDS REVIEW`, impact reason, action and **original source link**; High reminder ladder in production (30/60/120/180 business minutes); approved Medium daily 08:30 HKT, Low Monday 08:30 HKT; business subscribers receive only approved `VERIFIED` items. Telegram/IM remains future plan.
+- **Monitoring:** source health (last success, latency, fetched/new, error, stale/zero-item, consecutive failures), scheduler heartbeat, fallback/repair/validation rates, queue age/SLA, dispatch failures, token/cost (planned W0); daily 5-min check, weekly 5–10 card audit, monthly rolling backtest, quarterly source/runbook review.
+- **Improvement:** reviewer approve/reject/edit reasons feed the golden set; prompt/rules/model versioned; shadow/golden-set regression before promotion; prompt v2→v4 and source expansion v1→v2 are the worked examples; token-optimization W0/W1 and source expansion follow the roadmap.
 
 ---
 
@@ -214,30 +204,31 @@ Full operational detail, roles and runbook: [`docs/part4/ONGOING_RUNNING_PLAN.md
 
 ```bash
 # from Part3_Prototype/ with saved DeepSeek settings
-python -m app.cli collect --days 30 --limit 200
 python -m app.cli collect --days 90 --limit 200 --source SFC
 python -m app.cli collect --days 90 --limit 200 --source IA --source MPFA --source AMCM
+python -m app.cli collect --days 90 --limit 200 --source MPFA   # expanded MPFA streams
 
 # backtest scoring (no network, reads SQLite + golden JSON)
 python -m app.cli backtest --days 30 --as-of 2026-12-25T12:00:00+00:00 \
-  --labels docs/part4/golden_set_30d.json --out docs/part4/backtest_30d_v4.md
+  --labels docs/part4/golden_set_30d.json --out docs/part4/backtest_30d_expanded_v4.md
 python -m app.cli backtest --days 60 --as-of 2026-11-25T12:00:00+00:00 \
-  --labels docs/part4/golden_set_60d_prev.json --out docs/part4/backtest_60d_v4.md
+  --labels docs/part4/golden_set_60d_prev.json --out docs/part4/backtest_60d_expanded_v4.md
 python -m app.cli backtest --days 90 --as-of 2026-12-25T12:00:00+00:00 \
-  --labels docs/part4/golden_set_90d.json --out docs/part4/backtest_90d_v4.md
-```
+  --labels docs/part4/golden_set_90d.json --out docs/part4/backtest_90d_expanded_v4.md
 
-The backtest command prints metrics and writes Markdown + optional JSON; it does not call any LLM. Historical baseline reports (`backtest_30d_v2.md`, `backtest_30d_v3.md`) are kept as evidence of the iteration.
+# web-search discovery fallback for an operator (discovery-only; verify on official site)
+python -m app.cli discover --source IA --days 90 --out discovery_ia.md
+```
 
 ---
 
 ## 8. Limitations and next steps
 
-- **Coverage bias / missed High items:** the 115-item dataset excludes several MPFA and IA publications; a post-backtest web audit found MPFA Phase One Full Portability (High), revised MPF Guidelines/Code, MPFA ORSO cyber/audit/withdrawal/marketing items, and an IA cyber circular for brokers. The 96.4% recall is conditional on the watched-source dataset; see `SOURCE_COVERAGE_AUDIT.md`. Expand sources and re-run the golden set before treating recall as a go-live gate.
-- **No manual High item** was present in the collected 3-month window (4 Medium, 24 Low); High-recall remains to be stress-tested with a labelled High set before production go-live (the missed MPFA Full Portability item is a High candidate outside the collected set).
-- **Single-reviewer baseline:** labels are manual desk judgements made in this exercise, not independently double-labelled by GUM Compliance; rationale is stored per item for review.
-- **Source coverage:** AMCM latest-5/category limits historical backtest recall; MPFA one page; IA headline-only; SFC appendix PDFs not fetched. Manual reading of other pages/emails could find items outside this dataset; source expansion and safety nets are in the ongoing plan.
-- **Cross-source duplicates** are flagged in the report but not yet merged in the UI; add canonical linking in the first production iteration.
-- **Tag precision:** business-line tags are conservative (often extra `ORSO`); regulator tags are exact. Tighten with the next calibration set or reviewer overrides.
-- **Token/cost accounting:** not yet instrumented; W0 token usage logging is the next step in `docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`. Prompt v4 is a fixed cacheable prefix; full LLM runs for 115 items were performed with DeepSeek `deepseek-flash`.
-- **No scheduler/dispatch/auth** in the prototype; the plan distinguishes implemented prototype capability from production build items.
+- **IA source gap is still material:** the 18 Dec 2026 IA cyber-testing/incident-notification circular (covers licensed brokers/agencies) and Conduct in Focus Issue 13 are not in the 133-item dataset because IA blocks direct fetch; they must be reviewed via IA's official portal/email subscription or the `discover --source IA` candidate list before go-live.
+- **No headless-browser bypass:** IA returns a Cloudflare challenge to headless Chromium; per the no-bypass rule we do not use it against IA. MPFA's official JSON API made a browser unnecessary there. A Playwright renderer with robots check/1–2s delay is only appropriate for future robots-allowed JS pages.
+- **Manual baseline:** single-reviewer/agent-led desk review of 133 items, not double-labelled by GUM Compliance; expand the golden set with IA/AMCM items and a High-focused calibration set.
+- **Prompt calibration still needed:** 1 false High (blog commentary), 2 over-ratings, 1 event false positive, 6 business-line tag mismatches; no missed High in the collected set.
+- **Cross-source duplicates** are flagged (triple joint warning) but not merged in the UI.
+- **Source coverage:** AMCM latest-5/category; MPFA still one primary listing set (other pages may exist); SFC guidelines/policy statements not separately watched; IA RSS-only.
+- **Token/cost accounting** not yet instrumented; W0 token usage logging + Stage 1 shadow triage are the next steps in `docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`. Full LLM runs used DeepSeek `deepseek-flash` (prompt v4 is a fixed cacheable prefix).
+- **No scheduler/dispatch/auth** in the prototype; the ongoing plan distinguishes implemented prototype capability from production build items.
