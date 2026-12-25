@@ -228,7 +228,36 @@ def test_sfc_merges_news_and_circulars_with_detail_content() -> None:
     assert news.metadata["detail_fetched"] is True
     search_calls = [call for call in fake.calls if call[0] == "POST"]
     assert len(search_calls) == 2
+    assert all(call[2]["pageNo"] == 0 for call in search_calls)
     assert all(call[2]["lang"] == "EN" for call in search_calls)
+
+
+def test_sfc_search_paginates_from_zero_based_first_page() -> None:
+    class PagedSFC(FakeHttpClient):
+        def post_json(
+            self, url: str, payload: dict[str, Any], *, headers: Any = None
+        ) -> dict[str, Any]:
+            self.calls.append(("POST", url, payload))
+            page_no = payload["pageNo"]
+            page_size = payload["pageSize"]
+            start = page_no * page_size
+            total = 120
+            count = max(0, min(page_size, total - start))
+            items = [
+                {
+                    "newsRefNo": f"26PR{start + index:03d}",
+                    "title": f"Item {start + index}",
+                    "issueDate": "2026-12-01T10:00:00",
+                }
+                for index in range(count)
+            ]
+            return {"items": items, "total": total}
+
+    fake = PagedSFC()
+    rows = SFCAdapter(fake)._search("news", 120)  # type: ignore[arg-type]
+    assert len(rows) == 120
+    assert [call[2]["pageNo"] for call in fake.calls] == [0, 1, 2]
+    assert all(call[2]["pageSize"] == 50 for call in fake.calls)
 
 
 def test_sfc_detail_failure_keeps_item_without_content() -> None:

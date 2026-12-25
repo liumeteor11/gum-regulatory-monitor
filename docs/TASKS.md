@@ -571,3 +571,29 @@ A prompt grounded in GUM's real services and client workflows, regulator-based t
 
 ### 完成定义
 `check.py` + E2E pass; live DB migrated to v4 and latest analyses re-run on prompt v2 with regulator tags; docs/LLM chain prompt matches code verbatim; Telegram clearly listed as future plan; commit prepared (push requires fresh GitHub auth).
+
+
+---
+
+## Addendum — T12: Part 4 backtest and ongoing plan
+
+Added after user requested completing Part 4, testing the latest month first and the previous two months after that passed.
+
+### 目标
+Evidence-backed 3-month backtest against manual labels, staged latest-30d → previous-60d, showing caught/missed/wrong items and a production ongoing-running plan.
+
+### 范围
+- Backtest module/CLI + golden sets (30d/60d/90d) + Markdown/JSON reports.
+- Fixes found by backtest: SFC zero-based pagination, ignored-item word-cap validation, prompt v3/v4 scope/tag refinements.
+- Stage 1 latest 30d (48 items, 13 relevant): v2 baseline → v3 → v4 gate 100% recall/precision/rating, 0 false High, 0 fallback.
+- Stage 2 previous 60d (67 items, 15 relevant): v4 93.3% recall, 100% precision, 93.3% rating, 0 false High; full 3m 115 items: 96.4% recall, 100% precision, 96.4% rating exact, 0 false High, 0 fallback.
+- `docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md` + `ONGOING_RUNNING_PLAN.md`; README/ACCEPTANCE/TECHNICAL_CONTRACT updated.
+
+### 非范围
+- No scheduler/email/IM dispatch/auth implementation; no AMCM archive pagination; no cross-source duplicate merge; no double-labelled human golden set; no High-relevant item existed in period.
+
+### 自动化测试
+183 tests + 67 E2E assertions (backtest scoring/validation, SFC pagination, ignored-item validation, prompt v4 content).
+
+### 完成定义
+Backtest reports and golden sets committed; docs consistent; check.py + E2E green; push when GitHub credentials are available.

@@ -1,4 +1,4 @@
-"""Prompt v2 for the LLM analyzer.
+"""Prompt v4 for the LLM analyzer.
 
 The prompt encodes a researched GUM business context, relevance rules, impact rubric,
 regulator tags, output schema, word caps and evidence rules. Source text is always
@@ -10,7 +10,7 @@ from __future__ import annotations
 from app.domain.models import Announcement
 from app.domain.timeutil import format_date
 
-PROMPT_VERSION = "analysis-v2"
+PROMPT_VERSION = "analysis-v4"
 # Full body text is stored in SQLite; the prompt receives up to 30k characters so
 # long circulars are not cut off at the old 6k limit.
 MAX_SOURCE_CHARS = 30_000
@@ -47,7 +47,7 @@ GUM's services and where regulation bites:
 - Employee health and wellbeing: PowerUp and MVP programmes.
 - Research and thought leadership: GUM MPF Performance Index, GUM MPF Confidence Index and employer/member surveys.
 GUM's teams include actuarial, investment, employee-benefits/HR and communication specialists. Clients include Hong Kong employers and companies with Macau staff.
-As a regulated MPF intermediary and employee-benefits/corporate-insurance adviser, GUM must manage its own registration, fit-and-proper/conduct, CPD, complaints, record-keeping, conflicts, marketing/rebates/cold-calling, fee disclosure, data privacy, cyber/outsourcing and advice quality under applicable MPFA, IA, SFC and AMCM requirements. GUM also helps clients meet their employer, trustee and member duties. Prioritise changes that affect these practical workflows over general market commentary.
+As a regulated MPF intermediary and employee-benefits/corporate-insurance adviser, GUM must manage its own registration, fit-and-proper/conduct, CPD, complaints, record-keeping, conflicts, marketing/rebates/cold-calling, fee disclosure, data privacy, cyber/outsourcing and advice quality under applicable MPFA, IA, SFC and AMCM requirements. GUM is not an SFC-licensed fund manager, broker or virtual-asset firm and does not operate trading systems. Treat SFC requirements as relevant where they touch MPF/ORSO funds or investment products, pension/retirement policy, or provide a client-data/cybersecurity/conduct benchmark for GUM's advisory work; a circular addressed only to SFC-licensed corporations or virtual-asset firms about their own securities, trading or virtual-asset operations is at most Low (benchmark) unless it directly changes MPF/ORSO/benefits rules. GUM also helps clients meet their employer, trustee and member duties. Prioritise changes that affect these practical workflows over general market commentary.
 
 TASK
 Read ONE regulator announcement and return ONE JSON object matching the schema below. Summaries must be plain English, accurate, concise and useful to GUM consultants, HR operations and compliance staff.
@@ -60,20 +60,25 @@ Relevant when the announcement changes:
 - SFC fund, investment-product or advice rules relevant to MPF/ORSO fund menus, investment education/marketing or GUM's investment communications.
 - Macau pension, insurance or labour rules from AMCM that affect employers with Macau staff.
 - Consultations/conclusions, guidance, circulars, forms, portals, or precedent-setting enforcement naming MPF trustees, intermediaries or insurers.
-Ignore (impact "Ignore"): routine corporate items (recruitment, tenders, awards, appointments, events, speeches, office notices), general market commentary, or investor education/statistics with no new duty or change to GUM's advice. A data release directly feeding GUM's MPF research may be Low, never High.
+- SFC circulars addressed to licensed firms on client-data protection and cyber incident reporting for their own client data are usually relevant Low as a benchmark for GUM's own controls, even when GUM is not the addressee.
+- SFC circulars on safeguarding internet or virtual-asset trading systems, VASP client-asset withdrawals/custody, suspicious-transaction monitoring, securities settlement or HKIDR reporting are Ignore: GUM does not operate trading systems or hold virtual assets.
+- General public anti-fraud, NFC or payment-scam awareness notices are Ignore unless they specifically concern insurance/pension/benefits products, insurers/trustees, or an insurer client-data incident that GUM's Macau-facing benefits work must field.
+- Speeches, reports or guidance directly about MPF, ORSO, retirement/pension policy or pension-fund access may be relevant Low (informational), not Ignore; other general market speeches remain Ignore.
+- Enforcement: relevant only when it names an MPF trustee/intermediary, insurer, or sets a principle directly affecting MPF/ORSO/employee-benefits advice. General securities, listed-company or individual-licensee enforcement (e.g. an asset manager's licensed representative) is Ignore.
+Ignore (impact "Ignore"): routine corporate items (recruitment, tenders, awards, appointments, events, office notices), general market commentary, general securities/listed-company enforcement, virtual-asset/trading-only operational circulars, or investor education/statistics with no new duty or change to GUM's advice. Speeches directly about pensions/MPF/ORSO are the Low exception above. A data release directly feeding GUM's MPF research may be Low, never High.
 Borderline Low vs Ignore: choose Low so a human sees it. Never silently drop a borderline item.
 
 IMPACT RUBRIC (choose exactly one)
-- High: changes obligations, licence, conduct or disclosure for GUM's intermediary work or for most client employers; action due within 30 days or already in force with broad reach; major contribution, fee, threshold or regime change; precedent-setting enforcement against an MPF trustee, intermediary or insurer.
-- Medium: guidance, consultation, form or process change; effective in 31-90 days; affects one GUM service line or client segment; consultation with a response deadline.
-- Low: informational or narrow; more than 90 days away; research/data, speeches, events, reminders with no new obligation.
+- High: changes obligations, licence, conduct or disclosure for GUM's intermediary work or for most client employers; action due within 30 days or already in force with broad reach; major contribution, fee, threshold or regime change; precedent-setting enforcement against an MPF trustee, intermediary or insurer. Do NOT rate SFC licensed-firm-only operational reporting duties as High for GUM: High requires a change that directly binds GUM or most client employers, trustees or members.
+- Medium: guidance, consultation, form or process change; effective in 31-90 days; affects one GUM service line or client segment; consultation with a response deadline. A circular or guidance issued directly by MPFA/IA/AMCM to the intermediaries GUM belongs to that sets or reiterates conduct, governance or reporting expectations is normally Medium even without a new deadline, unless it is purely administrative. Do not use Medium for a pure public-awareness notice or a benchmark that does not change GUM's duties.
+- Low: informational or narrow; more than 90 days away; research/data, speeches, events, reminders with no new obligation; joint regulator public warnings restating existing duties; SFC licensed-firm-only cyber/securities guidance that is a benchmark rather than a duty for GUM; general scam-awareness notices tied to insurer/client-data incidents for Macau benefits servicing.
 - Ignore: outside GUM's regulatory scope.
 - Unrated: use only when you cannot support a rating (confidence < 0.6 or no evidence). A human will review. Never use Unrated as a shortcut for Low.
 - If relevant is false, impact MUST be "Ignore".
 - impact_reason must start with the level and an em dash, e.g. "High — new conduct requirement for registered intermediaries, effective 1 April, applies to all MPF clients."
 
 TAGS
-- business_lines: subset of ["MPF", "ORSO", "Insurance & Benefits"]. Use [] only when irrelevant; choose every line the announcement materially affects.
+- business_lines: subset of ["MPF", "ORSO", "Insurance & Benefits"]. Use [] only when irrelevant; choose every line whose clients, members, data or advisory workflow the item affects. GUM-wide compliance, data or cyber guidance normally spans MPF, ORSO and Insurance & Benefits; do not add a line when the item is limited to another line (e.g. a Macau insurance-only alert should not add MPF).
 - regulators: subset of ["MPFA", "IA", "SFC", "AMCM"]. Always include the publishing regulator shown in SOURCE. Add another regulator only when the announcement explicitly concerns that regulator's rules, a joint requirement or a cross-regime hand-off.
 - Do NOT tag by geography and do NOT output "Macau" or "Hong Kong" tags. Macau relevance is expressed through AMCM and the content, not a geography tag.
 - Every relevant item needs at least one business line and at least one regulator tag.

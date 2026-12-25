@@ -65,7 +65,7 @@ LLM_BASE_URL=https://api.openai.com/v1   # or e.g. https://api.deepseek.com/v1
 LLM_MODEL=gpt-4o-mini                    # or e.g. deepseek-flash
 ```
 
-Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v2 with researched GUM business context and regulator tags, JSON schema validation, one repair retry, evidence check, heuristic fallback on failure).
+Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v4 with researched GUM business context, SFC/scope boundaries and regulator tags, JSON schema validation, one repair retry, evidence check, heuristic fallback on failure).
 
 ### Commands
 
@@ -73,6 +73,7 @@ Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v2 
 |---|---|
 | `python -m app.cli collect [--days 90] [--limit 8] [--source IA ...] [--reanalyze]` | Fetch, dedupe, analyse and store announcements; prints a per-source summary |
 | `python -m app.cli digest [--days 30] [--out file.md]` | Print or write the Markdown alert digest |
+| `python -m app.cli backtest --days 90 --labels docs/part4/golden_set_90d.json --out report.md` | Score stored analyses against a manual golden set and list misses/wrong items (no network/LLM) |
 | `python -m app.cli serve [--host 127.0.0.1] [--port 8000]` | Run the local web app |
 | `python scripts/check.py` | Quality gate: Ruff format → Ruff lint → mypy → pytest → compileall |
 | `python scripts/e2e.py` | Playwright E2E flow against a seeded temp DB (no network needed) |
@@ -144,21 +145,23 @@ Only public data is used. No client data, PII or credentials are stored. Page co
 
 | Evidence | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, lint, mypy, 177 tests, compileall |
+| `python scripts/check.py` | **PASS** — format, lint, mypy, 183 tests, compileall |
 | `python scripts/e2e.py` | **PASS** — 67 browser assertions (Chromium, desktop + mobile, seeded temp DB + local OpenAI-compatible mock: validation failure, real 401 failure without save, successful test auto-save, remove) |
 | LLM settings | Encrypted save/keep/remove, single Test connection auto-save-on-success, failure leaves existing config unchanged, env precedence, schema v1→v3 migration, decrypt-error recovery, provider presets and error mapping covered by tests; real SDK path verified against local mock (success + 401) and **real DeepSeek `deepseek-flash`** |
-| Real LLM live test (DeepSeek `deepseek-flash`, prompt v2) | Connection test **PASS**; `/models` listed `deepseek-flash`, `deepseek-v4-pro`; **28/28 stored items latest analyses = `llm` / `deepseek-flash` / `analysis-v2`** (impacts Ignore 23, Low 4, Medium 1; 30-day digest Medium 1, Low 4, pending 5, ignored 13); AMCM Chinese items translated; MPFA full text **19,891 chars** + **228 KB PDF** saved and downloadable; regulator tags live (SFC/IA/AMCM/MPFA) |
-| Prompt v2 + regulator tags | Researched GUM business profile in `SYSTEM_PROMPT` (40+ years, 900+ clients, HK$10bn+ MPF assets, services, indices, Macau-staff clients); tags = business lines + `MPFA`/`IA`/`SFC`/`AMCM` (geography tags removed); schema v4 `regulators_json` with source backfill; digest/detail tag chips show all 7 tags |
+| Real LLM live test (DeepSeek `deepseek-flash`, prompt v4) | Connection test **PASS**; **115/115 stored items latest analyses = `llm` / `deepseek-flash` / `analysis-v4`** (impacts Ignore 88, Low 23, Medium 4; 90-day digest Medium 4, Low 23, pending 27, ignored 88); AMCM Chinese items translated; MPFA full text **19,891 chars** + **228 KB PDF** saved/downloadable; regulator tags live (SFC/IA/AMCM/MPFA) |
+| Prompt v4 + regulator tags | Researched GUM business profile in `SYSTEM_PROMPT` (services, clients, indices, Macau-staff clients), GUM not SFC-licensed scope rules, direct MPFA/IA circular guidance, low benchmark/joint-warning rules; tags = business lines + `MPFA`/`IA`/`SFC`/`AMCM` (geography tags removed); schema v4 `regulators_json` with source backfill; digest/detail tag chips show all 7 tags |
+| Part 4 backtest (3 months, 115 items) | Manual golden set 28 relevant / 87 Ignore; **recall 96.4% (27/28), precision 100%, rating exact 96.4%, false High 0, fallback 0**, regulator tag exact 100%, business-line tag exact 81.5%; 1 Low miss (AMCM individual penalty notice) and 1 IA/SFC duplicate pair; SFC pagination bug fixed (`pageNo=0`); latest-30-day gate passes at 100% recall/precision/rating. Report: [`docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md`](docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md) |
 | Full text / PDF storage | MPFA PDF persisted to `data/attachments/` with SHA-256 (deduped, idempotent re-run), full text no longer truncated at 12k, prompt cap 30k; IA explicitly reports no full text/PDF (Cloudflare); attachment download route verified inline `application/pdf` |
-| Live collection smoke | Earlier run **4/4 sources healthy**, 25 announcements collected/analysed; later T11 fetch hit transient TLS errors on IA/MPFA/AMCM, SFC healthy (+3 new → 28 stored); web `/run` endpoint verified live |
+| Live collection smoke | 30-day run **4/4 healthy**, 30 new analysed; 90-day backfill SFC 82 fetched/46 new, IA 16/8, AMCM 16/3, MPFA 1 stored (transient TLS failures handled per-source); 115 cards total; web `/run` endpoint verified live |
 | Visual review | Desktop 1280×900 and mobile 390×844 screenshots reviewed (including single-button Settings, live LLM digest/detail, saved PDF/full text section); defects fixed (logo mark, mobile metric gap, quote clipping, badge wrapping) |
 
 Full evidence, code-inspection results, skill usage record and known limitations: [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
 ### Current prototype limits (honest list)
 
-- **Real LLM verified with DeepSeek `deepseek-flash` only** (connection test + 25-item live re-analysis). The ChatGPT/OpenAI preset uses the same OpenAI-compatible SDK path and is covered by fake-client tests and the local mock, but no real OpenAI key was tested here. DeepSeek's available model names can change — the Settings page lists suggestions and accepts any model name.
+- **Real LLM verified with DeepSeek `deepseek-flash` only** (connection test + 115-item live backtest dataset). The ChatGPT/OpenAI preset uses the same OpenAI-compatible SDK path and is covered by fake-client tests and the local mock, but no real OpenAI key was tested here. DeepSeek's available model names can change — the Settings page lists suggestions and accepts any model name.
 - The live DeepSeek key is stored encrypted in the local `data/app.db` using the gitignored `data/.secret_key`; neither the key nor the key file is committed. To disable LLM mode, click **Remove saved settings** in `/settings` (or delete the local DB); the app falls back to heuristic mode.
+- Part 4 backtest is a single-reviewer manual baseline (agent-led, not independently double-labelled by GUM Compliance) and had no manual High item in the 3-month window; see the report's limitations.
 - Prototype scope only: no email/Teams/IM dispatch, scheduler, 4-hour SLA/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. `/settings` is local-admin only (same no-auth prototype boundary). Token-optimization and IM integration are design-only in [`docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`](docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md); **Telegram adaptation is explicitly in the future plan (not implemented)**.
 - Review form has no authentication (labelled on the page).
 - IA is headline-only and has no saved PDF/full text (Cloudflare blocks plain HTTP; no bypass); MPFA covers one watch page; SFC appendix PDFs are not fetched; AMCM is limited to the API's latest 5 per category and stores cleaned HTML text (no PDFs).
@@ -197,8 +200,10 @@ data/                     SQLite file at runtime (gitignored)
 |---|---|
 | [`docs/TECHNICAL_CONTRACT.md`](docs/TECHNICAL_CONTRACT.md) | Architecture, domain rules, SQLite schema, source adapters, analysis contract, edge cases, security |
 | [`docs/PAGE_DESIGN.md`](docs/PAGE_DESIGN.md) | "Regulatory Desk" visual direction, wireframes, components, states, accessibility |
-| [`docs/TASKS.md`](docs/TASKS.md) | T0–T8 task breakdown + T9/T10 extensions (LLM settings, full text/PDF storage) |
-| [`docs/LLM_ANALYSIS_CHAIN.md`](docs/LLM_ANALYSIS_CHAIN.md) | LLM analysis chain review: provider resolution, full prompt v1, validation/fallback, live DeepSeek observations, storage policy, gaps for Part 4 |
+| [`docs/TASKS.md`](docs/TASKS.md) | T0–T8 task breakdown + T9–T12 extensions (LLM settings, full text/PDF, prompt v4/regulator tags, Part 4 backtest) |
+| [`docs/LLM_ANALYSIS_CHAIN.md`](docs/LLM_ANALYSIS_CHAIN.md) | LLM analysis chain review: provider resolution, full prompt v4, validation/fallback, live DeepSeek observations, storage policy, remaining gaps |
+| [`docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md`](docs/part4/PART4_BACKTEST_AND_ONGOING_PLAN.md) | Part 4 backtest method, staged 30-day → 60-day → 3-month results, caught/missed/wrong vs manual review, ongoing plan summary |
+| [`docs/part4/ONGOING_RUNNING_PLAN.md`](docs/part4/ONGOING_RUNNING_PLAN.md) | Polling cadence, alert routing, monitoring, improvement loop, roles/runbook, prototype vs production gaps |
 | [`docs/ENGINEERING_SETUP.md`](docs/ENGINEERING_SETUP.md) | Toolchain, quality gate, testing layers, migrations, Git/GitHub workflow |
 | [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) | Requirement traceability, command results, live smoke counts, code inspection, visual review, skills, limits |
 | [`docs/prd/PRD_v0.5.md`](docs/prd/PRD_v0.5.md) | Full PRD (English); Chinese translation in [`PRD_v0.5_zh.md`](docs/prd/PRD_v0.5_zh.md) |

@@ -48,18 +48,31 @@ class SFCAdapter:
         return f"{_APP_BASE}/gateway/EN/{kind}/doc?refNo={quote(ref_no)}"
 
     def _search(self, kind: str, limit: int) -> list[dict[str, Any]]:
-        page_size = min(max(limit * 2, 10), 50)
-        payload = {
-            "pageNo": 1,
-            "pageSize": page_size,
-            "lang": "EN",
-            "sort": {"field": "issueDate", "order": "desc"},
-        }
-        data = self.http.post_json(self._search_url(kind), payload)
-        items = data.get("items")
-        if not isinstance(items, list):
-            raise SourceError(f"SFC {kind} search response has no items list")
-        return [item for item in items if isinstance(item, dict)]
+        # The SFC API treats pageNo as zero-based; pageNo=1 skips the newest page.
+        # For larger backtests page through in chunks of up to 50 rows.
+        page_size = min(max(limit, 10), 50)
+        max_rows = max(limit, page_size)
+        rows: list[dict[str, Any]] = []
+        page_no = 0
+        while len(rows) < max_rows and page_no < 10:
+            payload = {
+                "pageNo": page_no,
+                "pageSize": page_size,
+                "lang": "EN",
+                "sort": {"field": "issueDate", "order": "desc"},
+            }
+            data = self.http.post_json(self._search_url(kind), payload)
+            items = data.get("items")
+            if not isinstance(items, list):
+                raise SourceError(f"SFC {kind} search response has no items list")
+            page_items = [item for item in items if isinstance(item, dict)]
+            if not page_items:
+                break
+            rows.extend(page_items)
+            if len(page_items) < page_size:
+                break
+            page_no += 1
+        return rows[:max_rows]
 
     def fetch(self, limit: int, days: int, now: datetime | None = None) -> list[RawAnnouncement]:
         errors: list[str] = []

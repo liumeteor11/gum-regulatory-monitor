@@ -92,7 +92,7 @@ Stage 1 Triage（轻量 LLM，只读标题 + 元数据 + 前 600–800 字符）
         ├─ skip  → 落一条 Ignore 记录（带 triage 理由、模型、prompt 版本）
         │           存 Archive；不进 Digest；不调用 Stage 2
         │
-        └─ proceed → Stage 2 Full（现有 analysis-v2，30k 正文上限，后续可做节选）
+        └─ proceed → Stage 2 Full（现有 analysis-v4，30k 正文上限，后续可做节选）
                        └─ 现有校验/修复/兜底/人工复核
 ```
 

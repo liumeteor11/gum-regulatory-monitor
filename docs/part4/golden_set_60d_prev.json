@@ -1,0 +1,817 @@
+{
+  "period": {
+    "label": "previous 60 days",
+    "start": "2026-09-26T12:00:00+00:00",
+    "end": "2026-11-25T12:00:00+00:00"
+  },
+  "method": "Manual desk review of titles, stored source text and regulator context: relevant if it changes or interprets obligations/expectations for GUM's MPF/ORSO/employee-benefits/insurance advisory work or clients; Low for informational/benchmark items; Ignore for routine/out-of-scope items; borderline goes to Low.",
+  "items": [
+    {
+      "source": "SFC",
+      "external_id": "26PR156",
+      "title": "SFC and AFRC extend regulatory cooperation to financial reporting of licensed firms and funds under new MoU",
+      "published_at": "2026-09-28T03:20:39.804000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "SFC/AFRC financial-reporting MoU; securities accounting scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR155",
+      "title": "New speech by Kelvin Wong: Remarks at SFC and Accounting and Financial Reporting Council’s MoU Signing Ceremony",
+      "published_at": "2026-09-28T03:34:25.700000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Speech at SFC/AFRC MoU ceremony; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR157",
+      "title": "SFC shares updates with securities industry on scam prevention and cybersecurity",
+      "published_at": "2026-09-28T11:27:31.315000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Brokers' Forum recap on scam prevention/cybersecurity for securities brokers; event recap."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR158",
+      "title": "SFC reprimands and fines Zheng Da International Financial Holding Limited $7 million and suspends its responsible officer for regulatory breaches",
+      "published_at": "2026-09-28T20:30:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Disciplinary action against securities firm/responsible officer; outside GUM scope."
+    },
+    {
+      "source": "IA",
+      "external_id": "e515b440d9a1cb44ad16669fb57b052731c2d549",
+      "title": "Latest edition of Conduct In Focus discusses insurance-related social media trends and intermediary conduct matters",
+      "published_at": "2026-09-29T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "Institutional conduct update on social media trends for insurance intermediaries; informational Low."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC59",
+      "title": "Securities and Futures Commission & Securities Commission Malaysia Memorandum of Understanding on Simplified Dual IPO Listing Framework Circular on the Single Submission Arrangement for Dual Listings in Hong Kong and Malaysia",
+      "published_at": "2026-09-30T11:31:16.664000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "SFC-Malaysia MoU on simplified disclosure; securities listing scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC60",
+      "title": "Circular to intermediaries Obtaining client consent under the Hong Kong Investor Identification Regime for the exchange-traded derivatives market (HKIDR-DM)",
+      "published_at": "2026-09-30T12:00:05.553000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Circular on client consent under HKIDR; securities-market reporting."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC61",
+      "title": "Circular to Intermediaries Roadmap for Implementing the Hong Kong Investor Identification Regime for the Exchange-traded Derivatives Market",
+      "published_at": "2026-09-30T12:05:45.161000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Circular on HKIDR-DM roadmap; securities-market reporting."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR159",
+      "title": "SFC, Securities Commission Malaysia announce Single Submission Arrangement to streamline simultaneous listings in Malaysia and Hong Kong",
+      "published_at": "2026-09-30T12:32:14.641000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Malaysia-HK listing arrangement; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR160",
+      "title": "Hong Kong’s securities brokers post strong earnings growth in first half of 2026",
+      "published_at": "2026-10-06T08:34:37.234000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Securities brokers' earnings data; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR161",
+      "title": "SFC to proceed with enhancements to Hong Kong’s retail fund regime code",
+      "published_at": "2026-10-07T09:30:26.976000+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "MPF",
+        "ORSO"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "SFC consultation conclusions enhance retail fund regime and amend MPF/PRF codes from Nov 2026; affects fund menus and benchmarking."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR162",
+      "title": "SFC, AFRC and the Exchange join forces to address disclaimers of opinion solely relating to going concern",
+      "published_at": "2026-10-08T08:30:52.494000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Audit/going-concern disclaimer cooperation; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR163",
+      "title": "SFC hosts meeting of IOSCO’s Committee on Issuer Accounting, Audit and Disclosure",
+      "published_at": "2026-10-08T08:50:25.018000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IOSCO accounting/audit/disclosure committee meeting; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR164",
+      "title": "New speech by Julia Leung: Keynote address at ASIFMA’s Future of Liquidity in Asia Pacific Capital Markets Conference",
+      "published_at": "2026-10-09T01:48:57.894000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Uncertificated securities market registrars; securities operations."
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1436",
+      "title": "第009/2023號違法行為程序｜科處行政處罰的公示通知",
+      "published_at": "2026-10-12T01:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "AMCM"
+      ],
+      "rationale": "Individual administrative fine under Macau insurance-intermediary law; relevant conduct awareness for Macau insurance advisory, no new GUM duty."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR166",
+      "title": "SFC approves six securities registrars for upcoming uncertificated securities market regime",
+      "published_at": "2026-10-12T08:37:59.047000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Uncertificated securities market registrars; securities operations."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR165",
+      "title": "SFC proceeds to strengthen targeted tools to tackle IPO-related and other corporate misconduct",
+      "published_at": "2026-10-12T09:29:28.458000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IPO/corporate misconduct enforcement tools; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC64",
+      "title": "Circular to Licensed Corporations, SFC-licensed Virtual Asset Service Providers and Associated Entities - Anti-Money Laundering / Counter-Financing of Terrorism Anti-Money Laundering and Counter-Financing of Terrorism Webinar",
+      "published_at": "2026-10-13T02:59:38.448000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "AML/CFT webinar invitation for licensed firms; event notice, no new duty or materials."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR167",
+      "title": "New speech by Kelvin Wong: Keynote Remarks at IOSCO World Investor Week 2026 - Strike the Gong for Financial Literacy Event",
+      "published_at": "2026-10-13T07:13:28.682000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IOSCO World Investor Week speech; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR168",
+      "title": "SFC takes action against suspected IPO-rigging syndicates and suspends dealings in Baicha shares",
+      "published_at": "2026-10-13T08:30:08.973000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IPO-rigging action/suspension of Baicha shares; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC62",
+      "title": "Circular to licensed corporations carrying out sponsor work and engaging in bookbuilding and placing activities",
+      "published_at": "2026-10-13T09:04:59.548000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Sponsor/bookbuilding circular; securities market operations."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR169",
+      "title": "SFC recognises progress in sponsors’ work and urges sustained vigilance",
+      "published_at": "2026-10-13T09:20:03.334000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Sponsor work progress report; outside GUM scope."
+    },
+    {
+      "source": "IA",
+      "external_id": "d5d8a357e5275ad2308dc92d4bbc172aa01c5d43",
+      "title": "Insurance intermediaries disciplined for breaching anti-money laundering and counter-financing of terrorism controls",
+      "published_at": "2026-10-13T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "Insurance intermediaries disciplined for AML/CFT breaches; conduct enforcement relevant to GUM's insurance advisory compliance."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR170",
+      "title": "New speech by Kelvin Wong: Remarks at the IFAPC’s 25th anniversary and Outstanding Listed Companies Award 2026",
+      "published_at": "2026-10-16T04:26:40.896000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IFAPC anniversary awards speech; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR171",
+      "title": "SFC welcomes HKEX’s proposal to implement T+1 settlement in Hong Kong’s stock market",
+      "published_at": "2026-10-16T09:57:50.279000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "HKEX T+1 settlement proposal; securities market operations."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR172",
+      "title": "SFC welcomes re-appointment of Non-Executive Directors",
+      "published_at": "2026-10-16T10:51:59.680000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Non-executive director reappointment; routine."
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1441",
+      "title": "金管局提醒市民警惕偽冒金融機構信息",
+      "published_at": "2026-10-21T09:09:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "General payment-scam awareness notice about MPay; not insurance/pension."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR173",
+      "title": "SFC commences MMT proceedings against GEM-listed Taste•Gourmet’s top executives and associates over alleged manipulation scheme for Main Board transfer",
+      "published_at": "2026-10-22T08:20:23.227000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "MMT proceedings against listed-company executives; outside GUM scope."
+    },
+    {
+      "source": "IA",
+      "external_id": "6fa5a5c8f96936c6eaecb55702321b90ae56d2af",
+      "title": "Insurance Authority releases provisional statistics for the first half of 2026",
+      "published_at": "2026-10-22T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "Provisional insurance-industry statistics; borderline Low data release supporting GUM market/benefits benchmarking, no new duty."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR174",
+      "title": "SFC approves first-ever secondary trading of tokenised public funds",
+      "published_at": "2026-10-26T03:50:08.825000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Tokenised public fund secondary trading; virtual-asset/tokenisation outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR175",
+      "title": "SFC welcomes launch of Platform and Nominee Services on Integrated Fund Platform",
+      "published_at": "2026-10-28T04:05:30.008000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Integrated Fund Platform nominee services launch; fund infrastructure outside GUM duties."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC68",
+      "title": "Circular to applicants seeking SFC authorisation of unit trusts and mutual funds - Launch of a new Fund Authorisation Simple Track (FASTrack)",
+      "published_at": "2026-10-28T10:19:29.734000+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "ORSO"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "Circular on new fund authorisation process for SFC-authorised funds; informational Low for MPF/ORSO fund-menu work."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC67",
+      "title": "Supplemental circular to management companies of SFC-authorised funds on liquidity risk management",
+      "published_at": "2026-10-28T10:21:40.446000+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "ORSO"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "Supplemental circular on liquidity risk management for SFC-authorised funds; informational Low benchmark for fund menus."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR176",
+      "title": "SFC issues guidance to support enhancements to Hong Kong’s retail fund regime",
+      "published_at": "2026-10-28T11:18:53.614000+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "ORSO"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "SFC guidance on revised UT Code and KFS templates; relevant Low benchmark for MPF/ORSO fund benchmarking and disclosures."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR177",
+      "title": "New speech by Kelvin Wong: Keynote speech at HKSA’s 47th Anniversary Financial Innovation Forum",
+      "published_at": "2026-10-30T04:12:38.093000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "HKSA financial innovation forum speech; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR178",
+      "title": "SFC welcomes appointments to Process Review Panel",
+      "published_at": "2026-10-30T08:15:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Process Review Panel appointments; routine."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR179",
+      "title": "Freezing orders against Lo Kai Bong and Major Success lifted in SFC’s proceedings following payment of $146.9 million into Court",
+      "published_at": "2026-10-30T08:27:55.216000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Freezing orders lifted after payment; enforcement case outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC70",
+      "title": "Circular to intermediaries HKEX annual rehearsal for trading system recovery",
+      "published_at": "2026-10-30T10:01:25.418000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "HKEX trading-system recovery rehearsal; securities operations."
+    },
+    {
+      "source": "IA",
+      "external_id": "cbf695c9f3e2864390c7dc6f8a8a143dd90b42db",
+      "title": "Insurance Authority highlights AI strategy to enhance protection and resilience at the Hong Kong FinTech Week",
+      "published_at": "2026-11-01T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "IA AI strategy at FinTech Week; informational Low on insurance supervision direction, no new duty."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR180",
+      "title": "SFC welcomes expanded use of China Government Bonds as margin collateral by HKEX",
+      "published_at": "2026-11-02T00:40:00.481000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "China Government Bonds margin collateral; securities market operations."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR181",
+      "title": "New synopsis by Julia Leung: Panel remarks at Hong Kong FinTech Week 2026",
+      "published_at": "2026-11-02T03:58:32.235000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "FinTech Week panel synopsis; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR182",
+      "title": "SFC survey highlights wider AI adoption and challenges to responsible scaling",
+      "published_at": "2026-11-02T04:07:53.991000+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "SFC AI readiness survey of large licensed firms; relevant Low governance/cyber benchmark for GUM, no new duty."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR183",
+      "title": "New speech by Elisa Ng: Keynote at Hong Kong FinTech Week x StartmeupHK 2026",
+      "published_at": "2026-11-02T07:51:37.145000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "FinTech Week keynote speech; general market commentary."
+    },
+    {
+      "source": "IA",
+      "external_id": "503ca90a7f7fc77c3565caf7758611bfea5c84b7",
+      "title": "Insurance Authority launches public consultation on review of annual fees and premium levy",
+      "published_at": "2026-11-03T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Medium",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "Public consultation on reviewing annual fees and premium levy; consultation affecting insurance-market costs."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR184",
+      "title": "New speech by Kelvin Wong: Welcome remarks at “Conversations with Global Investors” forum of 2026 Global Financial Leaders’ Investment Summit",
+      "published_at": "2026-11-04T01:38:38.697000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Global Investors forum welcome remarks; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR185",
+      "title": "Global Financial Leaders’ Investment Summit concludes with “Conversations with Global Investors” investment forum",
+      "published_at": "2026-11-04T08:59:58.251000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Global Financial Leaders summit recap; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR186",
+      "title": "New speech by Kelvin Wong: Keynote speech at PWMA Wealth Management Industry Summit 2026",
+      "published_at": "2026-11-05T04:21:38.142000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Wealth-management summit keynote; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC71",
+      "title": "Circular on Clearing Amendment Rules",
+      "published_at": "2026-11-06T04:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Clearing Amendment Rules circular; securities clearing operations."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR187",
+      "title": "SFC concludes consultation on further restricting use of misleading names by unregulated entities to protect investors",
+      "published_at": "2026-11-06T09:01:47.460000+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "Consultation conclusions on restricting misleading entity names; branding/conduct benchmark for GUM; no new duty yet."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR188",
+      "title": "New speech by Kelvin Wong: Panel Chair’s Remarks at AFRC Regional Regulatory Forum 2026",
+      "published_at": "2026-11-09T04:21:47.907000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "AFRC regional forum speech; general market commentary."
+    },
+    {
+      "source": "IA",
+      "external_id": "90875f8a8c6ca9595b1b33aee9f59ae75ee4663d",
+      "title": "Insurance Authority bans Lim Ka Kit from being an insurance intermediary for nine months in a joint enforcement action with the Hong Kong Monetary Authority",
+      "published_at": "2026-11-10T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "Nine-month ban of an insurance intermediary in joint enforcement; individual conduct reminder, no new duty."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR189",
+      "title": "New speech by Kelvin Wong: Remarks at Forum of Firms’ Regional Audit Quality Symposium",
+      "published_at": "2026-11-11T04:10:04.290000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Audit quality symposium speech; outside GUM scope."
+    },
+    {
+      "source": "IA",
+      "external_id": "a1842f5cb3153a7c1b30755c2e0973df66f94436",
+      "title": "Insurance Authority hosts IAIS Annual Conference 2026",
+      "published_at": "2026-11-11T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "IAIS conference hosting; event notice."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR190",
+      "title": "SFC and HKMA hosted industry seminar on opportunities in Hong Kong’s fast-evolving tokenisation ecosystem",
+      "published_at": "2026-11-12T08:15:11.011000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Tokenisation ecosystem seminar; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR191",
+      "title": "Trial date set for alleged failures to comply with SFC notices in relation to market manipulation investigations",
+      "published_at": "2026-11-12T08:30:37.485000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Trial date for market-manipulation notice compliance; outside GUM scope."
+    },
+    {
+      "source": "IA",
+      "external_id": "300619a0b81257bb0eef9f241cd886678d5af5c7",
+      "title": "Asian Insurance Forum 2026 concludes with critical insights on achieving resilient growth",
+      "published_at": "2026-11-12T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Asian Insurance Forum event recap."
+    },
+    {
+      "source": "IA",
+      "external_id": "88eabafddcbe5faf07dc5fd608dc26da39c0a240",
+      "title": "Insurance Authority grants new authorization to the Hong Kong Shipowners Mutual Assurance Association Limited",
+      "published_at": "2026-11-15T16:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Routine authorization of a niche marine mutual insurer; no GUM client/benefits nexus."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR192",
+      "title": "New speech by Kelvin Wong: Keynote address at HKEX Offshore RMB Bond Index Launch Ceremony",
+      "published_at": "2026-11-16T04:01:30.134000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "RMB bond index launch speech; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR193",
+      "title": "New speech by Kelvin Wong: Speech at China International Finance Forum · Hong Kong Summit",
+      "published_at": "2026-11-16T08:26:36.269000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "China International Finance Forum speech; general market commentary."
+    },
+    {
+      "source": "AMCM",
+      "external_id": "1449",
+      "title": "第012/2024號違法行為程序｜對利害關係人聽證的公示通知",
+      "published_at": "2026-11-17T01:00:00+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Hearing notice for unauthorised currency-exchange business; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR195",
+      "title": "SFC bans Kim Chung Wan for life for serious misconduct",
+      "published_at": "2026-11-17T09:05:23.818000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Life ban of former securities broker; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR194",
+      "title": "SFC and Financial Markets Standards Board sign agreement to further dialogue on global market standards and developments",
+      "published_at": "2026-11-17T09:22:34.220000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "SFC/FMSB market-standards MoU; outside GUM scope."
+    },
+    {
+      "source": "IA",
+      "external_id": "848866ce7fa257f17ca9c469d11194304fa15335",
+      "title": "Annual statistics of Hong Kong insurance industry in 2025",
+      "published_at": "2026-11-19T16:00:00+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "IA"
+      ],
+      "rationale": "Annual insurance-industry statistics; borderline Low data release supporting GUM market/benefits benchmarking, no new duty."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26EC77",
+      "title": "Circular to Licensed Corporations, SFC-licensed Virtual Asset Service Providers and Associated Entities - Anti-Money Laundering / Counter-Financing of Terrorism (1) FATF Statement on High-Risk Jurisdictions subject to a Call for Action (2) FATF Statement on Jurisdictions under Increased Monitoring (3) Outcomes from the FATF Plenary, 28-30 October 2026",
+      "published_at": "2026-11-20T08:26:27.967000+00:00",
+      "relevant": true,
+      "impact": "Low",
+      "business_lines": [
+        "MPF",
+        "ORSO",
+        "Insurance & Benefits"
+      ],
+      "regulators": [
+        "SFC"
+      ],
+      "rationale": "FATF high-risk/increased-monitoring statements relayed to SFC licensed firms; relevant Low AML/CFT benchmark for GUM controls."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR196",
+      "title": "New speech by Kelvin Wong: Remarks at ChinaAMC Offshore RMB Bond ETF Launch Ceremony",
+      "published_at": "2026-11-23T01:52:55.113000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "RMB bond ETF launch speech; general market commentary."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR197",
+      "title": "SFC issues restriction notice to DA YUE Financial Group Limited",
+      "published_at": "2026-11-23T09:53:54.721000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Restriction notice to securities firm; outside GUM scope."
+    },
+    {
+      "source": "SFC",
+      "external_id": "26PR198",
+      "title": "New speech by Kelvin Wong: Remarks at Listing Ceremony of the First Company under the New Uncertificated Securities Market Regime",
+      "published_at": "2026-11-24T02:00:48.048000+00:00",
+      "relevant": false,
+      "impact": "Ignore",
+      "business_lines": [],
+      "regulators": [],
+      "rationale": "Listing ceremony speech; general market commentary."
+    }
+  ]
+}

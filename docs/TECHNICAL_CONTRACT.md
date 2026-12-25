@@ -213,7 +213,7 @@ All adapters return `list[RawAnnouncement]`. Public endpoints only; no login, no
 
 **Provider selection:** if `LLM_API_KEY` is set → `LLMAnalyzer` (OpenAI-compatible); otherwise → `HeuristicAnalyzer`. The active mode is shown as a badge on the Digest and Sources pages ("LLM analysis" vs "Heuristic mode — add LLM_API_KEY for full summaries"). If the LLM call fails after one retry → run `HeuristicAnalyzer` and persist with `analysis_method="heuristic_fallback"` and a needs-review flag.
 
-**LLM configuration:** `LLM_API_KEY`, `LLM_BASE_URL` (default `https://api.openai.com/v1`; works with OpenAI/DeepSeek-compatible endpoints), `LLM_MODEL` (default `gpt-4o-mini`; override e.g. `deepseek-flash`), `LLM_TIMEOUT_SECONDS=60`, `temperature=0.1`, JSON response required. Content truncated to 6,000 characters. Max one retry on invalid JSON/schema. `prompt_version = "analysis-v2"`. In the web app, settings saved encrypted through `/settings` take precedence over these environment values (see Addendum v0.2).
+**LLM configuration:** `LLM_API_KEY`, `LLM_BASE_URL` (default `https://api.openai.com/v1`; works with OpenAI/DeepSeek-compatible endpoints), `LLM_MODEL` (default `gpt-4o-mini`; override e.g. `deepseek-flash`), `LLM_TIMEOUT_SECONDS=60`, `temperature=0.1`, JSON response required. Content truncated to 6,000 characters. Max one retry on invalid JSON/schema. `prompt_version = "analysis-v4"`. In the web app, settings saved encrypted through `/settings` take precedence over these environment values (see Addendum v0.2).
 
 **Prompt v1 (`app/infrastructure/analyzers/prompts.py`):**
 
@@ -427,3 +427,34 @@ This addendum supersedes the geography tag rule in v0.1 §3.1/§3.3 and moves th
 
 - Quality gate: see `ACCEPTANCE.md` current counts.
 - Live DB migrated v3→v4 with all existing analyses backfilled to their source regulator, then re-analysed with DeepSeek `deepseek-flash` and prompt v2; results recorded in `ACCEPTANCE.md` and `LLM_ANALYSIS_CHAIN.md` §6.
+
+
+---
+
+## Addendum (v0.5, 2026-12-25) — Prompt v4 and Part 4 Backtest
+
+This addendum moves the prompt to **`analysis-v4`** and adds the Part 4 backtest capability documented in `docs/part4/`.
+
+### D1. Prompt iterations from the Part 4 backtest
+
+- **v2 → v3:** GUM is explicitly not SFC-licensed; SFC licensed-firm-only operational guidance is at most a Low benchmark, not High; pension/MPF/ORSO speeches may be Low relevant; general securities/individual-licensee enforcement is Ignore.
+- **v3 → v4:** clarified the boundary between SFC client-data/cyber benchmark circulars (Low) and SFC VASP/trading-system operations (Ignore); general public NFC/payment scam notices are Ignore unless insurance/pension/benefits-related; direct MPFA/IA circulars setting/reiterating conduct/governance expectations are Medium; joint regulator public warnings restating existing duties are Low; business-line tags cover only materially affected lines.
+- `PROMPT_VERSION = "analysis-v4"`, `MAX_SOURCE_CHARS = 30_000`. Prompt v4 caught 100% of 13 relevant latest-30-day items with 100% precision/rating and no false High; full 3-month result: 96.4% recall, 100% precision, 96.4% rating exact, 0 false High, 0 fallback on 115 manually labelled items.
+
+### D2. Backtest CLI and golden sets
+
+- `app/application/backtest.py` + `python -m app.cli backtest --days N --as-of ISO --labels golden.json [--out report.md] [--json-out metrics.json]`.
+- Golden-set JSON items: `source`, `external_id`, `relevant`, `impact`, `business_lines`, `regulators`, `rationale`. Loader validates enums, ignores cannot have non-Ignore impact, relevant items must have a definite rating, duplicates rejected.
+- Scoring: TP/FP/FN/TN, recall, precision, rating exact, over/under-rated, false High, business-line/regulator tag exactness, missing/unlabelled coverage, duplicate-title candidates (`>=25` normalised chars to avoid non-Latin statistic noise).
+- Reports contain summary metrics, caught/missed/wrong tables, duplicate candidates, coverage status and item-level comparison.
+- Tests: `tests/unit/test_backtest.py` plus SFC pagination and ignored-item validation tests.
+
+### D3. Source/validation fixes found by the staged backtest
+
+- **SFC pagination:** API uses zero-based `pageNo`; fixed from `pageNo=1` to `pageNo=0` and paginates in 50-row pages (max 200 rows per kind for backtests). Regression test asserts page sequence.
+- **Ignored-item word caps:** `AnalysisResult` word caps apply to relevant cards only; a verbose Ignore explanation no longer triggers repair/fallback to `Unrated`.
+- **Live data:** 115 cards (SFC 82, IA 16, AMCM 16, MPFA 1), all `llm` / `deepseek-flash` / `analysis-v4`; golden sets and reports under `docs/part4/`.
+
+### D4. Ongoing running plan
+
+- Production operating model documented in `docs/part4/ONGOING_RUNNING_PLAN.md`: 15-min weekday/60-min off-hours polling, reviewer alerts for pending High/Medium/Unrated with original source links, daily/weekly approved digests, source health + heartbeat/quality/cost monitoring, monthly rolling golden-set backtest and prompt/model versioning. Telegram/IM remains future plan; token logs + two-stage triage remain design-only W0/W1.

@@ -80,7 +80,7 @@ def make_analysis_result(**overrides: Any) -> AnalysisResult:
         "evidence_quotes": ["registered intermediaries must review access controls"],
         "evidence_basis": EvidenceBasis.CONTENT,
         "model_name": "test-model",
-        "prompt_version": "analysis-v2",
+        "prompt_version": "analysis-v4",
         "analysis_method": AnalysisMethod.LLM,
     }
     defaults.update(overrides)

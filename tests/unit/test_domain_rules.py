@@ -65,6 +65,22 @@ def test_irrelevant_item_must_be_ignore() -> None:
     assert ok.impact == Impact.IGNORE
 
 
+def test_irrelevant_item_may_have_long_explanation_without_failing_validation() -> None:
+    result = make_analysis_result(
+        relevant=False,
+        impact=Impact.IGNORE,
+        business_lines=[],
+        regulators=[],
+        what_changed=[" ".join(["detail"] * 70)],
+        tldr=" ".join(["summary"] * 45),
+        why_it_matters=" ".join(["reason"] * 45),
+        recommended_action=" ".join(["action"] * 35),
+        evidence_quotes=[],
+    )
+    assert result.impact == Impact.IGNORE
+    assert result.tags == []
+
+
 def test_word_caps_are_enforced() -> None:
     with pytest.raises(ValidationError, match="tldr exceeds 40 words"):
         make_analysis_result(tldr=" ".join(["word"] * 41))

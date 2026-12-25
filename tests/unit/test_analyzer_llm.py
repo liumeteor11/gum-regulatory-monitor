@@ -60,7 +60,7 @@ def test_valid_llm_response_is_validated_with_provenance_and_prompt() -> None:
     assert result.impact == Impact.HIGH
     assert result.analysis_method == AnalysisMethod.LLM
     assert result.model_name == "test-model"
-    assert result.prompt_version == "analysis-v2"
+    assert result.prompt_version == "analysis-v4"
     assert result.regulators == [Regulator.MPFA]
     assert result.evidence_quotes == ["registered intermediaries must review access controls"]
     assert len(client.calls) == 1
@@ -75,10 +75,10 @@ def test_valid_llm_response_is_validated_with_provenance_and_prompt() -> None:
     assert "registered intermediaries" in user
 
 
-def test_prompt_v2_contains_researched_gum_context_and_regulator_tags() -> None:
+def test_prompt_v4_contains_researched_gum_context_and_regulator_tags() -> None:
     from app.infrastructure.analyzers.prompts import PROMPT_VERSION, SYSTEM_PROMPT
 
-    assert PROMPT_VERSION == "analysis-v2"
+    assert PROMPT_VERSION == "analysis-v4"
     for phrase in [
         "900+ corporate clients",
         "MPF account consolidation",
@@ -87,6 +87,11 @@ def test_prompt_v2_contains_researched_gum_context_and_regulator_tags() -> None:
         "GUM MPF Performance Index",
         'regulators: subset of ["MPFA", "IA", "SFC", "AMCM"]',
         "Do NOT tag by geography",
+        "GUM is not an SFC-licensed fund manager",
+        "virtual-asset firms about their own securities",
+        "joint regulator public warnings",
+        "VASP client-asset withdrawals/custody",
+        "General public anti-fraud, NFC or payment-scam",
     ]:
         assert phrase in SYSTEM_PROMPT
     assert '"geography"' not in SYSTEM_PROMPT

@@ -232,7 +232,7 @@ class AnalysisResult(BaseModel):
     evidence_quotes: list[str] = Field(default_factory=list, max_length=3)
     evidence_basis: EvidenceBasis = EvidenceBasis.CONTENT
     model_name: str = "unknown"
-    prompt_version: str = "analysis-v2"
+    prompt_version: str = "analysis-v4"
     analysis_method: AnalysisMethod = AnalysisMethod.HEURISTIC
 
     @field_validator("what_changed")
@@ -275,24 +275,28 @@ class AnalysisResult(BaseModel):
         elif self.impact != Impact.IGNORE:
             raise ValueError("irrelevant items must have impact Ignore")
 
-        if word_count(self.tldr) > MAX_TLDR_WORDS:
-            raise ValueError(f"tldr exceeds {MAX_TLDR_WORDS} words")
-        if sum(word_count(item) for item in self.what_changed) > MAX_WHAT_CHANGED_WORDS:
-            raise ValueError(f"what_changed exceeds {MAX_WHAT_CHANGED_WORDS} words")
-        if word_count(self.why_it_matters) > MAX_WHY_WORDS:
-            raise ValueError(f"why_it_matters exceeds {MAX_WHY_WORDS} words")
-        if word_count(self.recommended_action) > MAX_ACTION_WORDS:
-            raise ValueError(f"recommended_action exceeds {MAX_ACTION_WORDS} words")
+        # Card word caps apply to relevant cards; ignored items are stored with a
+        # short reason and never rendered as digest cards, so a verbose ignore
+        # summary must not turn into a false "Unrated — needs review" fallback.
+        if self.relevant:
+            if word_count(self.tldr) > MAX_TLDR_WORDS:
+                raise ValueError(f"tldr exceeds {MAX_TLDR_WORDS} words")
+            if sum(word_count(item) for item in self.what_changed) > MAX_WHAT_CHANGED_WORDS:
+                raise ValueError(f"what_changed exceeds {MAX_WHAT_CHANGED_WORDS} words")
+            if word_count(self.why_it_matters) > MAX_WHY_WORDS:
+                raise ValueError(f"why_it_matters exceeds {MAX_WHY_WORDS} words")
+            if word_count(self.recommended_action) > MAX_ACTION_WORDS:
+                raise ValueError(f"recommended_action exceeds {MAX_ACTION_WORDS} words")
 
-        total = (
-            word_count(self.tldr)
-            + sum(word_count(item) for item in self.what_changed)
-            + word_count(self.why_it_matters)
-            + word_count(self.recommended_action)
-        )
-        cap = MAX_HIGH_CARD_WORDS if self.impact == Impact.HIGH else MAX_CARD_WORDS
-        if total > cap:
-            raise ValueError(f"card body is {total} words; cap is {cap}")
+            total = (
+                word_count(self.tldr)
+                + sum(word_count(item) for item in self.what_changed)
+                + word_count(self.why_it_matters)
+                + word_count(self.recommended_action)
+            )
+            cap = MAX_HIGH_CARD_WORDS if self.impact == Impact.HIGH else MAX_CARD_WORDS
+            if total > cap:
+                raise ValueError(f"card body is {total} words; cap is {cap}")
         return self
 
     @property

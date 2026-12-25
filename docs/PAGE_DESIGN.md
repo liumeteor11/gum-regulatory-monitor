@@ -163,7 +163,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 │ │                                               │  │ Relevance  Relevant   │ │
 │ │ RECOMMENDED ACTION                            │  │ Confidence 0.82       │ │
 │ │ …                                             │  │ Analyzer   llm:…      │ │
-│ │                                               │  │ Prompt     analysis-v2│ │
+│ │                                               │  │ Prompt     analysis-v4│ │
 │ │ KEY DATES                                     │  │ First seen 25 Dec …   │ │
 │ │ Effective 1 Apr 2027 · not stated elsewhere   │  │ Snapshot   a1b2c3d4   │ │
 │ │                                               │  │ External   cir-…      │ │
