@@ -31,8 +31,8 @@ from app.domain.models import (  # noqa: E402
     BusinessLine,
     DocType,
     EvidenceBasis,
-    Geography,
     Impact,
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     Source,
@@ -115,7 +115,7 @@ def _analysis(
     relevant: bool,
     impact: Impact,
     business_lines: list[BusinessLine],
-    geography: Geography,
+    regulators: list[Regulator],
     tags: list[str] | None = None,
 ) -> AnalysisRecord:
     title = {
@@ -145,7 +145,7 @@ def _analysis(
         ),
         key_dates=[],
         business_lines=business_lines,
-        geography=geography,
+        regulators=regulators,
         impact=impact,
         impact_reason=(
             f"Unrated — needs review: confidence 0.40 is below 0.60. {title}."
@@ -178,9 +178,9 @@ def seed(db_path: Path) -> datetime:
             "days": 1,
             "impact": Impact.HIGH,
             "lines": [BusinessLine.MPF],
-            "geo": Geography.HONG_KONG,
+            "regs": [Regulator.MPFA],
             "relevant": True,
-            "tags": ["MPF"],
+            "tags": ["MPF", "MPFA"],
         },
         {
             "id": "med-1",
@@ -189,9 +189,9 @@ def seed(db_path: Path) -> datetime:
             "days": 2,
             "impact": Impact.MEDIUM,
             "lines": [BusinessLine.ORSO],
-            "geo": Geography.HONG_KONG,
+            "regs": [Regulator.MPFA],
             "relevant": True,
-            "tags": ["ORSO"],
+            "tags": ["ORSO", "MPFA"],
         },
         {
             "id": "rejected-1",
@@ -200,9 +200,9 @@ def seed(db_path: Path) -> datetime:
             "days": 3,
             "impact": Impact.LOW,
             "lines": [BusinessLine.INSURANCE_BENEFITS],
-            "geo": Geography.HONG_KONG,
+            "regs": [Regulator.SFC],
             "relevant": True,
-            "tags": ["Insurance & Benefits"],
+            "tags": ["Insurance & Benefits", "SFC"],
         },
         {
             "id": "unrated-1",
@@ -211,9 +211,9 @@ def seed(db_path: Path) -> datetime:
             "days": 4,
             "impact": Impact.UNRATED,
             "lines": [],
-            "geo": Geography.MACAU,
+            "regs": [Regulator.AMCM],
             "relevant": True,
-            "tags": ["Macau"],
+            "tags": ["AMCM"],
         },
         {
             "id": "ignored-1",
@@ -222,7 +222,7 @@ def seed(db_path: Path) -> datetime:
             "days": 5,
             "impact": Impact.IGNORE,
             "lines": [],
-            "geo": Geography.UNKNOWN,
+            "regs": [],
             "relevant": False,
             "tags": [],
         },
@@ -233,9 +233,9 @@ def seed(db_path: Path) -> datetime:
             "days": 45,
             "impact": Impact.HIGH,
             "lines": [BusinessLine.INSURANCE_BENEFITS],
-            "geo": Geography.HONG_KONG,
+            "regs": [Regulator.SFC],
             "relevant": True,
-            "tags": ["Insurance & Benefits"],
+            "tags": ["Insurance & Benefits", "SFC"],
         },
     ]
     stored_ids: dict[str, str] = {}
@@ -272,7 +272,7 @@ def seed(db_path: Path) -> datetime:
                 relevant=bool(spec["relevant"]),
                 impact=spec["impact"],  # type: ignore[arg-type]
                 business_lines=spec["lines"],  # type: ignore[arg-type]
-                geography=spec["geo"],  # type: ignore[arg-type]
+                regulators=spec["regs"],  # type: ignore[arg-type]
                 tags=spec["tags"],  # type: ignore[arg-type]
             )
         )

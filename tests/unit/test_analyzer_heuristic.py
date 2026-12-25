@@ -22,6 +22,7 @@ def test_mpfa_circular_is_relevant_high_with_mpf_tag_and_evidence() -> None:
     assert result.relevant is True
     assert result.impact == Impact.HIGH
     assert "MPF" in result.tags
+    assert "MPFA" in result.tags
     assert result.business_lines
     assert result.confidence >= 0.6
     assert result.evidence_quotes
@@ -62,11 +63,12 @@ def test_ia_title_only_informational_item_is_allowed_and_low() -> None:
     assert result.relevant is True
     assert result.impact == Impact.LOW
     assert "Insurance & Benefits" in result.tags
+    assert "IA" in result.tags
     assert result.evidence_basis.value == "title"
     assert result.evidence_quotes == [announcement.title]
 
 
-def test_chinese_amcm_item_is_unrated_with_macau_tag_and_reason() -> None:
+def test_chinese_amcm_item_is_unrated_with_amcm_tag_and_reason() -> None:
     announcement = make_announcement(
         source=Source.AMCM,
         external_id="amcm-1",
@@ -78,8 +80,8 @@ def test_chinese_amcm_item_is_unrated_with_macau_tag_and_reason() -> None:
     result = _analyzer().analyze(announcement)
     assert result.relevant is True
     assert result.impact == Impact.UNRATED
-    assert "Macau" in result.tags
-    assert result.geography.value == "Macau"
+    assert "AMCM" in result.tags
+    assert "Macau" not in result.tags
     assert result.confidence < 0.6
     assert "Chinese-language" in result.impact_reason
     assert "confidence" in result.impact_reason

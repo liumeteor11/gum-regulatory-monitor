@@ -545,3 +545,29 @@ One authoritative settings action, durable full-text/PDF evidence per collected 
 
 ### 完成定义
 `check.py` + E2E pass; live backfill verified; `LLM_ANALYSIS_CHAIN.md` complete with verbatim prompt; docs/screenshots updated; committed and pushed to GitHub with CI green.
+
+
+---
+
+## Addendum — T11: Telegram deferred; prompt v2 GUM research; regulator tags
+
+Added after user feedback: move Telegram adaptation to the future plan; deepen GUM business research in the System prompt; stop tagging by geography and tag by regulator instead.
+
+### 目标
+A prompt grounded in GUM's real services and client workflows, regulator-based tags in domain/UI/tests, and an honest future backlog for IM.
+
+### 范围
+- Design doc `docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`: Telegram Bot/single-owner design moved to future W2 (backlog), not current/next implementation; Token W0/W1 remain the active proposal.
+- GUM research: public `gumhk.com` pages + business pack → detailed GUM profile embedded in `SYSTEM_PROMPT` (services, clients, obligations, Macau-staff clients, research/communication).
+- Prompt v2: `PROMPT_VERSION = "analysis-v2"`; `regulators` output; `why_it_matters` names concrete GUM service/client segment; no geography output/tags.
+- Domain: `Regulator` enum (`MPFA`, `IA`, `SFC`, `AMCM`); `AnalysisResult.regulators` (≥1 required when relevant); `tags = business_lines + regulators`; `Geography` removed.
+- Schema v4: `regulators_json` + migration backfill from source; legacy `geography` column retained only for DB compatibility.
+- Heuristic: source regulator tag (AMCM for AMCM items), no Macau tag.
+- Digest/Archive/templates: tag filters now MPF, ORSO, Insurance & Benefits, MPFA, IA, SFC, AMCM.
+- Tests/E2E/seed/fixtures/docs updated; live DB migrated and re-analysed; screenshots refreshed.
+
+### 非范围
+- Implementing Telegram or any IM channel; implementing token logging/triage (still design-only); `geography` column removal/table rebuild; cross-regulator inference beyond source regulator in heuristic mode.
+
+### 完成定义
+`check.py` + E2E pass; live DB migrated to v4 and latest analyses re-run on prompt v2 with regulator tags; docs/LLM chain prompt matches code verbatim; Telegram clearly listed as future plan; commit prepared (push requires fresh GitHub auth).

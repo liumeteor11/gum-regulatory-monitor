@@ -13,8 +13,8 @@ from app.config import Settings
 from app.domain.models import (
     BusinessLine,
     DocType,
-    Geography,
     Impact,
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     Source,
@@ -38,7 +38,7 @@ def add_card(
     days_ago: int,
     impact: Impact,
     lines: list[BusinessLine],
-    geography: Geography = Geography.HONG_KONG,
+    regulators: list[Regulator] | None = None,
     relevant: bool = True,
 ) -> str:
     published = NOW - timedelta(days=days_ago)
@@ -59,7 +59,11 @@ def add_card(
             impact=impact,
             impact_reason=f"{impact.value} — test reason.",
             business_lines=lines,
-            geography=geography,
+            regulators=(
+                regulators
+                if regulators is not None
+                else ([Regulator(source.value)] if relevant else [])
+            ),
             what_changed=["Test change."] if relevant else [],
             evidence_quotes=(
                 ["registered intermediaries must review access controls"] if relevant else []
@@ -126,7 +130,7 @@ def seed(repo: SqliteRepository) -> dict[str, str]:
         days_ago=4,
         impact=Impact.IGNORE,
         lines=[],
-        geography=Geography.UNKNOWN,
+        regulators=[],
         relevant=False,
     )
     ids["macau"] = add_card(
@@ -137,7 +141,7 @@ def seed(repo: SqliteRepository) -> dict[str, str]:
         days_ago=5,
         impact=Impact.UNRATED,
         lines=[],
-        geography=Geography.MACAU,
+        regulators=[Regulator.AMCM],
     )
     return ids
 
@@ -263,7 +267,7 @@ def test_archive_filters(
     assert "Rejected insurance item" in sfc.text
     assert "MPF conduct circular" not in sfc.text
 
-    macau = client.get("/archive?tag=Macau")
+    macau = client.get("/archive?tag=AMCM")
     assert "Macau notice needing review" in macau.text
     assert "MPF conduct circular" not in macau.text
 

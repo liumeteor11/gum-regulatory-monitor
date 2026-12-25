@@ -17,7 +17,7 @@ from app.bootstrap import (
     resolve_runtime_llm_config,
 )
 from app.config import Settings
-from app.domain.models import LLMProvider, StoredLLMConfig
+from app.domain.models import LLMProvider, Regulator, StoredLLMConfig
 from app.infrastructure.analyzers.heuristic import HeuristicAnalyzer
 from app.infrastructure.db import MIGRATION_1, SCHEMA_VERSION, Database
 from app.infrastructure.repositories import SqliteRepository
@@ -40,7 +40,7 @@ def make_repo(tmp_path: Path) -> tuple[SqliteRepository, Database]:
     return SqliteRepository(db), db
 
 
-def test_schema_v3_creates_llm_config_and_attachments_tables(tmp_path: Path) -> None:
+def test_schema_v4_creates_llm_config_and_attachments_tables(tmp_path: Path) -> None:
     _, db = make_repo(tmp_path)
     with db.connection() as conn:
         version = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[
@@ -50,7 +50,7 @@ def test_schema_v3_creates_llm_config_and_attachments_tables(tmp_path: Path) -> 
             row["name"]
             for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-    assert int(version) == SCHEMA_VERSION == 3
+    assert int(version) == SCHEMA_VERSION == 4
     assert "llm_config" in tables
     assert "attachments" in tables
 
@@ -85,6 +85,39 @@ def test_v1_database_migrates_to_v2_preserving_data(tmp_path: Path) -> None:
             "{}",
         ),
     )
+    conn.execute(
+        """
+        INSERT INTO analyses (
+            announcement_id, relevant, relevance_reason, title_en, tldr,
+            what_changed_json, why_it_matters, recommended_action, key_dates_json,
+            business_lines_json, geography, impact, impact_reason, confidence,
+            evidence_quotes_json, evidence_basis, model_name, prompt_version,
+            analysis_method, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "legacy-id",
+            1,
+            "Legacy analysis.",
+            "Legacy circular",
+            "Legacy summary.",
+            '["Legacy change."]',
+            "Legacy why.",
+            "Legacy action.",
+            "[]",
+            '["MPF"]',
+            "Hong Kong",
+            "Medium",
+            "Medium — legacy row.",
+            0.8,
+            '["Legacy body"]',
+            "content",
+            "legacy-model",
+            "analysis-v1",
+            "llm",
+            NOW.isoformat(),
+        ),
+    )
     conn.commit()
     conn.close()
 
@@ -94,6 +127,9 @@ def test_v1_database_migrates_to_v2_preserving_data(tmp_path: Path) -> None:
     card = repo.get_card("legacy-id")
     assert card is not None
     assert card.announcement.title == "Legacy circular"
+    assert card.analysis is not None
+    assert card.analysis.regulators == [Regulator.MPFA]
+    assert card.analysis.tags == ["MPF", "MPFA"]
     with db.connection() as conn2:
         version = conn2.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[
             "value"
@@ -102,7 +138,7 @@ def test_v1_database_migrates_to_v2_preserving_data(tmp_path: Path) -> None:
             row["name"]
             for row in conn2.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-    assert int(version) == 3
+    assert int(version) == 4
     assert "llm_config" in tables
     assert "attachments" in tables
 

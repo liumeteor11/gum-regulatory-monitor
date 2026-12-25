@@ -8,8 +8,8 @@ from pydantic import ValidationError
 from app.domain.models import (
     BusinessLine,
     EvidenceBasis,
-    Geography,
     Impact,
+    Regulator,
     Source,
 )
 from app.domain.rules import enforce_analysis_rules, ensure_reason_prefix
@@ -19,40 +19,46 @@ from tests.factories import DEFAULT_CONTENT, DEFAULT_TITLE, make_analysis_result
 def test_valid_high_result_passes_and_derives_tags() -> None:
     result = make_analysis_result(
         business_lines=[BusinessLine.MPF],
-        geography=Geography.HONG_KONG,
+        regulators=[Regulator.MPFA],
     )
-    assert result.tags == ["MPF"]
+    assert result.tags == ["MPF", "MPFA"]
     assert result.impact == Impact.HIGH
 
 
-def test_macau_geography_derives_macau_tag_without_duplicate() -> None:
+def test_amcm_regulator_tag_replaces_macau_geography_tag() -> None:
     result = make_analysis_result(
         business_lines=[BusinessLine.INSURANCE_BENEFITS],
-        geography=Geography.MACAU,
+        regulators=[Regulator.AMCM],
     )
-    assert result.tags == ["Insurance & Benefits", "Macau"]
+    assert result.tags == ["Insurance & Benefits", "AMCM"]
 
-    only_macau = make_analysis_result(
+    only_amcm = make_analysis_result(
         business_lines=[],
-        geography=Geography.MACAU,
+        regulators=[Regulator.AMCM],
     )
-    assert only_macau.tags == ["Macau"]
+    assert only_amcm.tags == ["AMCM"]
+
+    duplicate = make_analysis_result(
+        business_lines=[BusinessLine.MPF],
+        regulators=[Regulator.MPFA, Regulator.MPFA],
+    )
+    assert duplicate.tags == ["MPF", "MPFA"]
 
 
-def test_relevant_item_without_tags_is_rejected() -> None:
-    with pytest.raises(ValidationError, match="business line or Macau"):
-        make_analysis_result(business_lines=[], geography=Geography.HONG_KONG)
+def test_relevant_item_without_regulator_is_rejected() -> None:
+    with pytest.raises(ValidationError, match="at least one regulator tag"):
+        make_analysis_result(business_lines=[], regulators=[])
 
 
 def test_irrelevant_item_must_be_ignore() -> None:
     with pytest.raises(ValidationError, match="irrelevant items must have impact Ignore"):
-        make_analysis_result(relevant=False, impact=Impact.LOW, business_lines=[])
+        make_analysis_result(relevant=False, impact=Impact.LOW, business_lines=[], regulators=[])
 
     ok = make_analysis_result(
         relevant=False,
         impact=Impact.IGNORE,
         business_lines=[],
-        geography=Geography.UNKNOWN,
+        regulators=[],
         what_changed=[],
         evidence_quotes=[],
     )
@@ -158,7 +164,7 @@ def test_irrelevant_result_becomes_ignore_and_reason_is_prefixed() -> None:
         relevant=False,
         impact=Impact.IGNORE,
         business_lines=[],
-        geography=Geography.UNKNOWN,
+        regulators=[],
         what_changed=[],
         evidence_quotes=[],
         impact_reason="Recruitment notice outside GUM's scope.",

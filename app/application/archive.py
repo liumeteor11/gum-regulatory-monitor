@@ -8,7 +8,7 @@ from app.application.ports import AnnouncementRepository
 from app.domain.models import CardView, Impact
 
 SOURCE_VALUES = ("IA", "MPFA", "SFC", "AMCM")
-TAG_VALUES = ("MPF", "ORSO", "Insurance & Benefits", "Macau")
+TAG_VALUES = ("MPF", "ORSO", "Insurance & Benefits", "MPFA", "IA", "SFC", "AMCM")
 IMPACT_VALUES = ("High", "Medium", "Low", "Unrated", "Ignore")
 STATUS_VALUES = ("pending", "approved", "rejected", "ignored")
 

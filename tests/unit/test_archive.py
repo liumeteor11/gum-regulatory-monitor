@@ -8,8 +8,8 @@ from pathlib import Path
 from app.application.archive import ArchiveService, is_ignored_card
 from app.domain.models import (
     BusinessLine,
-    Geography,
     Impact,
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     Source,
@@ -56,7 +56,11 @@ def seed(repo: SqliteRepository) -> dict[str, str]:
                 impact=impact,
                 impact_reason=f"{impact.value} — test.",
                 business_lines=lines,
-                geography=Geography.MACAU if key == "macau" else Geography.HONG_KONG,
+                regulators=(
+                    []
+                    if not relevant
+                    else [Regulator.AMCM if key == "macau" else Regulator(source.value)]
+                ),
                 what_changed=["Change."] if relevant else [],
                 evidence_quotes=(
                     ["registered intermediaries must review access controls"] if relevant else []
@@ -113,14 +117,15 @@ def test_archive_filters_by_source_tag_impact_status_and_query(tmp_path: Path) -
 
     assert service.build_view(source="SFC").total == 2
     assert service.build_view(source="AMCM").total == 1
-    assert service.build_view(tag="Macau").total == 1
+    assert service.build_view(tag="AMCM").total == 1
     assert service.build_view(impact="Ignore").total == 1
     assert service.build_view(status="ignored").total == 1
     assert service.build_view(status="approved").total == 1
     assert service.build_view(status="rejected").total == 1
     assert service.build_view(status="pending").total == 2  # high + macau (ignored excluded)
     assert service.build_view(q="ORSO guidance").total == 1
-    assert service.build_view(q="mpf").total == 1
+    assert service.build_view(q="mpf conduct").total == 1
+    assert service.build_view(q="MPFA").total == 2  # regulator tag is searchable
     assert service.build_view(q="no-such-text").total == 0
 
     invalid = service.build_view(source="BOGUS", tag="BOGUS", impact="BOGUS", status="bogus")

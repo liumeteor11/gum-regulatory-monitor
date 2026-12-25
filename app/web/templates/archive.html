@@ -26,7 +26,7 @@
       <label for="archive-tag">Tag</label>
       <select class="select" id="archive-tag" name="tag">
         <option value="">All tags</option>
-        {% for value in ['MPF', 'ORSO', 'Insurance & Benefits', 'Macau'] %}
+        {% for value in ['MPF', 'ORSO', 'Insurance & Benefits', 'MPFA', 'IA', 'SFC', 'AMCM'] %}
         <option value="{{ value }}" {% if view.filters.tag == value %}selected{% endif %}>{{ value }}</option>
         {% endfor %}
       </select>

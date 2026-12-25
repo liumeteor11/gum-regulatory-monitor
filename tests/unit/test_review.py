@@ -33,7 +33,7 @@ def make_repo(tmp_path: Path) -> tuple[SqliteRepository, str, str]:
             relevant=False,
             impact=Impact.IGNORE,
             business_lines=[],
-            geography="Unknown",
+            regulators=[],
             what_changed=[],
             evidence_quotes=[],
         )

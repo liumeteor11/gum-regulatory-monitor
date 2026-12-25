@@ -17,7 +17,9 @@
   "business_lines": [
     "MPF"
   ],
-  "geography": "Hong Kong",
+  "regulators": [
+    "MPFA"
+  ],
   "impact": "High",
   "impact_reason": "High — new conduct requirement for registered intermediaries, effective 1 April, applies to all MPF clients.",
   "confidence": 0.86,

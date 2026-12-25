@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class SchemaVersionError(RuntimeError):
@@ -101,6 +101,17 @@ MIGRATION_2: tuple[str, ...] = (
     """,
 )
 
+MIGRATION_4: tuple[str, ...] = (
+    "ALTER TABLE analyses ADD COLUMN regulators_json TEXT NOT NULL DEFAULT '[]'",
+    """
+    UPDATE analyses
+    SET regulators_json = '["' || (
+        SELECT source FROM announcements WHERE announcements.id = analyses.announcement_id
+    ) || '"]'
+    WHERE regulators_json = '[]'
+    """,
+)
+
 MIGRATION_3: tuple[str, ...] = (
     """
     CREATE TABLE attachments (
@@ -119,7 +130,12 @@ MIGRATION_3: tuple[str, ...] = (
     "CREATE INDEX idx_attachments_announcement ON attachments(announcement_id, saved_at DESC)",
 )
 
-MIGRATIONS: dict[int, tuple[str, ...]] = {1: MIGRATION_1, 2: MIGRATION_2, 3: MIGRATION_3}
+MIGRATIONS: dict[int, tuple[str, ...]] = {
+    1: MIGRATION_1,
+    2: MIGRATION_2,
+    3: MIGRATION_3,
+    4: MIGRATION_4,
+}
 
 
 def apply_migrations(conn: sqlite3.Connection) -> None:

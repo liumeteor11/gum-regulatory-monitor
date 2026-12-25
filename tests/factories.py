@@ -15,9 +15,9 @@ from app.domain.models import (
     BusinessLine,
     DocType,
     EvidenceBasis,
-    Geography,
     Impact,
     KeyDate,
+    Regulator,
     Source,
 )
 
@@ -73,14 +73,14 @@ def make_analysis_result(**overrides: Any) -> AnalysisResult:
         "recommended_action": "Ask compliance to brief MPF teams on the new controls.",
         "key_dates": [KeyDate(label="Effective", date="2027-04-01")],
         "business_lines": [BusinessLine.MPF],
-        "geography": Geography.HONG_KONG,
+        "regulators": [Regulator.MPFA],
         "impact": Impact.HIGH,
         "impact_reason": "High — new conduct requirement for registered intermediaries.",
         "confidence": 0.85,
         "evidence_quotes": ["registered intermediaries must review access controls"],
         "evidence_basis": EvidenceBasis.CONTENT,
         "model_name": "test-model",
-        "prompt_version": "analysis-v1",
+        "prompt_version": "analysis-v2",
         "analysis_method": AnalysisMethod.LLM,
     }
     defaults.update(overrides)

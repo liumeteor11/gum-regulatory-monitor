@@ -12,8 +12,8 @@ from app.config import Settings
 from app.domain.models import (
     BusinessLine,
     DocType,
-    Geography,
     Impact,
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     Source,
@@ -35,7 +35,7 @@ def add_card(
     days_ago: int,
     impact: Impact,
     lines: list[BusinessLine],
-    geography: Geography = Geography.HONG_KONG,
+    regulators: list[Regulator] | None = None,
     relevant: bool = True,
     evidence_quotes: list[str] | None = None,
     title_en: str | None = None,
@@ -65,7 +65,11 @@ def add_card(
             impact=impact,
             impact_reason=f"{impact.value} — test reason for {title}.",
             business_lines=lines,
-            geography=geography,
+            regulators=(
+                regulators
+                if regulators is not None
+                else ([Regulator(source.value)] if relevant else [])
+            ),
             what_changed=["Test change."] if relevant else [],
             evidence_quotes=quotes,
             tldr=f"Summary for {title}.",
@@ -127,7 +131,7 @@ def seed(repo: SqliteRepository) -> dict[str, str]:
         days_ago=4,
         impact=Impact.UNRATED,
         lines=[],
-        geography=Geography.MACAU,
+        regulators=[Regulator.AMCM],
         evidence_quotes=["澳門金融管理局發布新規定"],
     )
     ids["ignored"] = add_card(
@@ -138,7 +142,7 @@ def seed(repo: SqliteRepository) -> dict[str, str]:
         days_ago=5,
         impact=Impact.IGNORE,
         lines=[],
-        geography=Geography.UNKNOWN,
+        regulators=[],
         relevant=False,
     )
     ids["old"] = add_card(
@@ -195,7 +199,7 @@ def test_digest_filters_and_empty_filter_state(
     assert "MPF conduct circular" in high.text
     assert "ORSO guidance note" not in high.text
 
-    macau = client.get("/?tag=Macau")
+    macau = client.get("/?tag=AMCM")
     assert "Macau notice needing review" in macau.text
     assert "MPF conduct circular" not in macau.text
 

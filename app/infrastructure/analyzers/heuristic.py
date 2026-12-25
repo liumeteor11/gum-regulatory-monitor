@@ -16,9 +16,9 @@ from app.domain.models import (
     BusinessLine,
     DocType,
     EvidenceBasis,
-    Geography,
     Impact,
     KeyDate,
+    Regulator,
     Source,
 )
 from app.domain.rules import enforce_analysis_rules
@@ -352,7 +352,7 @@ class HeuristicAnalyzer:
             recommended_action="No action — outside GUM's regulatory scope.",
             key_dates=[],
             business_lines=[],
-            geography=Geography.UNKNOWN,
+            regulators=[],
             impact=Impact.IGNORE,
             impact_reason=f"Ignore — {reason}",
             confidence=0.70,
@@ -402,7 +402,7 @@ class HeuristicAnalyzer:
             recommended_action="Review the original Chinese source and translate before routing.",
             key_dates=[],
             business_lines=lines,
-            geography=Geography.MACAU,
+            regulators=[Regulator.AMCM],
             impact=Impact.UNRATED,
             impact_reason=(
                 "Unrated — needs review: Chinese-language item; LLM is required for a "
@@ -433,7 +433,7 @@ class HeuristicAnalyzer:
             lines.append(BusinessLine.INSURANCE_BENEFITS)
 
         is_macau = announcement.source == Source.AMCM or "macau" in weighted or "macao" in weighted
-        geography = Geography.MACAU if is_macau else Geography.HONG_KONG
+        regulators = [Regulator(announcement.source.value)]
 
         if not lines and not is_macau:
             if announcement.source == Source.SFC and announcement.doc_type in {
@@ -524,7 +524,9 @@ class HeuristicAnalyzer:
             confidence = 0.55
 
         quotes, basis = _evidence_quotes(title, content, sentences)
-        tags_text = ", ".join([line.value for line in lines] + (["Macau"] if is_macau else []))
+        tags_text = ", ".join(
+            [line.value for line in lines] + [regulator.value for regulator in regulators]
+        )
         relevance_reason = f"Matches GUM scope: {tags_text}."
         if routine_notice and impact != Impact.HIGH:
             relevance_reason += " Routine wording noted; confirm before acting."
@@ -539,7 +541,7 @@ class HeuristicAnalyzer:
             recommended_action=action,
             key_dates=_extract_key_dates(text),
             business_lines=lines,
-            geography=geography,
+            regulators=regulators,
             impact=impact,
             impact_reason=impact_reason,
             confidence=confidence,

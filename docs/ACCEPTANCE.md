@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | T0–T9 complete (Part 3 + encrypted LLM settings); real DeepSeek `deepseek-flash` live verification passed; GitHub remote updated in delivery commit |
+| **Status** | T0–T11 complete locally (Part 3 + encrypted LLM settings + prompt v2 / regulator tags); real DeepSeek `deepseek-flash` live verification passed; T10+T11 push to GitHub in this delivery |
 | **Date** | 2026-12-25 (HKT) |
 | **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (public) · tag `part3-prototype-v1` |
-| **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9 encrypted LLM settings (Technical Contract v0.2 addendum) |
+| **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9 encrypted LLM settings + T10 full text/PDF + T11 prompt v2 GUM research and regulator tags (Technical Contract v0.4) |
 | **Evidence owner** | AI execution under user-confirmed Technical Contract v0.1 + v0.2 addendum |
 
 > Rule: only what was actually run or viewed is marked verified. Unverified items are listed in §7.
@@ -17,14 +17,15 @@
 | Requirement | What was built | Evidence | Status |
 |---|---|---|---|
 | Collect announcements from at least 2 of 4 regulators | 4 adapters: IA official RSS, MPFA circular listing + PDF text, SFC e-Distribution JSON API + detail, AMCM news JSON API | Live smoke §3: 4/4 healthy, 25 items; fixture tests for every parser | **Verified live (4/4)** |
-| Summarise each announcement in plain English | LLM prompt v1 + schema validation + heuristic fallback; fixed card sections TL;DR / What changed / Why it matters / Recommended action | LLM path verified with fake-client unit tests; live demo ran in heuristic mode (no API key) → English sources summarised, Chinese AMCM items explicitly `Unrated — needs review` | **Partial (see §7: no live LLM call)** |
-| Tag affected business line (MPF, ORSO, Insurance & Benefits, Macau) | Enumerated `business_lines` + `geography`; `Macau` derived into display tags; validator requires ≥1 tag for relevant items | Unit tests (`test_domain_rules.py`), parser fixtures, live digest shows MPF / ORSO / Insurance & Benefits / Macau | **Verified** |
+| Summarise each announcement in plain English | LLM prompt v2 (researched GUM business context) + schema validation + title-only/Unrated rules + heuristic fallback; fixed card sections TL;DR / What changed / Why it matters / Recommended action | Live DeepSeek `deepseek-flash` run on all 28 stored items (prompt `analysis-v2`); Chinese AMCM items translated; title-only IA items state the limit; fake-client tests cover repair/fallback | **Verified live (DeepSeek prompt v2)** |
+| Tag affected business line + regulator (user update: drop geography tags) | `business_lines` (`MPF`, `ORSO`, `Insurance & Benefits`) + `regulators` (`MPFA`, `IA`, `SFC`, `AMCM`); display tags = lines + regulators; no `Macau`/geography tag; validator requires ≥1 regulator for relevant items; schema v4 `regulators_json` with source backfill | Unit tests (`test_domain_rules.py`), prompt v2 tests, migration backfill test, E2E/seed updates, live digest tag filters show all 7 tags; live tags include `MPF`+`MPFA`, `Insurance & Benefits`+`IA`, `SFC`, `AMCM`, and one cross-regulator item `IA`+`MPFA`+`SFC` | **Verified live + tests** |
 | Rate impact High/Medium/Low with a short reason | Rubric in prompt; heuristic classifier; `confidence < 0.6` or missing evidence ⇒ `Unrated — needs review`; never auto-Low | Unit tests for caps, evidence, confidence, title-only rules; live digest + E2E cards | **Verified (heuristic live; LLM unit-tested)** |
 | Produce an alert digest (email, Teams or simple page) | Digest page with impact groups, filters, counts, empty states; card detail; searchable archive; sources/runs; Markdown export `/digest.md` | Web tests + E2E + visual review; screenshots in `docs/evidence/screenshots/` | **Verified** |
 | Human review / audit (PRD §5.6, lightweight prototype scope) | Approve / Reject / Reopen with note (reject requires note); append-only review history; ignored items excluded | Unit tests + web tests + E2E approve/reject/reopen flows | **Verified** |
 | Idempotent collection, failure isolation, persistence | Unique `(source, external_id)`, content-hash skip, per-source error isolation, SQLite reopen test | Integration tests; live second run: 0 new / 0 analysed; run 1 first live: 25 new / 25 analysed | **Verified** |
 | T9 — LLM settings UI, ChatGPT / DeepSeek presets, test connection, encrypted save, errors | `/settings` page, `LLMConfigService`, `FernetSecretBox`, `OpenAICompatibleTester`, schema v2 `llm_config`, env fallback, runtime analyzer resolution | Real OpenAI SDK vs local mock (success + 401), **real DeepSeek `deepseek-flash` connection test + 25/25 live items analysed via LLM**, settings screenshots, DB ciphertext check | **Verified live (DeepSeek `deepseek-flash`)** |
-| T10 — Test-and-save UX, full text/PDF storage, LLM chain review | Single `Test connection` action auto-saves on success / leaves config unchanged on failure; schema v3 `attachments`; `AttachmentStore`; MPFA PDF + full text (200k cap, prompt 30k); detail download; safe fallback Unrated; `LLM_ANALYSIS_CHAIN.md` | 176 tests, 67 E2E assertions (local mock 401 + auto-save), live MPFA 19,891 chars + 228,185-byte PDF downloadable, final 25/25 `llm` analyses | **Verified live + tests** |
+| T10 — Test-and-save UX, full text/PDF storage, LLM chain review | Single `Test connection` action auto-saves on success / leaves config unchanged on failure; schema v3 `attachments`; `AttachmentStore`; MPFA PDF + full text (200k cap, prompt 30k); detail download; safe fallback Unrated; `LLM_ANALYSIS_CHAIN.md` | 67 E2E assertions (local mock 401 + auto-save), live MPFA 19,891 chars + 228,185-byte PDF downloadable, final 28/28 `llm` analyses | **Verified live + tests** |
+| T11 — GUM business research prompt v2 + regulator tags + Telegram deferred | Public GUM website research embedded in `SYSTEM_PROMPT` (services, clients, obligations, indices, Macau-staff clients); `PROMPT_VERSION = analysis-v2`; `Regulator` enum + `AnalysisResult.regulators`; geography removed from domain/UI; schema v4 migration/backfill; heuristic source regulator; filters/templates/seed/tests updated; design doc moves Telegram Bot to future W2 backlog | 177 tests, 67 E2E assertions, prompt v2 content test, legacy migration backfill test, live DB v3→v4 migration, **28/28 latest analyses `llm` / `deepseek-flash` / `analysis-v2`**; live screenshots `live-digest-v2-*`, `live-detail-v2-*` | **Verified live + tests** |
 
 ---
 
@@ -34,22 +35,23 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 
 | Command | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (39 source files), **176** unit/integration/web tests, compileall |
+| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (39 source files), **177** unit/integration/web tests, compileall |
 | `python scripts/e2e.py` | **PASS** — **67** browser assertions; Chromium; seeded temp DB + local OpenAI-compatible mock; desktop 1280×900 + mobile 390×844; includes single Test connection: missing-key failure, real SDK 401 failure no-save, successful auto-save, remove; screenshots saved |
-| Fresh-clone smoke (commit `6a793ef`, after T10) | **PASS** — clean clone + `.venv` + `pip install -r requirements-dev.txt`; `python scripts/check.py` passed **176 tests** (one third-party Starlette/anyio deprecation warning, no failures) |
+| Fresh-clone smoke (commit `6a793ef`, after T10) | **PASS** — clean clone + `.venv` + `pip install -r requirements-dev.txt`; `python scripts/check.py` passed **176 tests** (one third-party Starlette/anyio deprecation warning, no failures). T11 tree verified locally with **177 tests** + **67 E2E assertions**. |
 | GitHub remote delivery | **PASS** — public repo created; `main` + tag `part3-prototype-v1` pushed; `git ls-remote origin` verified remote `main` equals local `HEAD`; GitHub Actions CI workflow passed on the pushed commits |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
-Test inventory (176 passing):
+Test inventory (177 passing):
 
 - Domain & text: word caps, tag derivation, evidence normalisation, hashing, Unrated rules, title-only exceptions.
-- Repository & migration: upsert/dedupe/update, latest analysis, append-only reviews, source runs, reopen persistence, newer-schema failure, **v1→v2 migration with data preservation**, `llm_config` CRUD.
+- Repository & migration: upsert/dedupe/update, latest analysis, append-only reviews, source runs, reopen persistence, newer-schema failure, **v1→v4 migration with data preservation + regulator backfill**, `llm_config` CRUD, attachment CRUD.
 - Sources: fixture parsers for IA RSS, MPFA HTML (+ PDF failure path), SFC search/detail/partial failure, AMCM JSON; HTTP allowlist/retry/403/redirect/size/JSON tests.
 - Analyzers: heuristic determinism and degraded Chinese mode; LLM valid/repair/fallback/timeout/evidence/confidence tests (fake client, no network).
 - Services: collect pipeline idempotency/change detection/failure isolation/recovery; digest grouping/filters/Markdown; archive filters/pagination; review rules; source health.
 - **LLM settings (T9/T10)**: Fernet roundtrip/key-file/env-key/invalid-key errors; provider presets/order; Base URL/provider/model validation; single Test connection success auto-saves encrypted settings, failure shows reason and does not save/overwrite existing config, save-failure branch, blank-key reuse, env fallback/precedence, corrupt-key recovery; runtime resolution saved > env > heuristic; connection tester success/empty choices and 401/403/404/429/400/timeout/connection/500 mapping without key leakage; key absent from HTML and DB plaintext.
-- **Full text/PDF storage (T10)**: `AttachmentStore` path traversal safety/sha/dedupe/empty rejection; repository attachment CRUD + dedupe; pipeline saves full body >12k exactly + PDF attachment idempotently; web detail lists attachment/download (inline `application/pdf`), 404 for unknown/missing, IA explicit no-full-text message; MPFA adapter attaches PDF; v1→v3 migration; prompt cap 30k + `[truncated]`; LLM fallback forced provisional Unrated (including when heuristic would have Ignored).
+- **Full text/PDF storage (T10)**: `AttachmentStore` path traversal safety/sha/dedupe/empty rejection; repository attachment CRUD + dedupe; pipeline saves full body >12k exactly + PDF attachment idempotently; web detail lists attachment/download (inline `application/pdf`), 404 for unknown/missing, IA explicit no-full-text message; MPFA adapter attaches PDF; v1→v4 migration; prompt cap 30k + `[truncated]`; LLM fallback forced provisional Unrated (including when heuristic would have Ignored).
+- **Prompt v2 + regulator tags (T11)**: GUM context includes researched profile (`900+ corporate clients`, MPF consolidation, group medical/life/disability, PowerUp/MVP, GUM MPF Performance Index), regulator list and explicit no-geography rule; `geography` removed from schema; AMCM Chinese item tags `AMCM` (not `Macau`); tag derivation lines+regulators dedupes; missing regulator rejected; archive/digest/web tag filters use `AMCM`/`MPFA`/`IA`/`SFC`; legacy v1 analysis gets `MPFA` regulator after migration; E2E seed/UI updated.
 - Web: digest/detail/archive/sources/run/review routes, empty states, XSS escaping, 422 validation, 404s.
 
 ---
@@ -112,6 +114,21 @@ A real DeepSeek API key was configured through the same encrypted-save path used
   - Failed-LLM fallback test: heuristic draft is forced to `Unrated — needs review` (`confidence ≤ 0.55`) with a review prompt; a heuristic Ignore is converted to Unrated rather than silently dropped.
 - **Security:** the key appears only inside the local encrypted DB row; page HTML, logs and repository files do not contain it (tests assert key absence in responses; redacted output scripts never print it). The single **Test connection** action auto-saves only after a successful real call; failed tests show the reason and leave saved settings untouched. Remove the saved settings in `/settings` to return to heuristic mode.
 
+### 3.2 T11 prompt v2 and regulator-tag live verification (2026-12-25)
+
+- **Schema v3 → v4:** local `data/app.db` backed up to `.work/app.db.bak-before-v4` (outside repo), migrated to v4; all existing analyses backfilled `regulators_json` from `announcements.source` (AMCM 16→AMCM, IA 16→IA, MPFA 2→MPFA, SFC 23→SFC prior rows).
+- **Network run caveat:** the next live CLI `collect --days 90 --limit 8 --reanalyze` hit transient TLS `UNEXPECTED_EOF` on IA/MPFA/AMCM and SFC news search; SFC was healthy and fetched **3 new items** (`1/4 healthy`, 3 analysed). No source bypass attempted.
+- **Prompt v2 reanalysis of all stored cards:** using the saved encrypted DeepSeek `deepseek-flash` config, 25 stored cards still on prompt v1/heuristic were re-analysed directly from stored full text (no refetch); 3 newly fetched SFC cards were already prompt v2. Result: **28/28 latest analyses = `llm` / `deepseek-flash` / `analysis-v2`**, 0 failures.
+- **Final stored state:** 28 announcements (IA 8, MPFA 1, SFC 11, AMCM 8); impacts **Ignore 23, Low 4, Medium 1, High 0, Unrated 0**; 5 relevant items in both 30-day and 90-day digests: **Medium 1 (MPFA), Low 4 (3 IA, 1 SFC), pending 5, ignored 13 in 30-day window** (23 ignored overall).
+- **Regulator tags live:** regulator occurrences across latest analyses: SFC 12, IA 8, AMCM 8, MPFA 2; business-line occurrences: MPF 3, Insurance & Benefits 3, ORSO 1 (some cards carry multiple). Example: MPFA cybersecurity item → `MPF`, `MPFA`; IA joint scam warning → `MPF`, `Insurance & Benefits`, `IA`, `MPFA`, `SFC`; SFC pension speech → `MPF`, `ORSO`, `SFC`; AMCM Chinese items → `AMCM` only; no `Macau` or `Hong Kong` tag anywhere.
+- **Quality spot-checks (prompt v2):**
+  - MPFA cybersecurity circular: Medium 0.75, `MPF`+`MPFA`; `why_it_matters` names "GUM's own MPF intermediary compliance ... and the member data it handles ... trustee clients"; `analysis-v2` shown on detail.
+  - IA title-only items: Low with explicit "title-only notice sets out no specific new rule" and named GUM service context.
+  - SFC pension speech: Low, `MPF`/`ORSO`/`SFC`, mentions GUM's fund-menu advisory and investment communications.
+  - AMCM Chinese items remain correctly out of GUM scope (bond/market infrastructure etc.) and are translated to English.
+- **Real screenshots captured from live DB:** `live-digest-v2-desktop.png`, `live-digest-v2-full.png`, `live-detail-v2-desktop.png`, `live-detail-v2-full.png` (viewed; tag filters show all 7 chips, MPFA card shows `analysis-v2`, saved PDF + full text).
+- **Prompt size:** system prompt grew from ~657 words / ~4.6k chars (v1) to ~1,118 words / ~8.1k chars (v2), roughly +880 tokens per item; this is a fixed prefix (cacheable) and is the input to the future token-optimization design.
+
 **Observed source caveats (honest limits):**
 
 - IA pages return Cloudflare 403 to plain HTTP; only the official RSS is used, headline-only (`evidence_basis = title`); no full text/PDF can be saved for IA without a browser session. No bypass attempted.
@@ -152,7 +169,8 @@ A real DeepSeek API key was configured through the same encrypted-save path used
 | `settings-saved-desktop.png` | E2E saved state: encrypted DeepSeek config, LLM analysis mode, key absent from form, remove action |
 | `live-settings-desktop.png`, `live-settings-mobile.png` | Live Settings page with real saved DeepSeek `deepseek-flash` config: single Test connection action, LLM analysis, encrypted key, no key shown; mobile layout |
 | `live-detail-attachments-desktop.png` | Live MPFA card after T10: full extracted text 19,891 chars, **Saved original files** `cir-20261130-e.pdf` 222.8 KB with SHA-256 and inline download |
-| `live-digest-llm-viewport.png`, `live-digest-llm-desktop.png`, `live-detail-llm-desktop.png` | Live digest and detail after 25-item real LLM re-analysis: LLM summaries, `llm · deepseek-flash` provenance, evidence, title-only IA handling |
+| `live-digest-llm-viewport.png`, `live-digest-llm-desktop.png`, `live-detail-llm-desktop.png` | Earlier live digest/detail after the 25-item prompt v1 LLM re-analysis (historical) |
+| `live-digest-v2-desktop.png`, `live-digest-v2-full.png`, `live-detail-v2-desktop.png`, `live-detail-v2-full.png` | Current live digest/detail after prompt v2 (28 cards): 7 tag chips, `MPF`/`MPFA`/`IA`/`SFC`/`AMCM` tags, one Medium + four Low, `Prompt analysis-v2`, saved MPFA PDF + 19,891 chars |
 
 **Defects found in visual review and fixed:**
 
@@ -178,7 +196,7 @@ Because no real provider key was available, the default `OpenAICompatibleTester`
 
 Encryption check (integration test): persisted `api_key_encrypted` differs from the plaintext and does not contain it; `FernetSecretBox` decrypts it back; page HTML and response bodies never contain the submitted key; `data/.secret_key` and `.env` are gitignored/tracked-file scans confirm no secrets.
 
-**Not manually verified:** a real ChatGPT/DeepSeek network call with a live key (pending user key in `/settings`), full keyboard-only walkthrough, screen-reader pass, Firefox/WebKit rendering, print stylesheet. See §7.
+**Not manually verified:** a real ChatGPT/OpenAI network call with a live OpenAI key (DeepSeek was verified live; OpenAI preset shares the SDK path and is covered by fakes + local mock), full keyboard-only walkthrough, screen-reader pass, Firefox/WebKit rendering, print stylesheet. See §7.
 
 ---
 
@@ -207,7 +225,7 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 | MPFA coverage | One watch page (circulars to MPF intermediaries) in the prototype, not the full ~20-page set | Sparse recent volume (1 item in 90 days at run time); no ORSO-specific page yet |
 | AMCM coverage | API returns latest 5 items per category; Chinese content | Backtest coverage limited; no full archive paging |
 | SFC relevance noise | Heuristic keyword mode ignores financial-news items that a human might consider Low | With an LLM key the relevance rubric applies; otherwise review Archive for ignored SFC items |
-| Dispatch and SLA | No email/Teams send, scheduler, 4-hour SLA, escalation ladder or two-state fan-out | Out of Part 3 scope; documented in Technical Contract non-goals |
+| Dispatch and SLA | No email/Teams/IM send, scheduler, 4-hour SLA, escalation ladder or two-state fan-out; Token optimization + IM design are design-only in `docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`; **Telegram Bot adaptation is explicitly future plan (W2 backlog), not implemented** | Out of Part 3 scope; Telegram deferred per user instruction |
 | Authentication / RBAC | Prototype review form has no login (labelled on page) | Local demo only; production v1 requirement |
 | Keyboard-only / screen-reader audit | Not performed beyond semantic HTML, focus styles and labels | Stated as unverified; recommend before production |
 | Cross-browser | E2E ran Chromium only | Firefox/WebKit not verified |
@@ -224,11 +242,12 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] All 4 adapters implemented; live run 4/4 healthy; failure isolation and zero-item error tested.
 - [x] Digest, detail, archive, sources and Markdown export demonstrate the five Part 3 bullets.
 - [x] Approve/Reject/Reopen persists with append-only audit; ignored stored/searchable, excluded from digest.
-- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (**176 tests, 67 E2E assertions**).
+- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (**177 tests, 67 E2E assertions**).
 - [x] Fresh clone + clean venv install + `check.py` passes (baseline commit `762cdb5`; re-run for T9 delivery).
 - [x] Evidence screenshots reviewed; defects fixed; no secrets/DB/venv tracked.
 - [x] T9: `/settings` supports ChatGPT/OpenAI + DeepSeek presets, test connection, encrypted save, clear errors, env fallback and removal; key plaintext never rendered/logged; v1→v2 migration preserves data.
 - [x] T9 real LLM: DeepSeek `deepseek-flash` connection test passed; 25/25 live items re-analysed with `llm` (`deepseek-flash`); live digest/detail/settings screenshots reviewed.
 - [x] T10: single Test connection auto-saves on success and shows failure reason without changing saved settings; full text (19,891 chars) + PDF (228,185 bytes) saved for MPFA and downloadable from detail; prompt cap 30k; safe Unrated fallback; `docs/LLM_ANALYSIS_CHAIN.md` written.
+- [x] T11: prompt v2 with researched GUM business context; regulator tags (`MPFA`, `IA`, `SFC`, `AMCM`) replace geography/Macau tags; schema v4 migration/backfill; heuristic source regulator; filters/templates/tests/E2E updated; Telegram Bot adaptation moved to future plan in the design doc; live 28/28 items re-analysed on `analysis-v2` / `deepseek-flash`.
 - [x] Remote GitHub `main` SHA equals local `HEAD`; tag `part3-prototype-v1` pushed and verified — public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (re-verified after T9 push).
 - [x] Known limitations stated plainly above.

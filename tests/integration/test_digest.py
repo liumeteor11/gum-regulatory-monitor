@@ -11,8 +11,8 @@ from app.application.digest import DigestService, render_markdown
 from app.domain.models import (
     BusinessLine,
     DocType,
-    Geography,
     Impact,
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     Source,
@@ -40,7 +40,7 @@ def seed_card(
     days_ago: int,
     impact: Impact,
     lines: list[BusinessLine],
-    geography: Geography = Geography.HONG_KONG,
+    regulators: list[Regulator] | None = None,
     relevant: bool = True,
 ) -> str:
     published = NOW - timedelta(days=days_ago)
@@ -61,7 +61,11 @@ def seed_card(
             impact=impact,
             impact_reason=f"{impact.value} — test reason for {title}.",
             business_lines=lines,
-            geography=geography,
+            regulators=(
+                regulators
+                if regulators is not None
+                else ([Regulator(source.value)] if relevant else [])
+            ),
             what_changed=["Test change."] if relevant else [],
             evidence_quotes=(
                 ["registered intermediaries must review access controls"] if relevant else []
@@ -123,7 +127,7 @@ def seed_digest(repo: SqliteRepository) -> None:
         days_ago=4,
         impact=Impact.UNRATED,
         lines=[],
-        geography=Geography.MACAU,
+        regulators=[Regulator.AMCM],
     )
     seed_card(
         repo,
@@ -133,7 +137,7 @@ def seed_digest(repo: SqliteRepository) -> None:
         days_ago=5,
         impact=Impact.IGNORE,
         lines=[],
-        geography=Geography.UNKNOWN,
+        regulators=[],
         relevant=False,
     )
     seed_card(
@@ -183,7 +187,7 @@ def test_digest_filters_by_impact_tag_and_query(repo: SqliteRepository) -> None:
     assert [g.title for g in medium.groups] == ["Medium"]
     assert medium.counts.medium == 1  # window totals unchanged by filter
 
-    macau = service.build_view(days=30, tag="Macau")
+    macau = service.build_view(days=30, tag="AMCM")
     assert [c.announcement.external_id for g in macau.groups for c in g.cards] == ["unrated-1"]
 
     found = service.build_view(days=30, query="ORSO guidance")

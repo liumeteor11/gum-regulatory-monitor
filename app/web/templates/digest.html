@@ -69,7 +69,7 @@
     <div class="filter-row">
       <span class="filter-label">Tags</span>
       <a class="chip {% if not view.selected_tag %}is-active{% endif %}" href="{{ digest_url(view.days, view.selected_impact, None, view.query or None) }}">All tags</a>
-      {% for tag_value in ['MPF', 'ORSO', 'Insurance & Benefits', 'Macau'] %}
+      {% for tag_value in ['MPF', 'ORSO', 'Insurance & Benefits', 'MPFA', 'IA', 'SFC', 'AMCM'] %}
       <a class="chip {% if view.selected_tag == tag_value %}is-active{% endif %}" href="{{ digest_url(view.days, view.selected_impact, tag_value, view.query or None) }}">{{ tag_value }}</a>
       {% endfor %}
       <form class="search-form" method="get" action="/">

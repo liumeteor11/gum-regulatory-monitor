@@ -89,7 +89,7 @@ def enforce_analysis_rules(
     if source != Source.IA and basis == EvidenceBasis.TITLE:
         review_reasons.append("full text unavailable; title-only evidence needs a human read")
     if not result.tags:
-        review_reasons.append("no business-line tag assigned")
+        review_reasons.append("no business-line or regulator tag assigned")
 
     if review_reasons:
         detail = "; ".join(review_reasons)

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.domain.models import (
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     ReviewStatus,
@@ -236,7 +237,7 @@ def test_unicodedata_and_metadata_round_trip(db: Database) -> None:
         make_analysis_record(
             stored.id,
             business_lines=[],
-            geography="Macau",
+            regulators=[Regulator.AMCM],
             evidence_quotes=["澳門金融管理局發布新規定"],
             what_changed=["新規定要求匯報。"],
             tldr="AMCM issued a new rule.",
@@ -247,5 +248,5 @@ def test_unicodedata_and_metadata_round_trip(db: Database) -> None:
     assert card.announcement.title == "強積金新規定"
     assert card.announcement.metadata["category"] == "notice"
     assert card.analysis is not None
-    assert card.analysis.tags == ["Macau"]
+    assert card.analysis.tags == ["AMCM"]
     assert card.analysis.evidence_quotes == ["澳門金融管理局發布新規定"]

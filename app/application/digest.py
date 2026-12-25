@@ -16,7 +16,7 @@ from app.domain.models import (
 )
 from app.domain.timeutil import ensure_utc, format_date, format_datetime_hkt, utc_now
 
-ALLOWED_TAGS = ("MPF", "ORSO", "Insurance & Benefits", "Macau")
+ALLOWED_TAGS = ("MPF", "ORSO", "Insurance & Benefits", "MPFA", "IA", "SFC", "AMCM")
 IMPACT_GROUPS: tuple[tuple[Impact, str], ...] = (
     (Impact.HIGH, "High"),
     (Impact.MEDIUM, "Medium"),

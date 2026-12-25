@@ -24,12 +24,12 @@ More screenshots (archive, sources, detail, mobile, live run, settings errors): 
 
 - **Collects live from all four regulators** via public endpoints: IA official RSS, MPFA circular listing + PDF text, SFC e-Distribution JSON API + detail, AMCM news JSON API. One source failing never stops the others.
 - **Deduplicates and persists** every announcement with an immutable snapshot, content hash and source-run health record in SQLite. Re-running collection is idempotent.
-- **Analyses each item** through a validated `AnalysisResult` contract: plain-English TL;DR, what changed, why it matters to GUM, recommended action, key dates, 1–3 verbatim evidence quotes, business-line tags (`MPF`, `ORSO`, `Insurance & Benefits`, `Macau`), impact (`High` / `Medium` / `Low`, or `Unrated — needs review`) with a short reason and confidence.
+- **Analyses each item** through a validated `AnalysisResult` contract: plain-English TL;DR, what changed, why it matters to GUM, recommended action, key dates, 1–3 verbatim evidence quotes, business-line tags (`MPF`, `ORSO`, `Insurance & Benefits`) and affected-regulator tags (`MPFA`, `IA`, `SFC`, `AMCM`) — no geography tags — impact (`High` / `Medium` / `Low`, or `Unrated — needs review`) with a short reason and confidence.
 - **Prevents silent failure**: confidence below 0.60, missing evidence, or title-only evidence outside IA becomes `Unrated — needs review`; ignored items are stored with a reason and never enter the digest; unsupported quotes are dropped.
 - **Produces the alert digest**: Digest page grouped by impact with filters and counts, card detail page with evidence + provenance + snapshot, searchable Archive (including ignored/rejected), Sources & runs page, and a downloadable Markdown digest (`/digest.md`).
 - **Human review**: Approve / Reject / Reopen with note (rejection requires a note); append-only review history; rejected cards leave the digest and remain in the Archive.
 - **LLM settings in the app** (`/settings`): first-class presets for **ChatGPT / OpenAI** and **DeepSeek** plus any OpenAI-compatible endpoint. There is one **Test connection** action: if the test passes, the settings are **saved automatically (encrypted)**; if it fails, the reason (401/403/404/429/400/timeout/connection/validation) is shown and saved settings stay unchanged. API keys are encrypted at rest with Fernet and never rendered back; saved settings take precedence over `.env` and apply to the next collection run.
-- **Full text + original PDFs saved** (`schema v3`): full extracted announcement body is stored up to 200k chars (LLM prompt now receives up to 30k chars instead of 6k); source PDFs (MPFA circulars) are stored under `data/attachments/` with SHA-256/size metadata, deduped, and downloadable from the card detail page. IA remains headline-only (Cloudflare-blocked; no bypass).
+- **Full text + original PDFs saved** (schema v4, attachments from v3): full extracted announcement body is stored up to 200k chars (LLM prompt now receives up to 30k chars instead of 6k); source PDFs (MPFA circulars) are stored under `data/attachments/` with SHA-256/size metadata, deduped, and downloadable from the card detail page. IA remains headline-only (Cloudflare-blocked; no bypass).
 
 ---
 
@@ -65,7 +65,7 @@ LLM_BASE_URL=https://api.openai.com/v1   # or e.g. https://api.deepseek.com/v1
 LLM_MODEL=gpt-4o-mini                    # or e.g. deepseek-flash
 ```
 
-Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v1, JSON schema validation, one repair retry, evidence check, heuristic fallback on failure).
+Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v2 with researched GUM business context and regulator tags, JSON schema validation, one repair retry, evidence check, heuristic fallback on failure).
 
 ### Commands
 
@@ -119,7 +119,7 @@ Hard boundaries:
 
 **Pipeline:** `CollectService.run()` → per-source `fetch(limit, days)` → normalise → `upsert_announcement` by `(source, external_id)` + content hash (unchanged items skipped) → analyse only new/changed/unanalysed items → append analysis version → record `SourceRun` (`ok` / `error`; collection summary `ok` / `partial` / `error`). The runtime analyzer resolves **saved encrypted settings → environment fallback → heuristic**; saving or removing settings invalidates the cached collection service so the next run picks up the change.
 
-**Persistence (SQLite schema v3):** `announcements` (full extracted body up to 200k chars), `attachments` (saved source PDFs with SHA-256/size/source URL; files under gitignored `data/attachments/`), `analyses` (append-only versions), `reviews` (append-only events), `source_runs`, `llm_config` (single encrypted row), `meta.schema_version`; forward-only migration runner with fail-fast on newer schema. v1/v2 databases migrate automatically to v3 on startup without data loss.
+**Persistence (SQLite schema v4):** `announcements` (full extracted body up to 200k chars), `attachments` (saved source PDFs with SHA-256/size/source URL; files under gitignored `data/attachments/`), `analyses` (append-only versions; `regulators_json` added in v4 with source-based backfill), `reviews` (append-only events), `source_runs`, `llm_config` (single encrypted row), `meta.schema_version`; forward-only migration runner with fail-fast on newer schema. v1/v2/v3 databases migrate automatically to v4 on startup without data loss.
 
 **LLM key protection:** API keys are encrypted with Fernet (AES-128-CBC + HMAC) using `APP_SECRET_KEY` or the auto-generated gitignored file `data/.secret_key`. The plaintext key is never sent to templates, written to logs, or returned by any endpoint; `Settings` shows only "Saved (encrypted)". A wrong/rotated encryption key is detected and reported so the user can re-enter the key.
 
@@ -132,7 +132,7 @@ For the full contract — state rules, source endpoints, prompt, edge cases, sec
 | Source | Public endpoint used | Prototype coverage | Notes |
 |---|---|---|---|
 | **IA (HKIA)** | Official RSS `www.ia.org.hk/en/rss/rss_news_en.xml` | Press/news headlines | Website blocks plain HTTP with Cloudflare 403; no bypass. Headline-only → `evidence_basis = title` allowed for IA |
-| **MPFA** | Circulars to MPF intermediaries page (HTML list + PDF) | One circular watch page; PDF text extracted (12k char cap) | Site resets connections intermittently; retries handle it. Only 1 item fell inside the 90-day window at run time |
+| **MPFA** | Circulars to MPF intermediaries page (HTML list + PDF) | One circular watch page; full PDF text extracted (200k safety cap; prompt 30k) | Site resets connections intermittently; retries handle it. Only 1 item fell inside the 90-day window at run time |
 | **SFC** | e-Distribution news + circular search APIs + detail content | Latest N news/circulars; detail fetched best-effort | Detail failure keeps search result title-only |
 | **AMCM** | `home_news` JSON API (Chinese content) | Latest 5 items per category (API limit) | Chinese items require the LLM for plain-English summaries; in heuristic mode they become `Unrated — needs review` |
 
@@ -144,12 +144,13 @@ Only public data is used. No client data, PII or credentials are stored. Page co
 
 | Evidence | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, lint, mypy, 176 tests, compileall |
+| `python scripts/check.py` | **PASS** — format, lint, mypy, 177 tests, compileall |
 | `python scripts/e2e.py` | **PASS** — 67 browser assertions (Chromium, desktop + mobile, seeded temp DB + local OpenAI-compatible mock: validation failure, real 401 failure without save, successful test auto-save, remove) |
 | LLM settings | Encrypted save/keep/remove, single Test connection auto-save-on-success, failure leaves existing config unchanged, env precedence, schema v1→v3 migration, decrypt-error recovery, provider presets and error mapping covered by tests; real SDK path verified against local mock (success + 401) and **real DeepSeek `deepseek-flash`** |
-| Real LLM live test (DeepSeek `deepseek-flash`) | Connection test **PASS** (~7.5 s); `/models` listed `deepseek-flash`, `deepseek-v4-pro`; final live re-analysis **4/4 sources, 25/25 items analysed with `deepseek-flash`** (latest methods `llm: 25`; impacts Ignore 15, Low 9, Medium 1); AMCM Chinese items translated/triaged; MPFA full text **19,891 chars** + **228 KB PDF** saved and downloadable |
+| Real LLM live test (DeepSeek `deepseek-flash`, prompt v2) | Connection test **PASS**; `/models` listed `deepseek-flash`, `deepseek-v4-pro`; **28/28 stored items latest analyses = `llm` / `deepseek-flash` / `analysis-v2`** (impacts Ignore 23, Low 4, Medium 1; 30-day digest Medium 1, Low 4, pending 5, ignored 13); AMCM Chinese items translated; MPFA full text **19,891 chars** + **228 KB PDF** saved and downloadable; regulator tags live (SFC/IA/AMCM/MPFA) |
+| Prompt v2 + regulator tags | Researched GUM business profile in `SYSTEM_PROMPT` (40+ years, 900+ clients, HK$10bn+ MPF assets, services, indices, Macau-staff clients); tags = business lines + `MPFA`/`IA`/`SFC`/`AMCM` (geography tags removed); schema v4 `regulators_json` with source backfill; digest/detail tag chips show all 7 tags |
 | Full text / PDF storage | MPFA PDF persisted to `data/attachments/` with SHA-256 (deduped, idempotent re-run), full text no longer truncated at 12k, prompt cap 30k; IA explicitly reports no full text/PDF (Cloudflare); attachment download route verified inline `application/pdf` |
-| Live collection smoke | **4/4 sources healthy**, 25 announcements collected and analysed; re-run **0 new / 0 analysed**; web `/run` endpoint verified live |
+| Live collection smoke | Earlier run **4/4 sources healthy**, 25 announcements collected/analysed; later T11 fetch hit transient TLS errors on IA/MPFA/AMCM, SFC healthy (+3 new → 28 stored); web `/run` endpoint verified live |
 | Visual review | Desktop 1280×900 and mobile 390×844 screenshots reviewed (including single-button Settings, live LLM digest/detail, saved PDF/full text section); defects fixed (logo mark, mobile metric gap, quote clipping, badge wrapping) |
 
 Full evidence, code-inspection results, skill usage record and known limitations: [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
@@ -158,7 +159,7 @@ Full evidence, code-inspection results, skill usage record and known limitations
 
 - **Real LLM verified with DeepSeek `deepseek-flash` only** (connection test + 25-item live re-analysis). The ChatGPT/OpenAI preset uses the same OpenAI-compatible SDK path and is covered by fake-client tests and the local mock, but no real OpenAI key was tested here. DeepSeek's available model names can change — the Settings page lists suggestions and accepts any model name.
 - The live DeepSeek key is stored encrypted in the local `data/app.db` using the gitignored `data/.secret_key`; neither the key nor the key file is committed. To disable LLM mode, click **Remove saved settings** in `/settings` (or delete the local DB); the app falls back to heuristic mode.
-- Prototype scope only: no email/Teams dispatch, scheduler, 4-hour SLA/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. `/settings` is local-admin only (same no-auth prototype boundary).
+- Prototype scope only: no email/Teams/IM dispatch, scheduler, 4-hour SLA/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. `/settings` is local-admin only (same no-auth prototype boundary). Token-optimization and IM integration are design-only in [`docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`](docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md); **Telegram adaptation is explicitly in the future plan (not implemented)**.
 - Review form has no authentication (labelled on the page).
 - IA is headline-only and has no saved PDF/full text (Cloudflare blocks plain HTTP; no bypass); MPFA covers one watch page; SFC appendix PDFs are not fetched; AMCM is limited to the API's latest 5 per category and stores cleaned HTML text (no PDFs).
 - Saved PDFs live locally under `data/attachments/` (gitignored), not in GitHub; production should move them to object storage with retention rules.

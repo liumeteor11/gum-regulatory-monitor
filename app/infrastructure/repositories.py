@@ -16,10 +16,10 @@ from app.domain.models import (
     CardView,
     DocType,
     EvidenceBasis,
-    Geography,
     Impact,
     KeyDate,
     LLMProvider,
+    Regulator,
     ReviewDecision,
     ReviewEvent,
     Source,
@@ -98,6 +98,7 @@ def _analysis_from_row(row: sqlite3.Row, prefix: str = "") -> AnalysisRecord | N
     business_lines = [
         BusinessLine(item) for item in _json_list(row[f"{prefix}business_lines_json"])
     ]
+    regulators = [Regulator(item) for item in _json_list(row[f"{prefix}regulators_json"])]
     return AnalysisRecord(
         id=int(analysis_id),
         announcement_id=row[f"{prefix}announcement_id"],
@@ -110,7 +111,7 @@ def _analysis_from_row(row: sqlite3.Row, prefix: str = "") -> AnalysisRecord | N
         recommended_action=row[f"{prefix}recommended_action"],
         key_dates=key_dates,
         business_lines=business_lines,
-        geography=Geography(row[f"{prefix}geography"]),
+        regulators=regulators,
         impact=Impact(row[f"{prefix}impact"]),
         impact_reason=row[f"{prefix}impact_reason"],
         confidence=float(row[f"{prefix}confidence"]),
@@ -165,6 +166,15 @@ def _source_run_from_row(row: sqlite3.Row) -> SourceRun:
     )
 
 
+def _legacy_geography(regulators: list[Regulator]) -> str:
+    """Populate the legacy NOT NULL geography column; geography is no longer a tag."""
+    if Regulator.AMCM in regulators:
+        return "Macau"
+    if regulators:
+        return "Hong Kong"
+    return "Unknown"
+
+
 _CARD_SELECT = """
 SELECT
     a.*,
@@ -179,7 +189,7 @@ SELECT
     an.recommended_action AS an_recommended_action,
     an.key_dates_json AS an_key_dates_json,
     an.business_lines_json AS an_business_lines_json,
-    an.geography AS an_geography,
+    an.regulators_json AS an_regulators_json,
     an.impact AS an_impact,
     an.impact_reason AS an_impact_reason,
     an.confidence AS an_confidence,
@@ -295,10 +305,10 @@ class SqliteRepository:
                     INSERT INTO analyses (
                         announcement_id, relevant, relevance_reason, title_en, tldr,
                         what_changed_json, why_it_matters, recommended_action, key_dates_json,
-                        business_lines_json, geography, impact, impact_reason, confidence,
-                        evidence_quotes_json, evidence_basis, model_name, prompt_version,
-                        analysis_method, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        business_lines_json, regulators_json, geography, impact, impact_reason,
+                        confidence, evidence_quotes_json, evidence_basis, model_name,
+                        prompt_version, analysis_method, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         record.announcement_id,
@@ -315,7 +325,11 @@ class SqliteRepository:
                         json.dumps(
                             [line.value for line in record.business_lines], ensure_ascii=False
                         ),
-                        record.geography.value,
+                        json.dumps(
+                            [regulator.value for regulator in record.regulators],
+                            ensure_ascii=False,
+                        ),
+                        _legacy_geography(record.regulators),
                         record.impact.value,
                         record.impact_reason,
                         record.confidence,

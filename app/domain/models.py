@@ -37,10 +37,11 @@ class BusinessLine(StrEnum):
     INSURANCE_BENEFITS = "Insurance & Benefits"
 
 
-class Geography(StrEnum):
-    HONG_KONG = "Hong Kong"
-    MACAU = "Macau"
-    UNKNOWN = "Unknown"
+class Regulator(StrEnum):
+    MPFA = "MPFA"
+    IA = "IA"
+    SFC = "SFC"
+    AMCM = "AMCM"
 
 
 class Impact(StrEnum):
@@ -96,11 +97,12 @@ class UpsertOutcome(StrEnum):
     UNCHANGED = "unchanged"
 
 
-def derive_tags(business_lines: list[BusinessLine], geography: Geography) -> list[str]:
-    """Return the four assignment-facing tags: lines plus Macau when geography is Macau."""
+def derive_tags(business_lines: list[BusinessLine], regulators: list[Regulator]) -> list[str]:
+    """Return business-line tags followed by the affected regulator tags."""
     tags = [line.value for line in business_lines]
-    if geography == Geography.MACAU and "Macau" not in tags:
-        tags.append("Macau")
+    for regulator in regulators:
+        if regulator.value not in tags:
+            tags.append(regulator.value)
     return tags
 
 
@@ -223,14 +225,14 @@ class AnalysisResult(BaseModel):
     recommended_action: str = Field(min_length=1)
     key_dates: list[KeyDate] = Field(default_factory=list)
     business_lines: list[BusinessLine] = Field(default_factory=list)
-    geography: Geography = Geography.UNKNOWN
+    regulators: list[Regulator] = Field(default_factory=list)
     impact: Impact
     impact_reason: str = Field(min_length=1)
     confidence: float = Field(ge=0.0, le=1.0)
     evidence_quotes: list[str] = Field(default_factory=list, max_length=3)
     evidence_basis: EvidenceBasis = EvidenceBasis.CONTENT
     model_name: str = "unknown"
-    prompt_version: str = "analysis-v1"
+    prompt_version: str = "analysis-v2"
     analysis_method: AnalysisMethod = AnalysisMethod.HEURISTIC
 
     @field_validator("what_changed")
@@ -252,6 +254,15 @@ class AnalysisResult(BaseModel):
                 seen.append(line)
         return seen
 
+    @field_validator("regulators")
+    @classmethod
+    def _dedupe_regulators(cls, value: list[Regulator]) -> list[Regulator]:
+        seen: list[Regulator] = []
+        for regulator in value:
+            if regulator not in seen:
+                seen.append(regulator)
+        return seen
+
     @model_validator(mode="after")
     def _check_coherence_and_caps(self) -> Self:
         if self.relevant:
@@ -259,8 +270,8 @@ class AnalysisResult(BaseModel):
                 raise ValueError("relevant items cannot have impact Ignore")
             if not self.what_changed:
                 raise ValueError("relevant items need at least one what_changed bullet")
-            if not self.tags:
-                raise ValueError("relevant items need a business line or Macau geography")
+            if not self.regulators:
+                raise ValueError("relevant items need at least one regulator tag")
         elif self.impact != Impact.IGNORE:
             raise ValueError("irrelevant items must have impact Ignore")
 
@@ -286,7 +297,7 @@ class AnalysisResult(BaseModel):
 
     @property
     def tags(self) -> list[str]:
-        return derive_tags(self.business_lines, self.geography)
+        return derive_tags(self.business_lines, self.regulators)
 
 
 class AnalysisRecord(AnalysisResult):

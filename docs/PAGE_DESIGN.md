@@ -87,7 +87,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 │ 2 High   4 Medium   6 Low   1 Needs review        [Download .md]            │
 │                                                                              │
 │ [ All relevant ] [ High 2 ] [ Medium 4 ] [ Low 6 ] [ Needs review 1 ]       │
-│ Tags: (All) (MPF) (ORSO) (Insurance & Benefits) (Macau)    Search [______]  │
+│ Tags: (All) (MPF) (ORSO) (Insurance & Benefits) (MPFA) (IA) (SFC) (AMCM)  │
 │                                                                              │
 │ ── HIGH ───────────────────────────────────────────────────────────────────  │
 │ ┌──────────────────────────────────────────────────────────────────────────┐ │
@@ -163,7 +163,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 │ │                                               │  │ Relevance  Relevant   │ │
 │ │ RECOMMENDED ACTION                            │  │ Confidence 0.82       │ │
 │ │ …                                             │  │ Analyzer   llm:…      │ │
-│ │                                               │  │ Prompt     analysis-v1│ │
+│ │                                               │  │ Prompt     analysis-v2│ │
 │ │ KEY DATES                                     │  │ First seen 25 Dec …   │ │
 │ │ Effective 1 Apr 2027 · not stated elsewhere   │  │ Snapshot   a1b2c3d4   │ │
 │ │                                               │  │ External   cir-…      │ │
@@ -206,7 +206,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 │                                                                              │
 │ DATE        SOURCE  TITLE                              TAGS        IMPACT  REVIEW     │
 │ 24 Dec 2026 IA      Insurance Authority welcomes …     —           Low     Pending    │
-│ 23 Dec 2026 AMCM    … (Chinese original)               Macau       Ignored —          │
+│ 23 Dec 2026 AMCM    … (Chinese original)               AMCM        Ignored —          │
 │ 17 Dec 2026 SFC     SFC shares latest data …           MPF …       Medium  Approved   │
 │ …                                                                                     │
 │ Showing 1–50 of 63                                    [Newer] [Older]                │

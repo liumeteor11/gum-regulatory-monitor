@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from app.config import Settings
-from app.domain.models import AnalysisMethod, DocType, Impact, Source
+from app.domain.models import AnalysisMethod, DocType, Impact, Regulator, Source
 from app.infrastructure.analyzers import build_analyzer
 from app.infrastructure.analyzers.heuristic import HeuristicAnalyzer
 from app.infrastructure.analyzers.llm import LLMAnalyzer, parse_json_object
@@ -60,7 +60,8 @@ def test_valid_llm_response_is_validated_with_provenance_and_prompt() -> None:
     assert result.impact == Impact.HIGH
     assert result.analysis_method == AnalysisMethod.LLM
     assert result.model_name == "test-model"
-    assert result.prompt_version == "analysis-v1"
+    assert result.prompt_version == "analysis-v2"
+    assert result.regulators == [Regulator.MPFA]
     assert result.evidence_quotes == ["registered intermediaries must review access controls"]
     assert len(client.calls) == 1
     call = client.calls[0]
@@ -72,6 +73,24 @@ def test_valid_llm_response_is_validated_with_provenance_and_prompt() -> None:
     assert "<<<ANNOUNCEMENT_TEXT>>>" in user
     assert announcement.title in user
     assert "registered intermediaries" in user
+
+
+def test_prompt_v2_contains_researched_gum_context_and_regulator_tags() -> None:
+    from app.infrastructure.analyzers.prompts import PROMPT_VERSION, SYSTEM_PROMPT
+
+    assert PROMPT_VERSION == "analysis-v2"
+    for phrase in [
+        "900+ corporate clients",
+        "MPF account consolidation",
+        "group medical/life/disability",
+        "PowerUp and MVP",
+        "GUM MPF Performance Index",
+        'regulators: subset of ["MPFA", "IA", "SFC", "AMCM"]',
+        "Do NOT tag by geography",
+    ]:
+        assert phrase in SYSTEM_PROMPT
+    assert '"geography"' not in SYSTEM_PROMPT
+    assert "Hong Kong | Macau | Unknown" not in SYSTEM_PROMPT
 
 
 def test_fenced_json_is_accepted() -> None:
