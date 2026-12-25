@@ -9,10 +9,12 @@ from app.domain.models import (
     AnalysisRecord,
     AnalysisResult,
     Announcement,
+    AttachmentRecord,
     CardView,
     ConnectionTestResult,
     EffectiveLLMConfig,
     RawAnnouncement,
+    RawAttachment,
     ReviewEvent,
     Source,
     SourceRun,
@@ -58,6 +60,23 @@ class AnnouncementRepository(Protocol):
     def list_source_runs(self, limit: int = 20) -> list[SourceRun]: ...
 
     def latest_source_run(self, source: Source) -> SourceRun | None: ...
+
+    def add_attachment(self, record: AttachmentRecord) -> AttachmentRecord: ...
+
+    def list_attachments(self, announcement_id: str) -> list[AttachmentRecord]: ...
+
+    def get_attachment(self, attachment_id: int) -> AttachmentRecord | None: ...
+
+
+class AttachmentSaver(Protocol):
+    def save(
+        self,
+        announcement_id: str,
+        attachment: RawAttachment,
+        *,
+        source_url: str,
+        saved_at: datetime,
+    ) -> AttachmentRecord: ...
 
 
 class LLMConfigRepository(Protocol):

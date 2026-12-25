@@ -260,7 +260,8 @@ def test_detail_shows_fixed_sections_evidence_and_provenance(
         "Recommended action",
         "Key dates",
         "Evidence",
-        "Original snapshot",
+        "Saved original files",
+        "Full extracted text",
         "Triage",
     ]:
         assert label in text

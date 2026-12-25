@@ -23,6 +23,7 @@ from app.application.source_health import SourceHealthService
 from app.bootstrap import build_llm_config_service, build_repository
 from app.config import Settings
 from app.domain.timeutil import utc_now
+from app.infrastructure.attachments import AttachmentStore
 from app.infrastructure.repositories import SqliteRepository
 from app.web.formatting import register_template_helpers
 from app.web.routes import router
@@ -65,6 +66,7 @@ def create_app(
     app.state.source_health_service = SourceHealthService(repo)
     app.state.review_service = ReviewService(repo, now_fn=now_fn or utc_now)
     app.state.llm_config_service = llm_config_service or build_llm_config_service(settings, repo)
+    app.state.attachment_store = AttachmentStore(settings.attachments_dir)
     app.state.collect_service = collect_service
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

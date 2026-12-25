@@ -10,7 +10,7 @@ from app.domain.models import RawAnnouncement
 from app.domain.text import collapse_whitespace
 from app.domain.timeutil import HKT, ensure_utc
 
-MAX_SOURCE_TEXT = 12_000
+MAX_SOURCE_TEXT = 200_000
 
 
 def strip_html(html: str) -> str:

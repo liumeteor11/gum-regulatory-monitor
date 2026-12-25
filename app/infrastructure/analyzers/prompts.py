@@ -10,7 +10,9 @@ from app.domain.models import Announcement
 from app.domain.timeutil import format_date
 
 PROMPT_VERSION = "analysis-v1"
-MAX_SOURCE_CHARS = 6000
+# Full body text is stored in SQLite; the prompt receives up to 30k characters so
+# long circulars are not cut off at the old 6k limit.
+MAX_SOURCE_CHARS = 30_000
 
 OUTPUT_SCHEMA = {
     "relevant": "boolean",

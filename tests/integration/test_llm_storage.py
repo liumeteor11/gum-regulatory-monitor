@@ -40,17 +40,19 @@ def make_repo(tmp_path: Path) -> tuple[SqliteRepository, Database]:
     return SqliteRepository(db), db
 
 
-def test_schema_v2_creates_llm_config_table(tmp_path: Path) -> None:
+def test_schema_v3_creates_llm_config_and_attachments_tables(tmp_path: Path) -> None:
     _, db = make_repo(tmp_path)
     with db.connection() as conn:
         version = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[
             "value"
         ]
-        table = conn.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'llm_config'"
-        ).fetchone()
-    assert int(version) == SCHEMA_VERSION == 2
-    assert table is not None
+        tables = {
+            row["name"]
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+        }
+    assert int(version) == SCHEMA_VERSION == 3
+    assert "llm_config" in tables
+    assert "attachments" in tables
 
 
 def test_v1_database_migrates_to_v2_preserving_data(tmp_path: Path) -> None:
@@ -100,8 +102,9 @@ def test_v1_database_migrates_to_v2_preserving_data(tmp_path: Path) -> None:
             row["name"]
             for row in conn2.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         }
-    assert int(version) == 2
+    assert int(version) == 3
     assert "llm_config" in tables
+    assert "attachments" in tables
 
 
 def test_repository_llm_config_crud(tmp_path: Path) -> None:

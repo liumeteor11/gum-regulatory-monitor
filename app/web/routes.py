@@ -6,7 +6,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 
 from app.application.collect import CollectService
 from app.application.digest import CardDetailView, render_markdown
@@ -91,6 +91,7 @@ def _detail_context(
             "analysis": card.analysis,
             "announcement": card.announcement,
             "reviews": detail.reviews,
+            "attachments": detail.attachments,
             "review_error": review_error,
             "reviewer_default": reviewer_default,
             "review_note": review_note,
@@ -147,6 +148,22 @@ def announcement_detail(request: Request, announcement_id: str) -> HTMLResponse:
     if detail is None:
         raise HTTPException(status_code=404, detail="Announcement not found")
     return _render(request, "detail.html", _detail_context(request, detail))
+
+
+@router.get("/attachments/{attachment_id}")
+def download_attachment(request: Request, attachment_id: int) -> Response:
+    record = request.app.state.repository.get_attachment(attachment_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Attachment not found")
+    path = request.app.state.attachment_store.resolve(record.storage_path)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Attachment file is not stored locally")
+    return FileResponse(
+        path,
+        media_type=record.content_type,
+        filename=record.filename,
+        content_disposition_type="inline",
+    )
 
 
 @router.get("/archive", response_class=HTMLResponse)
@@ -250,7 +267,6 @@ def _settings_context(
     provider: str | None = None,
     base_url: str | None = None,
     model: str | None = None,
-    form_error: str | None = None,
     test_result: ConnectionTestResult | None = None,
 ) -> dict[str, Any]:
     view = request.app.state.llm_config_service.view()
@@ -262,7 +278,6 @@ def _settings_context(
             "form_provider": provider if provider is not None else view.form_provider,
             "form_base_url": base_url if base_url is not None else view.form_base_url,
             "form_model": model if model is not None else view.form_model,
-            "form_error": form_error,
             "test_result": test_result,
         }
     )
@@ -274,42 +289,6 @@ def settings_page(request: Request) -> HTMLResponse:
     return _render(request, "settings.html", _settings_context(request))
 
 
-@router.post("/settings", response_class=HTMLResponse)
-def save_settings(
-    request: Request,
-    provider: str = Form(""),
-    base_url: str = Form(""),
-    model: str = Form(""),
-    api_key: str = Form(""),
-) -> Response:
-    service = request.app.state.llm_config_service
-    try:
-        service.save(
-            provider=provider,
-            base_url=base_url,
-            model=model,
-            api_key=api_key,
-        )
-    except LLMConfigError as exc:
-        context = _settings_context(
-            request,
-            provider=provider,
-            base_url=base_url,
-            model=model,
-            form_error=str(exc),
-        )
-        return _render(request, "settings.html", context, status_code=422)
-    request.app.state.collect_service = None
-    flash = (
-        "LLM settings saved. The API key is stored encrypted; the next collection run "
-        "will use this provider."
-    )
-    return RedirectResponse(
-        url="/settings?" + urlencode({"flash": flash, "flash_type": "success"}),
-        status_code=303,
-    )
-
-
 @router.post("/settings/test", response_class=HTMLResponse)
 def test_llm_settings(
     request: Request,
@@ -317,21 +296,48 @@ def test_llm_settings(
     base_url: str = Form(""),
     model: str = Form(""),
     api_key: str = Form(""),
-) -> HTMLResponse:
-    result = request.app.state.llm_config_service.test(
+) -> Response:
+    """Test the connection; save the settings automatically only when the test passes."""
+    service = request.app.state.llm_config_service
+    result = service.test(
         provider=provider,
         base_url=base_url,
         model=model,
         api_key=api_key,
     )
-    context = _settings_context(
-        request,
-        provider=provider,
-        base_url=base_url,
-        model=model,
-        test_result=result,
+    if not result.ok:
+        context = _settings_context(
+            request,
+            provider=provider,
+            base_url=base_url,
+            model=model,
+            test_result=result,
+        )
+        return _render(request, "settings.html", context)
+    try:
+        service.save(provider=provider, base_url=base_url, model=model, api_key=api_key)
+    except LLMConfigError as exc:
+        save_failure = ConnectionTestResult(
+            ok=False,
+            message=f"Connection test passed, but saving the settings failed: {exc}",
+        )
+        context = _settings_context(
+            request,
+            provider=provider,
+            base_url=base_url,
+            model=model,
+            test_result=save_failure,
+        )
+        return _render(request, "settings.html", context)
+    request.app.state.collect_service = None
+    flash = (
+        f"Connection test passed — {result.message} "
+        "Settings saved (encrypted); the next collection run will use this provider."
     )
-    return _render(request, "settings.html", context)
+    return RedirectResponse(
+        url="/settings?" + urlencode({"flash": flash, "flash_type": "success"}),
+        status_code=303,
+    )
 
 
 @router.post("/settings/delete")

@@ -22,6 +22,7 @@ from app.config import Settings
 from app.domain.models import EffectiveLLMConfig
 from app.infrastructure.analyzers import LLMAnalyzer
 from app.infrastructure.analyzers.heuristic import HeuristicAnalyzer
+from app.infrastructure.attachments import AttachmentStore
 from app.infrastructure.db import Database
 from app.infrastructure.http import HttpClient
 from app.infrastructure.llm_tester import OpenAICompatibleTester
@@ -132,6 +133,7 @@ def build_collect_service(
         repository=repo,
         adapters=adapters if adapters is not None else build_adapters(),
         analyzer=resolved_analyzer,
+        attachments=AttachmentStore(settings.attachments_dir),
     )
 
 

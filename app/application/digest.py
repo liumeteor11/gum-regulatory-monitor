@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from app.application.ports import AnnouncementRepository
 from app.domain.models import (
+    AttachmentRecord,
     CardView,
     Impact,
     ReviewEvent,
@@ -80,6 +81,7 @@ class DigestView:
 class CardDetailView:
     card: CardView
     reviews: list[ReviewEvent]
+    attachments: list[AttachmentRecord] = field(default_factory=list)
 
 
 def _card_when(card: CardView) -> datetime:
@@ -210,7 +212,11 @@ class DigestService:
         card = self.repository.get_card(announcement_id)
         if card is None:
             return None
-        return CardDetailView(card=card, reviews=self.repository.list_reviews(announcement_id))
+        return CardDetailView(
+            card=card,
+            reviews=self.repository.list_reviews(announcement_id),
+            attachments=self.repository.list_attachments(announcement_id),
+        )
 
 
 def render_markdown(view: DigestView) -> str:

@@ -105,9 +105,35 @@
     </section>
     {% endif %}
 
+    <section class="detail-section" aria-labelledby="section-files">
+      <h2 class="section-label" id="section-files">Saved original files</h2>
+      {% if attachments %}
+      <ul class="attachment-list">
+        {% for file in attachments %}
+        <li class="attachment-item">
+          <a class="attachment-link" href="/attachments/{{ file.id }}" target="_blank" rel="noopener noreferrer">{{ file.filename }} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a>
+          <span class="attachment-meta">{{ '%.1f'|format(file.byte_size / 1024) }} KB · {{ file.content_type }} · saved {{ file.saved_at|format_datetime }}</span>
+          <span class="attachment-hash">SHA-256 {{ file.sha256[:16] }}…</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="small">
+        {% if announcement.source.value == 'IA' %}
+        No full text or PDF is available from the IA source: its website blocks plain HTTP, so the prototype stores the official RSS headline only.
+        {% else %}
+        No PDF attachment was provided by this source.
+        {% endif %}
+      </p>
+      {% endif %}
+      <p class="form-hint">
+        {% if announcement.raw_content %}Full extracted text saved: {{ announcement.raw_content|length }} characters (shown in the original snapshot below).{% else %}No full text stored for this item.{% endif %}
+      </p>
+    </section>
+
     <section class="detail-section" aria-labelledby="section-snapshot">
       <details class="snapshot-details" {% if not announcement.raw_content %}open{% endif %}>
-        <summary id="section-snapshot">Original snapshot ({{ announcement.raw_content|length }} characters)</summary>
+        <summary id="section-snapshot">{% if announcement.raw_content %}Full extracted text ({{ announcement.raw_content|length }} characters){% else %}Original snapshot (headline-only){% endif %}</summary>
         <pre class="snapshot-text">{{ announcement.raw_content if announcement.raw_content else 'No full text collected. This source is headline-only.' }}</pre>
       </details>
     </section>

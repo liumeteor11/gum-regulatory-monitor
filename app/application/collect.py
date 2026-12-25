@@ -9,7 +9,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import uuid4
 
-from app.application.ports import Analyzer, AnnouncementRepository, SourceAdapter
+from app.application.ports import (
+    Analyzer,
+    AnnouncementRepository,
+    AttachmentSaver,
+    SourceAdapter,
+)
 from app.domain.hashing import content_hash, snapshot_hash
 from app.domain.models import (
     AnalysisRecord,
@@ -98,11 +103,13 @@ class CollectService:
         adapters: Sequence[SourceAdapter],
         analyzer: Analyzer,
         *,
+        attachments: AttachmentSaver | None = None,
         now_fn: Callable[[], datetime] = utc_now,
     ) -> None:
         self.repository = repository
         self.adapters = list(adapters)
         self.analyzer = analyzer
+        self.attachments = attachments
         self.now_fn = now_fn
 
     def run(
@@ -154,6 +161,24 @@ class CollectService:
                 elif outcome == UpsertOutcome.UPDATED:
                     updated_count += 1
 
+                if self.attachments is not None and raw.attachments:
+                    for attachment in raw.attachments:
+                        try:
+                            attachment_record = self.attachments.save(
+                                stored.id,
+                                attachment,
+                                source_url=stored.url,
+                                saved_at=self.now_fn(),
+                            )
+                            self.repository.add_attachment(attachment_record)
+                        except Exception as exc:
+                            logger.warning(
+                                "Attachment save failed for %s (%s): %s",
+                                stored.id,
+                                attachment.filename,
+                                type(exc).__name__,
+                            )
+
                 has_analysis = self.repository.get_latest_analysis(stored.id) is not None
                 should_analyze = (
                     outcome in {UpsertOutcome.CREATED, UpsertOutcome.UPDATED}
@@ -163,12 +188,12 @@ class CollectService:
                 if not should_analyze:
                     continue
                 result = self.analyzer.analyze(stored)
-                record = AnalysisRecord(
+                analysis_record = AnalysisRecord(
                     **result.model_dump(),
                     announcement_id=stored.id,
                     created_at=self.now_fn(),
                 )
-                self.repository.add_analysis(record)
+                self.repository.add_analysis(analysis_record)
                 analyzed_count += 1
 
             duration_ms = int((time.monotonic() - started_clock) * 1000)

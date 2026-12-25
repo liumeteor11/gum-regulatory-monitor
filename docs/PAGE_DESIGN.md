@@ -59,11 +59,11 @@ GET  /announcements/{id}       Card detail + review panel
 GET  /archive                  All items incl. ignored/rejected
 GET  /sources                  Source health + recent runs
 GET  /settings                 LLM provider settings + encrypted key
+GET  /attachments/{id}         Saved original PDF/attachment (inline download)
 GET  /digest.md                Markdown alert digest (download)
 POST /run                      Run collection -> redirect /sources
 POST /announcements/{id}/review   approve | reject | reopen -> redirect detail
-POST /settings                 validate + encrypt + save -> redirect /settings
-POST /settings/test            test connection (no save) -> render result
+POST /settings/test            test connection; success auto-saves, failure shows reason
 POST /settings/delete          remove saved config -> redirect /settings
 GET  /healthz                  JSON health probe (not in nav)
 404 / 500                      Branded error pages
@@ -279,7 +279,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 │ │ Model    [gpt-4o-mini                   ] │ │ API key  Saved (encrypted) │ │
 │ │ API key  [Paste your API key / leave    ] │ │ Updated  25 Dec 2026       │ │
 │ │          blank to keep the saved key     ] │ └────────────────────────────┘ │
-│ │ [Save settings] [Test connection]         │ ┌─ HOW THE KEY IS PROTECTED ─┐ │
+│ │ [Test connection]  (success = auto-save)  │ ┌─ HOW THE KEY IS PROTECTED ─┐ │
 │ │ [Remove saved settings] (when saved)      │ │ Fernet (AES-128-CBC+HMAC)  │ │
 │ └───────────────────────────────────────────┘ │ APP_SECRET_KEY / file …    │ │
 │                                               └────────────────────────────┘ │
@@ -291,7 +291,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 - Provider order and labels: **ChatGPT / OpenAI** (`https://api.openai.com/v1`; suggestions `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-4o`), **DeepSeek** (`https://api.deepseek.com/v1`; suggestions `deepseek-flash` (default/fast), `deepseek-v4-pro`, `deepseek-chat`, `deepseek-reasoner`), **Custom (OpenAI-compatible)** (Base URL and model required). Selecting a preset fills Base URL/default model and the datalist via progressive-enhancement JS; manual editing always works without JS.
 - **Validation (server-side, branded errors):** provider must be one of the three; Base URL must be https (http only for `localhost`/`127.0.0.1`/`::1`), no credentials/query/fragment; model required; first save requires an API key. Blank API key on a later save keeps the existing encrypted key.
 - **Encrypted save:** key is encrypted with Fernet before SQLite write; table `llm_config` holds ciphertext only. The API key is never rendered back into an input, status panel, HTML, or logs. Status shows only `Saved (encrypted)` / `From environment` / `Not saved`.
-- **Test connection:** POST `/settings/test` sends one tiny chat completion through the OpenAI SDK using the submitted values (or the saved key when the key field is blank). It never saves. On re-render the API-key field is always empty; copy tells the user to re-enter it if they want to save after testing. Results are banners: success shows provider/model/latency; failures map 401 authentication, 403 permission, 404 endpoint/model (with ChatGPT/DeepSeek URL hints), 429 rate/quota, timeout, connection/DNS/proxy, 400 request, and other HTTP errors to concise messages without echoing the key.
+- **Single action — Test connection = test + conditional save:** POST `/settings/test` sends one tiny chat completion through the OpenAI SDK using the submitted values (or the saved key when the key field is blank). **On success it immediately saves the settings (Fernet-encrypted), invalidates the cached collector, and redirects with a success flash that includes the latency/model result. On failure it renders the page with the failure reason and changes nothing — existing saved settings stay intact.** There is no separate Save settings button. Validation failures (provider/URL/model/missing key/undecryptable saved key) are shown in the same failure banner. Error messages map 401 authentication, 403 permission, 404 endpoint/model (with ChatGPT/DeepSeek hints), 429 rate/quota, timeout, connection/DNS/proxy, 400 request, and other HTTP errors without echoing the key. The API-key field is always empty after re-render; the copy tells the user to re-enter it to retry if it was not already saved.
 - **Modes & precedence:** saved settings > environment `.env` fallback > heuristic. Saving or removing settings invalidates the cached collection service so the next `collect`/Run uses the new provider. Mode badges across Digest/Sources/Settings reflect the effective mode; a saved-key decryption failure shows a red banner on Settings and a note on Digest, and the user can re-enter the key to recover (no data loss).
 - **Remove:** available only when saved settings exist; confirmation prompt (JS enhancement); redirects with flash and falls back to `.env` or heuristic.
 - **Security note:** key encryption uses `APP_SECRET_KEY` or the gitignored `data/.secret_key`; the UI explains this and that changing the key requires re-entering the API key.
@@ -313,7 +313,7 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 
 ## 9. Copy and content rules
 
-- UI copy is English, short, active voice, no jargon or hype. Buttons are verbs: `Run collection`, `Download .md`, `Open card`, `Approve`, `Reject`, `Reopen`, `Apply filters`, `Save settings`, `Test connection`, `Remove saved settings`.
+- UI copy is English, short, active voice, no jargon or hype. Buttons are verbs: `Run collection`, `Download .md`, `Open card`, `Approve`, `Reject`, `Reopen`, `Apply filters`, `Test connection`, `Remove saved settings`. There is no separate Save button on Settings; a successful Test connection saves automatically.
 - Impact reason always starts with the level: `High — …`, `Medium — …`, `Low — …`; for Unrated: `Unrated — needs review: …`.
 - Empty-state copy always offers the next action.
 - Footer on every page: "Prototype for GUM Department of Efficiency · Public regulatory sources only · AI output supports, never replaces, professional judgement." plus link to "How this works" (a short static section/anchor on Sources page or README link).
@@ -326,8 +326,8 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 | Page | Must hold |
 |---|---|
 | Digest | High/Medium/Low/Unrated groups in order; ignored and rejected excluded; counts match visible cards; filters via URL survive refresh; empty states render without error; Markdown export matches on-screen items; mode badge/note reflects effective LLM/heuristic state including saved-key errors. |
-| Detail | All fixed sections present; evidence quotes render; original link works; approve/reject/reopen persists after reload; reject without note shows validation error; audit history shows reviewer, action, note, HKT timestamp. |
+| Detail | All fixed sections present; evidence quotes render; original link works; approve/reject/reopen persists after reload; reject without note shows validation error; audit history shows reviewer, action, note, HKT timestamp; **Saved original files** shows downloadable PDF with size/SHA-256 when present and explicitly explains when full text/PDF is unavailable (IA / non-PDF sources); full extracted text and character count are visible in the snapshot. |
 | Archive | Ignored items visible with reason; filters combine correctly; pagination works; search matches title/summary; links open detail. |
 | Sources | Latest run per source shown; error message visible; recent runs listed; run button triggers collection and flash summary; rating legend present; link to LLM settings. |
-| Settings | ChatGPT/OpenAI, DeepSeek and Custom options; provider preset fills Base URL/model; save validates and encrypts (ciphertext in DB, key absent from HTML/logs); blank key keeps saved key; test connection never saves and maps provider/SDK errors; unreadable saved key shows recovery error; remove falls back correctly; mode badge updates across pages. |
+| Settings | ChatGPT/OpenAI, DeepSeek and Custom options; provider preset fills Base URL/model; single Test connection button (no Save button); success auto-saves encrypted settings; failure shows reason and does not save or overwrite existing config; blank key keeps saved key on success; key absent from HTML/logs; unreadable saved key shows recovery error; remove falls back correctly; mode badge updates across pages. |
 | Global | No external network requests from the page except explicit Test connection; 404/500 branded; keyboard-only navigation works; mobile 390×844 has no horizontal scrolling. |

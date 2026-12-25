@@ -5,12 +5,13 @@ from __future__ import annotations
 import io
 import re
 from datetime import datetime
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
 
-from app.domain.models import DocType, RawAnnouncement, Source
+from app.domain.models import DocType, RawAnnouncement, RawAttachment, Source
 from app.domain.text import collapse_whitespace
 from app.infrastructure.http import HttpClient, SourceError
 from app.infrastructure.sources.base import (
@@ -25,16 +26,16 @@ _DATE_PREFIX_RE = re.compile(r"^(\d{2}/\d{2}/\d{4})\s*:\s*")
 
 
 def extract_pdf_text(data: bytes, max_chars: int = MAX_SOURCE_TEXT) -> str:
-    """Extract text from the first pages of a PDF; return '' on any read failure."""
+    """Extract text from all pages (up to a high safety cap); '' on any read failure."""
     try:
         reader = PdfReader(io.BytesIO(data))
         pieces: list[str] = []
         collected = 0
-        for page in reader.pages[:6]:
+        for page in reader.pages:
             text = page.extract_text() or ""
             pieces.append(text)
             collected += len(text)
-            if collected >= max_chars * 2:
+            if collected >= max_chars:
                 break
         return truncate_text(collapse_whitespace(" ".join(pieces)), limit=max_chars)
     except Exception:
@@ -91,16 +92,37 @@ class MPFAAdapter:
         results: list[RawAnnouncement] = []
         for item in selected:
             metadata = dict(item.metadata)
+            attachments: list[RawAttachment] = []
+            pdf_bytes: bytes | None = None
             try:
                 pdf_bytes = self.http.get_bytes(item.url)
                 text = extract_pdf_text(pdf_bytes)
             except SourceError as exc:
                 text = ""
                 metadata["pdf_error"] = str(exc)[:200]
+            if pdf_bytes:
+                attachments.append(
+                    RawAttachment(
+                        filename=Path(urlsplit(item.url).path).name or "mpfa-circular.pdf",
+                        content_type="application/pdf",
+                        data=pdf_bytes,
+                        source_url=item.url,
+                    )
+                )
             if text:
                 metadata["extraction_failed"] = False
-                results.append(item.model_copy(update={"content": text, "metadata": metadata}))
+                results.append(
+                    item.model_copy(
+                        update={
+                            "content": text,
+                            "metadata": metadata,
+                            "attachments": attachments,
+                        }
+                    )
+                )
             else:
                 metadata["extraction_failed"] = True
-                results.append(item.model_copy(update={"metadata": metadata}))
+                results.append(
+                    item.model_copy(update={"metadata": metadata, "attachments": attachments})
+                )
         return results

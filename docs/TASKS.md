@@ -506,3 +506,42 @@ T0–T8 complete. No change to source adapters, digest/review/archive semantics.
 
 ### 完成定义
 All existing + new tests pass (`check.py`), E2E passes including settings flow, docs/screenshots updated, no secrets committed, changes committed and pushed to GitHub with CI green; real-LLM Part 4 remains ready for the user's key.
+
+---
+
+## Addendum — T10: Test-and-save UX, full text/PDF storage, LLM chain review
+
+Added after live DeepSeek verification when the user requested: (a) clicking Test connection should auto-save on success and only show the failure reason on failure — no separate Save settings button; (b) analysis of the LLM analysis chain, including prompts; (c) saving the full body and PDF (if any) for key content.
+
+### 目标
+One authoritative settings action, durable full-text/PDF evidence per collected item, a documented/validated LLM analysis chain, and safer failure semantics.
+
+### 范围
+- Remove `POST /settings` + Save settings button; `POST /settings/test` tests then auto-saves encrypted settings on success, redirects with result flash; failure renders reason and changes nothing.
+- E2E: local OpenAI-compatible mock; missing-key failure; real SDK 401 failure no-save; success auto-save; remove.
+- Schema v3 `attachments` (+ migration); `AttachmentStore`; MPFA PDF persistence; full text cap 200k (no 12k truncation; all PDF pages); prompt cap 30k; detail "Saved original files" section + `GET /attachments/{id}`.
+- Safe fallback: failed LLM (after repair retry) becomes provisional `Unrated — needs review` (`heuristic_fallback`), never confident High/Low or silent Ignore.
+- `docs/LLM_ANALYSIS_CHAIN.md` (chain diagram, verbatim prompt, validation/fallback, live findings, gaps/recommendations); update README/PAGE_DESIGN/TECHNICAL_CONTRACT/ENGINEERING_SETUP/ACCEPTANCE.
+
+### 非范围
+- OCR for scanned PDFs; SFC appendix PDF fetching; IA browser/Cloudflare bypass; two-pass long-doc chunking (documented as Part 4/production improvement).
+- Auth/RBAC on settings; hosted object storage.
+
+### 涉及模块
+`app/web/routes.py`, `templates/settings.html`, `templates/detail.html`, `static/app.css`; `app/infrastructure/attachments.py`, `sources/mpfa.py`, `sources/base.py`, `analyzers/prompts.py`, `analyzers/llm.py`; `app/application/collect.py`, `digest.py`, `ports.py`; `app/infrastructure/db.py`, `repositories.py`; `app/config.py`; `app/main.py`, `bootstrap.py`; tests `test_web_settings.py`, `test_attachments.py`, `test_sources.py`, `test_analyzer_llm.py`, `test_llm_storage.py`, `test_web_digest.py`; `scripts/e2e.py`; docs.
+
+### 业务规则
+- Test connection failure never writes/overwrites config; success writes only after test passed; key plaintext never rendered/logged.
+- Full body stored for all items (safety cap 200k); PDF attachments saved when source provides them (MPFA), deduped by sha256, idempotent; IA has no full text/PDF and says so.
+- Attachment paths cannot escape `ATTACHMENTS_DIR`; missing DB row/file returns 404.
+- LLM failure -> provisional `Unrated — needs review`, confidence ≤0.55; `heuristic_fallback` provenance retained.
+
+### 自动化测试
+- 176 tests total: settings auto-save/non-destructive failure/overwrite protection/save-failure; attachments store safety + repo dedupe + pipeline full text/PDF + web download/IA message; schema v3 migration; prompt cap 30k; fallback Unrated (never silent Ignore).
+- E2E: 67 assertions, including real SDK against local mock for 401 and success auto-save.
+
+### 人工验收
+- Live DeepSeek `deepseek-flash`: MPFA detail shows `Saved original files` with `cir-20261130-e.pdf` 222.8 KB / SHA-256 / inline download 200; full extracted text 19,891 chars; 25/25 live latest analyses `llm` / `deepseek-flash`; screenshot `live-detail-attachments-desktop.png` reviewed; settings single-button state screenshots refreshed.
+
+### 完成定义
+`check.py` + E2E pass; live backfill verified; `LLM_ANALYSIS_CHAIN.md` complete with verbatim prompt; docs/screenshots updated; committed and pushed to GitHub with CI green.

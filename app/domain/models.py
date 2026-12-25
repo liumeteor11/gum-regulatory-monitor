@@ -136,6 +136,31 @@ class ConnectionTestResult(BaseModel):
     model: str | None = None
 
 
+class RawAttachment(BaseModel):
+    """Binary attachment fetched with an announcement (e.g. the MPFA circular PDF)."""
+
+    filename: str = Field(min_length=1)
+    content_type: str = "application/pdf"
+    data: bytes = Field(repr=False)
+    source_url: str | None = None
+
+
+class AttachmentRecord(BaseModel):
+    """A saved attachment file with audit metadata."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    id: int | None = None
+    announcement_id: str
+    filename: str
+    content_type: str
+    storage_path: str
+    byte_size: int = Field(ge=0)
+    sha256: str
+    source_url: str | None = None
+    saved_at: datetime
+
+
 class RawAnnouncement(BaseModel):
     """Adapter output before persistence."""
 
@@ -150,6 +175,7 @@ class RawAnnouncement(BaseModel):
     doc_type: DocType = DocType.OTHER
     content: str = ""
     metadata: dict[str, Any] = Field(default_factory=dict)
+    attachments: list[RawAttachment] = Field(default_factory=list, repr=False)
 
 
 class Announcement(BaseModel):

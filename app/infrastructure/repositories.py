@@ -11,6 +11,7 @@ from app.domain.models import (
     AnalysisMethod,
     AnalysisRecord,
     Announcement,
+    AttachmentRecord,
     BusinessLine,
     CardView,
     DocType,
@@ -133,6 +134,20 @@ def _review_from_row(row: sqlite3.Row, prefix: str = "") -> ReviewEvent | None:
         reviewer=row[f"{prefix}reviewer"],
         note=row[f"{prefix}note"],
         created_at=_dt_required(row[f"{prefix}created_at"]),
+    )
+
+
+def _attachment_from_row(row: sqlite3.Row) -> AttachmentRecord:
+    return AttachmentRecord(
+        id=int(row["id"]),
+        announcement_id=row["announcement_id"],
+        filename=row["filename"],
+        content_type=row["content_type"],
+        storage_path=row["storage_path"],
+        byte_size=int(row["byte_size"]),
+        sha256=row["sha256"],
+        source_url=row["source_url"],
+        saved_at=_dt_required(row["saved_at"]),
     )
 
 
@@ -448,6 +463,61 @@ class SqliteRepository:
                 (source.value,),
             ).fetchone()
         return _source_run_from_row(row) if row is not None else None
+
+    # ----- attachments -----
+
+    def add_attachment(self, record: AttachmentRecord) -> AttachmentRecord:
+        with self.db.connection() as conn:
+            existing = conn.execute(
+                """
+                SELECT * FROM attachments
+                WHERE announcement_id = ? AND sha256 = ?
+                """,
+                (record.announcement_id, record.sha256),
+            ).fetchone()
+            if existing is not None:
+                return _attachment_from_row(existing)
+            with conn:
+                cursor = conn.execute(
+                    """
+                    INSERT INTO attachments (
+                        announcement_id, filename, content_type, storage_path,
+                        byte_size, sha256, source_url, saved_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        record.announcement_id,
+                        record.filename,
+                        record.content_type,
+                        record.storage_path,
+                        record.byte_size,
+                        record.sha256,
+                        record.source_url,
+                        _dt_to_db(record.saved_at),
+                    ),
+                )
+                new_id = _last_row_id(cursor)
+        return record.model_copy(update={"id": new_id})
+
+    def list_attachments(self, announcement_id: str) -> list[AttachmentRecord]:
+        with self.db.connection() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM attachments
+                WHERE announcement_id = ?
+                ORDER BY saved_at DESC, id DESC
+                """,
+                (announcement_id,),
+            ).fetchall()
+        return [_attachment_from_row(row) for row in rows]
+
+    def get_attachment(self, attachment_id: int) -> AttachmentRecord | None:
+        with self.db.connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM attachments WHERE id = ?",
+                (attachment_id,),
+            ).fetchone()
+        return _attachment_from_row(row) if row is not None else None
 
     # ----- encrypted LLM configuration -----
 

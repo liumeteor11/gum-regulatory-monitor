@@ -7,18 +7,12 @@
   <p class="lede">Connect ChatGPT / OpenAI or DeepSeek for plain-English summaries, calibrated impact ratings and the Part 4 backtest. API keys are encrypted before storage and never shown again.</p>
 </section>
 
-{% if form_error %}
-<div class="flash flash-error" role="alert">
-  <span class="flash-text"><strong>Could not save settings:</strong> {{ form_error }}</span>
-</div>
-{% endif %}
-
 {% if test_result %}
 <div class="flash {{ 'flash-success' if test_result.ok else 'flash-error' }}" role="status">
   <span class="flash-text">
     <strong>{{ 'Connection test passed' if test_result.ok else 'Connection test failed' }}:</strong>
     {{ test_result.message }}
-    {% if not test_result.ok %} Settings were not changed.{% endif %}
+    {% if not test_result.ok %} Settings were not saved.{% endif %}
   </span>
 </div>
 {% endif %}
@@ -33,9 +27,9 @@
   <section class="settings-panel" aria-labelledby="llm-form-title">
     <p class="eyebrow">Provider &amp; key</p>
     <h2 id="llm-form-title">Configure an LLM connection</h2>
-    <p class="form-hint">ChatGPT / OpenAI and DeepSeek are first-class presets; Custom accepts any OpenAI-compatible <code>/v1</code> endpoint. Saved settings take precedence over <code>.env</code> values.</p>
+    <p class="form-hint">ChatGPT / OpenAI and DeepSeek are first-class presets; Custom accepts any OpenAI-compatible <code>/v1</code> endpoint. Saved settings take precedence over <code>.env</code> values. <strong>A successful connection test saves these settings automatically (encrypted); a failed test shows the reason and leaves existing settings unchanged.</strong></p>
 
-    <form method="post" action="/settings" class="settings-form" data-settings-form>
+    <form method="post" action="/settings/test" class="settings-form" data-settings-form>
       <div class="form-grid">
         <div class="field field-full">
           <label for="llm-provider">Provider</label>
@@ -73,14 +67,13 @@
             {% else %}
             The key is encrypted before storage and never rendered back into the page or logs.
             {% endif %}
-            Testing clears this field; re-enter the key if you test before saving.
+            Testing clears this field; re-enter the key if the test fails.
           </p>
         </div>
       </div>
 
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Save settings</button>
-        <button class="btn btn-secondary" type="submit" formaction="/settings/test">Test connection</button>
+        <button class="btn btn-primary" type="submit">Test connection</button>
       </div>
     </form>
 
@@ -129,7 +122,7 @@
 
     <section class="detail-section" aria-labelledby="test-note-title">
       <h2 class="section-label" id="test-note-title">About the connection test</h2>
-      <p class="small">Testing sends one tiny chat completion to verify the key, Base URL and model. It does not save anything, and it clears the API key field afterwards. For DeepSeek use <code>https://api.deepseek.com/v1</code> and <code>deepseek-flash</code> (fast) or another model your key can access; for OpenAI use <code>https://api.openai.com/v1</code> and a model your key can access.</p>
+      <p class="small">Testing sends one tiny chat completion to verify the key, Base URL and model. If it succeeds, the settings are saved automatically (encrypted) and the next collection uses them. If it fails, the reason is shown and any saved settings stay unchanged. The key field is always cleared afterwards; re-enter the key to retry if it was not already saved. For DeepSeek use <code>https://api.deepseek.com/v1</code> and <code>deepseek-flash</code> (fast) or another model your key can access; for OpenAI use <code>https://api.openai.com/v1</code> and a model your key can access.</p>
     </section>
   </aside>
 </div>

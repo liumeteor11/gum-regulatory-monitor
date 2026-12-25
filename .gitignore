@@ -12,6 +12,7 @@ dist/
 # Local state and secrets
 .env
 data/.secret_key
+data/attachments/
 data/*.db
 data/*.db-*
 data/*.sqlite*

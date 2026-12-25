@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from app.config import Settings
-from app.domain.models import AnalysisMethod, Impact
+from app.domain.models import AnalysisMethod, DocType, Impact, Source
 from app.infrastructure.analyzers import build_analyzer
 from app.infrastructure.analyzers.heuristic import HeuristicAnalyzer
 from app.infrastructure.analyzers.llm import LLMAnalyzer, parse_json_object
@@ -105,6 +105,10 @@ def test_two_invalid_responses_fall_back_to_heuristic() -> None:
     result = analyzer.analyze(make_announcement())
     assert result.analysis_method == AnalysisMethod.HEURISTIC_FALLBACK
     assert result.model_name == "heuristic-v1"
+    assert result.impact == Impact.UNRATED
+    assert result.relevant is True
+    assert result.confidence <= 0.55
+    assert "LLM analysis failed after retry" in result.impact_reason
     assert len(client.calls) == 2
 
 
@@ -112,7 +116,25 @@ def test_api_timeout_falls_back_immediately() -> None:
     analyzer, client = make_llm([TimeoutError("timeout")])
     result = analyzer.analyze(make_announcement())
     assert result.analysis_method == AnalysisMethod.HEURISTIC_FALLBACK
+    assert result.impact == Impact.UNRATED
     assert len(client.calls) == 1
+
+
+def test_failed_llm_never_silently_ignores_heuristic_ignore() -> None:
+    announcement = make_announcement(
+        source=Source.SFC,
+        external_id="sfc-data",
+        title="SFC shares latest data on Hong Kong's 2026 markets",
+        content="Quarterly market data release.",
+        doc_type=DocType.NEWS,
+    )
+    analyzer, _ = make_llm([TimeoutError("timeout")])
+    result = analyzer.analyze(announcement)
+    assert result.analysis_method == AnalysisMethod.HEURISTIC_FALLBACK
+    assert result.relevant is True
+    assert result.impact == Impact.UNRATED
+    assert result.what_changed
+    assert "reviewer must check" in result.why_it_matters
 
 
 def test_low_confidence_valid_response_is_downgraded_to_unrated() -> None:
@@ -163,3 +185,17 @@ def test_factory_selects_llm_when_key_is_present(monkeypatch: Any) -> None:
         "model": "test-model",
         "timeout_seconds": 60,
     }
+
+
+def test_user_prompt_allows_long_circulars_and_truncates_safely() -> None:
+    from app.infrastructure.analyzers.prompts import MAX_SOURCE_CHARS, build_user_prompt
+
+    assert MAX_SOURCE_CHARS == 30_000
+    announcement = make_announcement(
+        external_id="long-circular",
+        content="Registered intermediaries must review access controls. " + "x" * 40_000,
+    )
+    prompt = build_user_prompt(announcement)
+    assert "[truncated]" in prompt
+    assert len(prompt) < 32_000
+    assert "<<<ANNOUNCEMENT_TEXT>>>" in prompt

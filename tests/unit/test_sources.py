@@ -160,6 +160,12 @@ def test_mpfa_parses_listing_dates_urls_and_pdf_text(monkeypatch: pytest.MonkeyP
     assert first.published_at == datetime(2026, 11, 29, 16, 0, tzinfo=UTC)
     assert first.content == "MPFA circular body text about cybersecurity controls."
     assert first.metadata["extraction_failed"] is False
+    assert len(first.attachments) == 1
+    attachment = first.attachments[0]
+    assert attachment.filename == "cir-20261130-e.pdf"
+    assert attachment.content_type == "application/pdf"
+    assert attachment.data == b"%PDF fake"
+    assert attachment.source_url == first.url
     assert any(item.url.startswith("https://www.mpfa.org.hk/-/media/") for item in items)
 
 
@@ -177,6 +183,7 @@ def test_mpfa_pdf_failure_falls_back_to_title_only(monkeypatch: pytest.MonkeyPat
     assert items[0].content == ""
     assert items[0].metadata["extraction_failed"] is True
     assert "pdf_error" in items[0].metadata
+    assert items[0].attachments == []
 
 
 def test_extract_pdf_text_returns_empty_for_invalid_bytes() -> None:

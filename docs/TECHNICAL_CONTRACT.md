@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Implemented — v0.2 adds encrypted LLM settings |
-| **Version** | 0.2 |
+| **Status** | Implemented — v0.3 adds test-and-save + full text/PDF storage |
+| **Version** | 0.3 |
 | **Date** | 2026-12-25 |
 | **Sources of truth** | `PRD_Regulatory_Update_Monitor_v0.5` (§5, Appendix A) and Part 2 proposed flowchart |
 | **Scope** | Part 3 working prototype only — a vertical slice of PRD v1 |
@@ -361,3 +361,41 @@ This addendum extends §4 (now schema **v2**) and §6 (provider selection) with 
 - Integration: v1→v2 migration preserving data; repository CRUD; runtime resolution (saved > env > heuristic, corrupt fallback); analyzer construction from decrypted config; web Settings flows (save/test/delete/env/corrupt/validation/no key in HTML or DB plaintext).
 - E2E: opens Settings, switches to DeepSeek preset and verifies auto-filled URL/model, checks missing-key validation, saves an encrypted fake key and verifies mode switches to LLM without echoing the key, removes settings and verifies heuristic mode returns.
 - Live provider call: **verified with DeepSeek `deepseek-flash` on 2026-12-25** — `/models` returned `deepseek-flash` and `deepseek-v4-pro`; connection test succeeded (7.5 s); the key was saved encrypted and all 25 live items were re-analysed through the CLI using `llm` / `deepseek-flash` (4/4 sources healthy). A real ChatGPT/OpenAI call was not tested (same SDK path; unit + local-mock coverage). The DeepSeek preset defaults to `deepseek-flash` and also suggests `deepseek-v4-pro`, `deepseek-chat`, `deepseek-reasoner`.
+
+
+---
+
+## Addendum (v0.3, 2026-12-25) — Test-and-save, Full Text/PDF Storage, Safer LLM Fallback
+
+This addendum supersedes the single-action UX in v0.2 A5 and extends persistence to schema **v3**.
+
+### B1. Single action: Test connection auto-saves on success
+
+- `POST /settings` (save-only route) and the separate *Save settings* button are removed.
+- `POST /settings/test` now performs: validate → real chat-completion probe → on failure render the failure reason (nothing saved, existing saved config untouched) → on success call `LLMConfigService.save()` (Fernet-encrypted), invalidate `app.state.collect_service`, and 303-redirect to `/settings` with a flash that includes the test result (latency/model).
+- If the test passes but saving somehow fails (e.g. encryption unavailable), the page shows `Connection test passed, but saving the settings failed: …` and does not save.
+- Blank key: uses the saved decrypted key when present (allows changing only model/URL by testing with a blank key); first save still requires a key. API-key input is always cleared on re-render.
+- E2E covers: missing-key failure, real OpenAI SDK 401 failure against a local OpenAI-compatible mock (no save), successful test auto-save (mock success), key never rendered, remove settings restores heuristic mode.
+
+### B2. Full body text and original PDF storage (schema v3)
+
+- `SCHEMA_VERSION = 3`; `MIGRATION_3` adds:
+  `attachments(id INTEGER PRIMARY KEY AUTOINCREMENT, announcement_id TEXT NOT NULL REFERENCES announcements(id) ON DELETE CASCADE, filename TEXT NOT NULL, content_type TEXT NOT NULL, storage_path TEXT NOT NULL, byte_size INTEGER NOT NULL, sha256 TEXT NOT NULL, source_url TEXT, saved_at TEXT NOT NULL, UNIQUE(announcement_id, sha256))` + index `(announcement_id, saved_at DESC)`.
+- `announcements.raw_content` stores the **full extracted body** (adapter safety cap raised from 12,000 to **200,000** characters; MPFA PDFs are extracted from **all pages**, not the first 6). Long-body tests assert >12k content is preserved exactly.
+- `AttachmentStore` (`app/infrastructure/attachments.py`) writes source binaries under `ATTACHMENTS_DIR` (default `data/attachments/`, gitignored) at `<safe_announcement_id>/<sha256[:12]>_<safe_basename>`. It is traversal-safe (`resolve()` refuses paths outside the root), returns `AttachmentRecord` with SHA-256, byte size, content type, source URL, saved time.
+- `CollectService` accepts an `AttachmentSaver`; for every fetched attachment it saves the file and calls `repository.add_attachment` (deduped by `(announcement_id, sha256)`), idempotent across re-runs; attachment-save failures are logged and do not abort the item/source.
+- MPFA adapter attaches the downloaded circular PDF as `RawAttachment` whenever the PDF bytes were fetched (even if text extraction fails); SFC/AMCM store full cleaned HTML text; IA remains headline-only with no full text/PDF (Cloudflare blocks plain HTTP; no bypass).
+- LLM prompt body cap raised from 6,000 to **30,000 characters** (`MAX_SOURCE_CHARS`), so long circulars (e.g. 19,891-char MPFA PDF) are analysed without being cut off; DB still keeps the full body up to 200k for audit/backtest.
+- Detail page adds **Saved original files**: filename, KB size, content type, saved time, SHA-256 prefix, inline download link (`GET /attachments/{id}` with `FileResponse`, traversal-safe path lookup, 404 if DB row/file missing), and full extracted text character count. It explicitly states when full text/PDF is unavailable (IA) or no PDF was provided.
+- Storage policy: full body and PDFs are saved for every collected item that has them, so **key/relevant items are always covered**; no LLM-result-dependent storage gap.
+
+### B3. Safer heuristic fallback on LLM failure
+
+- If the LLM API/JSON/validation fails after the single repair retry, `LLMAnalyzer` runs `HeuristicAnalyzer` only as a provisional draft and forces:
+  `analysis_method = heuristic_fallback`, `relevant = True`, `impact = Unrated`, `confidence ≤ 0.55`, `impact_reason = "Unrated — needs review: LLM analysis failed after retry; heuristic fallback is provisional."`, and review-oriented `what_changed` / `why_it_matters` / `recommended_action` where the heuristic result was Ignore.
+- This prevents an LLM failure from surfacing as a confident High/Low or a silent Ignore. Reproducing a live transient SFC failure showed the heuristic fallback previously rated it High; after the change the fallback is Unrated, and a direct LLM retry returned Ignore 0.9. The SFC item was re-analysed and the final live DB shows 25/25 `llm` analyses.
+
+### B4. Tests/evidence (v0.3)
+
+- New/updated tests: `test_attachments.py` (store traversal/sha/dedupe; pipeline full-text >12k + PDF + idempotent rerun; web detail/download/IA message); source tests assert MPFA PDF attachment; schema v3 migration assertions; prompt-cap test (30k + `[truncated]`); LLM fallback tests assert provisional Unrated (never silent Ignore); Settings web tests rewritten for single-action test+auto-save (success, failure non-destructive, overwrite protection, blank-key reuse, validation, save-failure branch, env, corrupt recovery); E2E extended to 67 assertions with local OpenAI-compatible mock.
+- Live evidence: MPFA card stores 19,891 chars + 228,185-byte PDF `cir-20261130-e.pdf`, download returns 200 `application/pdf` inline; 25/25 latest live analyses are `llm` / `deepseek-flash` (Ignore 15, Low 9, Medium 1).

@@ -1113,6 +1113,39 @@ h3 {
   overflow-wrap: anywhere;
 }
 
+.attachment-list {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.attachment-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.attachment-item + .attachment-item {
+  margin-top: var(--space-2);
+}
+
+.attachment-link {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.attachment-meta,
+.attachment-hash {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  overflow-wrap: anywhere;
+}
+
 .snapshot-details summary {
   cursor: pointer;
   color: var(--accent-strong);

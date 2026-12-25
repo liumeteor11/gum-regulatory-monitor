@@ -14,6 +14,7 @@ from app.domain.models import (
     AnalysisMethod,
     AnalysisResult,
     Announcement,
+    Impact,
 )
 from app.domain.rules import enforce_analysis_rules
 from app.infrastructure.analyzers.heuristic import HeuristicAnalyzer
@@ -77,14 +78,34 @@ class LLMAnalyzer:
             return self._analyze_with_repair(announcement)
         except Exception as exc:  # includes API, timeout, JSON and schema failures
             logger.warning(
-                "LLM analysis failed for %s item (%s); using heuristic fallback",
+                "LLM analysis failed for %s item (%s): %s; using provisional fallback",
                 announcement.source.value,
                 type(exc).__name__,
+                str(exc)[:200],
             )
             fallback_result = self.fallback.analyze(announcement)
-            return fallback_result.model_copy(
-                update={"analysis_method": AnalysisMethod.HEURISTIC_FALLBACK}
-            )
+            # A failed LLM call must never become a confident Low/High or a silent Ignore:
+            # keep the heuristic draft for reviewer context, but flag it as Unrated.
+            updates: dict[str, object] = {
+                "analysis_method": AnalysisMethod.HEURISTIC_FALLBACK,
+                "relevant": True,
+                "impact": Impact.UNRATED,
+                "impact_reason": (
+                    "Unrated — needs review: LLM analysis failed after retry; "
+                    "heuristic fallback is provisional."
+                ),
+                "confidence": min(fallback_result.confidence, 0.55),
+                "what_changed": fallback_result.what_changed
+                or ["LLM analysis failed; review the original source."],
+            }
+            if not fallback_result.relevant:
+                updates["why_it_matters"] = (
+                    "LLM analysis failed; a reviewer must check whether this item is relevant."
+                )
+                updates["recommended_action"] = (
+                    "Review the original source and decide whether it is in scope."
+                )
+            return fallback_result.model_copy(update=updates)
 
     def _complete(self, messages: list[dict[str, str]]) -> str:
         response = self._client.chat.completions.create(

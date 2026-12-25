@@ -28,7 +28,8 @@ More screenshots (archive, sources, detail, mobile, live run, settings errors): 
 - **Prevents silent failure**: confidence below 0.60, missing evidence, or title-only evidence outside IA becomes `Unrated — needs review`; ignored items are stored with a reason and never enter the digest; unsupported quotes are dropped.
 - **Produces the alert digest**: Digest page grouped by impact with filters and counts, card detail page with evidence + provenance + snapshot, searchable Archive (including ignored/rejected), Sources & runs page, and a downloadable Markdown digest (`/digest.md`).
 - **Human review**: Approve / Reject / Reopen with note (rejection requires a note); append-only review history; rejected cards leave the digest and remain in the Archive.
-- **LLM settings in the app** (`/settings`): first-class presets for **ChatGPT / OpenAI** and **DeepSeek** plus any OpenAI-compatible endpoint; **Test connection** sends a tiny chat completion and maps 401/403/404/429/timeout/network errors to clear messages; saved API keys are **encrypted at rest** with Fernet and never rendered back; saved settings take precedence over `.env` and apply to the next collection run.
+- **LLM settings in the app** (`/settings`): first-class presets for **ChatGPT / OpenAI** and **DeepSeek** plus any OpenAI-compatible endpoint. There is one **Test connection** action: if the test passes, the settings are **saved automatically (encrypted)**; if it fails, the reason (401/403/404/429/400/timeout/connection/validation) is shown and saved settings stay unchanged. API keys are encrypted at rest with Fernet and never rendered back; saved settings take precedence over `.env` and apply to the next collection run.
+- **Full text + original PDFs saved** (`schema v3`): full extracted announcement body is stored up to 200k chars (LLM prompt now receives up to 30k chars instead of 6k); source PDFs (MPFA circulars) are stored under `data/attachments/` with SHA-256/size metadata, deduped, and downloadable from the card detail page. IA remains headline-only (Cloudflare-blocked; no bypass).
 
 ---
 
@@ -52,8 +53,9 @@ python -m app.cli serve                         # http://127.0.0.1:8000
 Open <http://127.0.0.1:8000> and go to **Settings** to configure an LLM:
 
 1. Choose **ChatGPT / OpenAI** or **DeepSeek** (or Custom for another OpenAI-compatible endpoint).
-2. Click **Test connection** — it sends one tiny chat completion and reports authentication, model, quota, timeout or network errors.
-3. Click **Save settings** — the key is encrypted with Fernet and stored in SQLite; the next collection run uses it.
+2. Click **Test connection** — it sends one tiny chat completion.
+   - **Success:** the settings are saved automatically (API key encrypted with Fernet and stored in SQLite); the next collection run uses them.
+   - **Failure:** the reason is shown (authentication, model, quota, timeout, network or validation) and nothing is saved / existing settings are unchanged.
 
 Without saved settings or an `.env` key the app runs in deterministic **heuristic mode** and says so on the Digest and Sources pages. `.env` remains a headless fallback:
 
@@ -117,7 +119,7 @@ Hard boundaries:
 
 **Pipeline:** `CollectService.run()` → per-source `fetch(limit, days)` → normalise → `upsert_announcement` by `(source, external_id)` + content hash (unchanged items skipped) → analyse only new/changed/unanalysed items → append analysis version → record `SourceRun` (`ok` / `error`; collection summary `ok` / `partial` / `error`). The runtime analyzer resolves **saved encrypted settings → environment fallback → heuristic**; saving or removing settings invalidates the cached collection service so the next run picks up the change.
 
-**Persistence (SQLite schema v2):** `announcements`, `analyses` (append-only versions), `reviews` (append-only events), `source_runs`, `llm_config` (single encrypted row), `meta.schema_version`; forward-only migration runner with fail-fast on newer schema. Version 1 databases migrate to v2 automatically on startup without data loss.
+**Persistence (SQLite schema v3):** `announcements` (full extracted body up to 200k chars), `attachments` (saved source PDFs with SHA-256/size/source URL; files under gitignored `data/attachments/`), `analyses` (append-only versions), `reviews` (append-only events), `source_runs`, `llm_config` (single encrypted row), `meta.schema_version`; forward-only migration runner with fail-fast on newer schema. v1/v2 databases migrate automatically to v3 on startup without data loss.
 
 **LLM key protection:** API keys are encrypted with Fernet (AES-128-CBC + HMAC) using `APP_SECRET_KEY` or the auto-generated gitignored file `data/.secret_key`. The plaintext key is never sent to templates, written to logs, or returned by any endpoint; `Settings` shows only "Saved (encrypted)". A wrong/rotated encryption key is detected and reported so the user can re-enter the key.
 
@@ -142,12 +144,13 @@ Only public data is used. No client data, PII or credentials are stored. Page co
 
 | Evidence | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, lint, mypy, 169 tests, compileall |
-| `python scripts/e2e.py` | **PASS** — 57 browser assertions (Chromium, desktop + mobile, seeded temp DB, includes Settings save/remove and no-key validation) |
-| LLM settings | Encrypted save/keep/remove, env precedence, schema v1→v2 migration, decrypt-error recovery, provider presets and error mapping covered by unit/integration tests; real OpenAI SDK path verified against a local mock (success + HTTP 401) and against **real DeepSeek** (`deepseek-flash`) |
-| Real LLM live test (DeepSeek `deepseek-flash`) | Connection test **PASS** (7.5 s); key saved encrypted (ciphertext check) and `/models` listed `deepseek-flash`, `deepseek-v4-pro`; full live re-analysis **4/4 sources, 25/25 items analysed with `deepseek-flash`** (`llm` method); AMCM Chinese items translated and correctly triaged (e.g. Bond Connect → Ignore); live digest now shows LLM summaries/ratings |
+| `python scripts/check.py` | **PASS** — format, lint, mypy, 176 tests, compileall |
+| `python scripts/e2e.py` | **PASS** — 67 browser assertions (Chromium, desktop + mobile, seeded temp DB + local OpenAI-compatible mock: validation failure, real 401 failure without save, successful test auto-save, remove) |
+| LLM settings | Encrypted save/keep/remove, single Test connection auto-save-on-success, failure leaves existing config unchanged, env precedence, schema v1→v3 migration, decrypt-error recovery, provider presets and error mapping covered by tests; real SDK path verified against local mock (success + 401) and **real DeepSeek `deepseek-flash`** |
+| Real LLM live test (DeepSeek `deepseek-flash`) | Connection test **PASS** (~7.5 s); `/models` listed `deepseek-flash`, `deepseek-v4-pro`; final live re-analysis **4/4 sources, 25/25 items analysed with `deepseek-flash`** (latest methods `llm: 25`; impacts Ignore 15, Low 9, Medium 1); AMCM Chinese items translated/triaged; MPFA full text **19,891 chars** + **228 KB PDF** saved and downloadable |
+| Full text / PDF storage | MPFA PDF persisted to `data/attachments/` with SHA-256 (deduped, idempotent re-run), full text no longer truncated at 12k, prompt cap 30k; IA explicitly reports no full text/PDF (Cloudflare); attachment download route verified inline `application/pdf` |
 | Live collection smoke | **4/4 sources healthy**, 25 announcements collected and analysed; re-run **0 new / 0 analysed**; web `/run` endpoint verified live |
-| Visual review | Desktop 1280×900 and mobile 390×844 screenshots reviewed (including Settings default/saved/error/live states and live LLM digest/detail); defects fixed (logo mark, mobile metric gap, quote clipping, badge wrapping) |
+| Visual review | Desktop 1280×900 and mobile 390×844 screenshots reviewed (including single-button Settings, live LLM digest/detail, saved PDF/full text section); defects fixed (logo mark, mobile metric gap, quote clipping, badge wrapping) |
 
 Full evidence, code-inspection results, skill usage record and known limitations: [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
@@ -157,7 +160,8 @@ Full evidence, code-inspection results, skill usage record and known limitations
 - The live DeepSeek key is stored encrypted in the local `data/app.db` using the gitignored `data/.secret_key`; neither the key nor the key file is committed. To disable LLM mode, click **Remove saved settings** in `/settings` (or delete the local DB); the app falls back to heuristic mode.
 - Prototype scope only: no email/Teams dispatch, scheduler, 4-hour SLA/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. `/settings` is local-admin only (same no-auth prototype boundary).
 - Review form has no authentication (labelled on the page).
-- IA is headline-only; MPFA covers one watch page; AMCM is limited to the API's latest 5 per category.
+- IA is headline-only and has no saved PDF/full text (Cloudflare blocks plain HTTP; no bypass); MPFA covers one watch page; SFC appendix PDFs are not fetched; AMCM is limited to the API's latest 5 per category and stores cleaned HTML text (no PDFs).
+- Saved PDFs live locally under `data/attachments/` (gitignored), not in GitHub; production should move them to object storage with retention rules.
 - Keyboard-only and screen-reader audits, Firefox/WebKit E2E and a hosted demo URL were not part of this pass.
 
 ---
@@ -172,7 +176,7 @@ app/
   cli.py                  collect | digest | serve
   domain/                 models, rules, text, hashing, time helpers
   application/            ports, collect, digest, archive, review, source_health, llm_config
-  infrastructure/         sqlite db/repositories, secrets (Fernet), llm_tester, http client, sources/, analyzers/
+  infrastructure/         sqlite db/repositories (schema v3), attachments store, secrets (Fernet), llm_tester, http client, sources/, analyzers/
   web/                    routes.py, formatting.py, templates/ (incl. settings.html), static/
 tests/
   fixtures/               Real trimmed source snapshots + LLM response fixture
@@ -192,7 +196,8 @@ data/                     SQLite file at runtime (gitignored)
 |---|---|
 | [`docs/TECHNICAL_CONTRACT.md`](docs/TECHNICAL_CONTRACT.md) | Architecture, domain rules, SQLite schema, source adapters, analysis contract, edge cases, security |
 | [`docs/PAGE_DESIGN.md`](docs/PAGE_DESIGN.md) | "Regulatory Desk" visual direction, wireframes, components, states, accessibility |
-| [`docs/TASKS.md`](docs/TASKS.md) | T0–T8 task breakdown with scope, dependencies, tests, manual checks and gate evidence |
+| [`docs/TASKS.md`](docs/TASKS.md) | T0–T8 task breakdown + T9/T10 extensions (LLM settings, full text/PDF storage) |
+| [`docs/LLM_ANALYSIS_CHAIN.md`](docs/LLM_ANALYSIS_CHAIN.md) | LLM analysis chain review: provider resolution, full prompt v1, validation/fallback, live DeepSeek observations, storage policy, gaps for Part 4 |
 | [`docs/ENGINEERING_SETUP.md`](docs/ENGINEERING_SETUP.md) | Toolchain, quality gate, testing layers, migrations, Git/GitHub workflow |
 | [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) | Requirement traceability, command results, live smoke counts, code inspection, visual review, skills, limits |
 | [`docs/prd/PRD_v0.5.md`](docs/prd/PRD_v0.5.md) | Full PRD (English); Chinese translation in [`PRD_v0.5_zh.md`](docs/prd/PRD_v0.5_zh.md) |

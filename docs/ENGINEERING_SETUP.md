@@ -36,6 +36,7 @@ This document fixes how the prototype is built, checked and delivered so that "i
 | `DATABASE_PATH` | `data/app.db` | SQLite file path |
 | `APP_SECRET_KEY` | unset | Fernet key for encrypting saved LLM API keys; if unset a key file is generated at `SECRET_KEY_PATH` |
 | `SECRET_KEY_PATH` | `data/.secret_key` | Gitignored local Fernet key file (auto-created, `0600` where supported) |
+| `ATTACHMENTS_DIR` | `data/attachments` | Gitignored local store for original PDFs/attachments (SHA-256 filenames, traversal-safe) |
 | `LLM_API_KEY` | unset | Fallback LLM key when no settings are saved in `/settings` |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Fallback OpenAI-compatible endpoint |
 | `LLM_MODEL` | `gpt-4o-mini` | Fallback model name (e.g. `deepseek-flash`) |
@@ -88,6 +89,7 @@ Part3_Prototype/
       db.py              connection, schema v2, ordered migrations
       repositories.py    SQLite repository implementations
       secrets.py         FernetSecretBox (encrypt/decrypt saved API keys)
+      attachments.py     AttachmentStore (local PDF/full-file store, traversal-safe)
       llm_tester.py      OpenAI-compatible connection test + error mapping
       http.py            allowlist, UA, timeout, retry/backoff, size guard
       sources/           base.py, ia.py, mpfa.py, sfc.py, amcm.py
@@ -153,8 +155,8 @@ python scripts/e2e.py     # required before T7/T8 gates, not on every inner-loop
 
 ## 6. Data versioning and migrations
 
-- `meta.schema_version` starts at `1`; `apply_migrations(conn)` applies ordered migrations in a transaction. Current schema version is **2**.
-- Migration 2 adds `llm_config` (single-row encrypted LLM settings). A v1 database migrates automatically to v2 on startup; the migration test builds a real v1 database with an announcement and proves the row survives and the new table exists (article failure mode 17.4).
+- `meta.schema_version` starts at `1`; `apply_migrations(conn)` applies ordered migrations in a transaction. Current schema version is **3**.
+- Migration 2 adds `llm_config` (single-row encrypted LLM settings); migration 3 adds `attachments` (full PDF/file evidence with SHA-256, size, source URL, storage path). A v1 database migrates automatically through v2 to v3 on startup; the migration test builds a real v1 database with an announcement and proves the row survives and both tables exist (article failure mode 17.4).
 - No destructive migration, no automatic DB reset in any environment. If the file's version is newer than the code supports: fail fast with instructions.
 - Old fixtures remain readable via the migration test; future schema changes must add a migration + a vN → vN+1 data-preservation test.
 - Backups for demo: SQLite file can be copied; `data/*.db`, `data/.secret_key` and `.env` are gitignored and never committed.

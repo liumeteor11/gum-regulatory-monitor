@@ -23,7 +23,8 @@
 | Produce an alert digest (email, Teams or simple page) | Digest page with impact groups, filters, counts, empty states; card detail; searchable archive; sources/runs; Markdown export `/digest.md` | Web tests + E2E + visual review; screenshots in `docs/evidence/screenshots/` | **Verified** |
 | Human review / audit (PRD §5.6, lightweight prototype scope) | Approve / Reject / Reopen with note (reject requires note); append-only review history; ignored items excluded | Unit tests + web tests + E2E approve/reject/reopen flows | **Verified** |
 | Idempotent collection, failure isolation, persistence | Unique `(source, external_id)`, content-hash skip, per-source error isolation, SQLite reopen test | Integration tests; live second run: 0 new / 0 analysed; run 1 first live: 25 new / 25 analysed | **Verified** |
-| T9 — LLM settings UI, ChatGPT / DeepSeek presets, test connection, encrypted save, errors | `/settings` page, `LLMConfigService`, `FernetSecretBox`, `OpenAICompatibleTester`, schema v2 `llm_config`, env fallback, runtime analyzer resolution | 53 new tests (169 total), 9 new E2E assertions (57 total), real OpenAI SDK vs local mock (success + 401), **real DeepSeek `deepseek-flash` connection test + 25/25 live items analysed via LLM**, settings screenshots, DB ciphertext check | **Verified live (DeepSeek `deepseek-flash`)** |
+| T9 — LLM settings UI, ChatGPT / DeepSeek presets, test connection, encrypted save, errors | `/settings` page, `LLMConfigService`, `FernetSecretBox`, `OpenAICompatibleTester`, schema v2 `llm_config`, env fallback, runtime analyzer resolution | Real OpenAI SDK vs local mock (success + 401), **real DeepSeek `deepseek-flash` connection test + 25/25 live items analysed via LLM**, settings screenshots, DB ciphertext check | **Verified live (DeepSeek `deepseek-flash`)** |
+| T10 — Test-and-save UX, full text/PDF storage, LLM chain review | Single `Test connection` action auto-saves on success / leaves config unchanged on failure; schema v3 `attachments`; `AttachmentStore`; MPFA PDF + full text (200k cap, prompt 30k); detail download; safe fallback Unrated; `LLM_ANALYSIS_CHAIN.md` | 176 tests, 67 E2E assertions (local mock 401 + auto-save), live MPFA 19,891 chars + 228,185-byte PDF downloadable, final 25/25 `llm` analyses | **Verified live + tests** |
 
 ---
 
@@ -33,21 +34,22 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 
 | Command | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (38 source files), 169 unit/integration/web tests, compileall |
-| `python scripts/e2e.py` | **PASS** — 57 browser assertions; Chromium; seeded temp DB; desktop 1280×900 + mobile 390×844; includes settings preset/validation/encrypted save/remove; screenshots saved |
-| Fresh-clone smoke (commit `307e904`, after T9) | **PASS** — cloned to a temp dir, created a clean `.venv`, `pip install -r requirements-dev.txt` (including `cryptography`) succeeded, `python scripts/check.py` passed 169 tests (one third-party Starlette/anyio deprecation warning, no failures) |
+| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (39 source files), **176** unit/integration/web tests, compileall |
+| `python scripts/e2e.py` | **PASS** — **67** browser assertions; Chromium; seeded temp DB + local OpenAI-compatible mock; desktop 1280×900 + mobile 390×844; includes single Test connection: missing-key failure, real SDK 401 failure no-save, successful auto-save, remove; screenshots saved |
+| Fresh-clone smoke | **PASS** for T9 baseline (`307e904`, 169 tests); T10 fresh-clone re-run recorded in delivery commit |
 | GitHub remote delivery | **PASS** — public repo created; `main` + tag `part3-prototype-v1` pushed; `git ls-remote origin` verified remote `main` equals local `HEAD`; GitHub Actions CI workflow passed on the pushed commits |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
-Test inventory (169 passing):
+Test inventory (176 passing):
 
 - Domain & text: word caps, tag derivation, evidence normalisation, hashing, Unrated rules, title-only exceptions.
 - Repository & migration: upsert/dedupe/update, latest analysis, append-only reviews, source runs, reopen persistence, newer-schema failure, **v1→v2 migration with data preservation**, `llm_config` CRUD.
 - Sources: fixture parsers for IA RSS, MPFA HTML (+ PDF failure path), SFC search/detail/partial failure, AMCM JSON; HTTP allowlist/retry/403/redirect/size/JSON tests.
 - Analyzers: heuristic determinism and degraded Chinese mode; LLM valid/repair/fallback/timeout/evidence/confidence tests (fake client, no network).
 - Services: collect pipeline idempotency/change detection/failure isolation/recovery; digest grouping/filters/Markdown; archive filters/pagination; review rules; source health.
-- **LLM settings (53 new tests)**: Fernet roundtrip/key-file/env-key/invalid-key errors; provider presets/order; Base URL/provider/model validation; encrypted save; blank-key retention; env fallback/precedence; corrupt-key detection/recovery; runtime resolution saved > env > heuristic + analyzer construction; connection tester success/empty choices and 401/403/404/429/400/timeout/connection/500 mapping without key leakage; settings web flows (save/test/remove/env/corrupt/validation/no key in HTML or DB plaintext).
+- **LLM settings (T9/T10)**: Fernet roundtrip/key-file/env-key/invalid-key errors; provider presets/order; Base URL/provider/model validation; single Test connection success auto-saves encrypted settings, failure shows reason and does not save/overwrite existing config, save-failure branch, blank-key reuse, env fallback/precedence, corrupt-key recovery; runtime resolution saved > env > heuristic; connection tester success/empty choices and 401/403/404/429/400/timeout/connection/500 mapping without key leakage; key absent from HTML and DB plaintext.
+- **Full text/PDF storage (T10)**: `AttachmentStore` path traversal safety/sha/dedupe/empty rejection; repository attachment CRUD + dedupe; pipeline saves full body >12k exactly + PDF attachment idempotently; web detail lists attachment/download (inline `application/pdf`), 404 for unknown/missing, IA explicit no-full-text message; MPFA adapter attaches PDF; v1→v3 migration; prompt cap 30k + `[truncated]`; LLM fallback forced provisional Unrated (including when heuristic would have Ignored).
 - Web: digest/detail/archive/sources/run/review routes, empty states, XSS escaping, 422 validation, 404s.
 
 ---
@@ -101,19 +103,21 @@ A real DeepSeek API key was configured through the same encrypted-save path used
     SFC   OK    fetched=8 new=0 updated=0 analysed=8 38.0s
     AMCM  OK    fetched=8 new=0 updated=0 analysed=8 33.9s
   ```
-- **Stored state after real LLM run:** 25 cards, latest analyses `{'llm': 25}`, models `{'deepseek-flash': 25}`; impacts `Ignore 17, Low 8` (0 Unrated); evidence basis `title 8, content 17`; tags `Macau 8, Insurance & Benefits 4, MPF 4, ORSO 1`; default 30-day digest: Low 7, pending 7, ignored 11.
+- **T10 backfill with full text + PDF** (`collect --days 90 --limit 8 --reanalyze`): MPFA item became **updated=1** with full extracted PDF text **19,891 chars** (previously truncated at 12,000) and original PDF **`cir-20261130-e.pdf` 228,185 bytes** saved under `data/attachments/`; full re-run summary 4/4 healthy, 0 new, 25 analysed. One SFC item (DA YUE restriction notice) hit a transient LLM validation failure after the repair retry and fell back to heuristic; a direct retry returned Ignore 0.9. Fallback was hardened to provisional `Unrated — needs review` (never a confident High/Low or silent Ignore), and `collect --source SFC --reanalyze` re-analysed all 8 SFC items (`1/1 healthy, 8 analysed`).
+- **Final stored state after real LLM run:** 25 cards, latest analyses `{'llm': 25}`, models `{'deepseek-flash': 25}`; impacts `Ignore 15, Low 9, Medium 1` (0 Unrated; 10 relevant, 15 ignored); default 30-day digest: **Medium 1, Low 7, pending 8, ignored 10**; MPFA attachment downloadable (`GET /attachments/1` → 200, `application/pdf`, 228,185 bytes, `Content-Disposition: inline`).
 - **Quality spot-checks:**
-  - MPFA cybersecurity circular: plain-English TL;DR, MPF tag, 3 verbatim quotes, board-oversight action and key dates; rating observed **Medium** in the direct sample call and **Low** after full re-run (temperature 0.1; the LLM re-rated the reminder as reiterating existing guidance with no new obligations). This variance is an honest Part 4 backtest finding — human review still matters.
+  - MPFA cybersecurity circular: full 19,891-char PDF read by the LLM; plain-English TL;DR, MPF tag, 3 verbatim quotes, board-oversight action, key dates; rating observed **Medium → Low → Medium** across runs at temperature 0.1 (same prompt/model). This variance is an honest Part 4 backtest finding — human review still matters.
   - AMCM Bond Connect “Southbound Trading” item (Chinese): title translated to English (`Bond Connect "Southbound Trading" Officially Extends to the Macau Bond Market`), TL;DR in English, correctly rated **Ignore** as bond-market infrastructure outside GUM's MPF/ORSO/insurance scope, with two verbatim Chinese quotes preserved as evidence.
   - IA title-only items: summaries explicitly state that only the headline is available; `evidence_basis = title`; no invented detail.
-- **Security:** the key appears only inside the local encrypted DB row; page HTML, logs and repository files do not contain it (tests assert key absence in responses; redacted output scripts never print it). Remove the saved settings in `/settings` to return to heuristic mode.
+  - Failed-LLM fallback test: heuristic draft is forced to `Unrated — needs review` (`confidence ≤ 0.55`) with a review prompt; a heuristic Ignore is converted to Unrated rather than silently dropped.
+- **Security:** the key appears only inside the local encrypted DB row; page HTML, logs and repository files do not contain it (tests assert key absence in responses; redacted output scripts never print it). The single **Test connection** action auto-saves only after a successful real call; failed tests show the reason and leave saved settings untouched. Remove the saved settings in `/settings` to return to heuristic mode.
 
 **Observed source caveats (honest limits):**
 
-- IA pages return Cloudflare 403 to plain HTTP; only the official RSS is used, headline-only (`evidence_basis = title`). No bypass attempted.
-- MPFA public site reset connections intermittently during research; the HttpClient retries transient failures. Only one circular fell inside the 90-day window at run time; the adapter parses the dated PDF list and extracts PDF text (12,000-char cap).
-- SFC detail calls are best-effort; search results are kept if detail fails. The 8 SFC items collected in this window included low-value news items that heuristic mode mostly ignored.
-- AMCM API returns at most the latest 5 items per category (4 categories); the adapter collected 8 (2 categories × 5, limited to 8). Chinese content is marked Unrated until an LLM key is configured.
+- IA pages return Cloudflare 403 to plain HTTP; only the official RSS is used, headline-only (`evidence_basis = title`); no full text/PDF can be saved for IA without a browser session. No bypass attempted.
+- MPFA public site reset connections intermittently during research; the HttpClient retries transient failures. Only one circular fell inside the 90-day window at run time; the adapter parses the dated PDF list, extracts text from all pages (200,000-char safety cap; MPFA item 19,891 chars) and saves the original PDF.
+- SFC detail calls are best-effort; search results are kept if detail fails. SFC body is stored as cleaned HTML text; appendix PDFs are not fetched in the prototype (sampled live `appendixDocList` was empty).
+- AMCM API returns at most the latest 5 items per category (4 categories); the adapter collected 8 (2 categories × 5, limited to 8). Stored body is cleaned HTML text; no PDF attachment is exposed by this feed. Chinese items are translated when an LLM key is configured; without a key they show `Unrated — needs review`.
 
 ---
 
@@ -146,7 +150,8 @@ A real DeepSeek API key was configured through the same encrypted-save path used
 | `live-digest-desktop.png`, `live-detail-desktop.png`, `live-sources-desktop.png`, `live-archive-desktop.png`, `live-digest-mobile.png` | Real live collection output (25 items, heuristic mode, all 4 sources healthy) |
 | `settings-desktop.png`, `settings-error-desktop.png`, `settings-mobile.png` | Settings page before a key: default heuristic state, provider switch to DeepSeek with auto-filled URL/model, missing-key validation error, 390 px layout |
 | `settings-saved-desktop.png` | E2E saved state: encrypted DeepSeek config, LLM analysis mode, key absent from form, remove action |
-| `live-settings-desktop.png`, `live-settings-mobile.png` | Live Settings page with real saved DeepSeek `deepseek-flash` config: LLM analysis, encrypted key, no key shown; mobile layout |
+| `live-settings-desktop.png`, `live-settings-mobile.png` | Live Settings page with real saved DeepSeek `deepseek-flash` config: single Test connection action, LLM analysis, encrypted key, no key shown; mobile layout |
+| `live-detail-attachments-desktop.png` | Live MPFA card after T10: full extracted text 19,891 chars, **Saved original files** `cir-20261130-e.pdf` 222.8 KB with SHA-256 and inline download |
 | `live-digest-llm-viewport.png`, `live-digest-llm-desktop.png`, `live-detail-llm-desktop.png` | Live digest and detail after 25-item real LLM re-analysis: LLM summaries, `llm · deepseek-flash` provenance, evidence, title-only IA handling |
 
 **Defects found in visual review and fixed:**
@@ -193,7 +198,9 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 | Item | Status / reason | Impact |
 |---|---|---|
 | Live LLM — provider coverage | **DeepSeek `deepseek-flash` verified live** (connection test + 25/25 items re-analysed). No real OpenAI/ChatGPT key was tested; that preset uses the same OpenAI-compatible SDK path and is covered by unit tests + local mock | ChatGPT preset unverified against the real OpenAI service; DeepSeek model names can vary by account (UI accepts any model name) |
-| LLM rating variance | MPFA cybersecurity circular rated **Medium** in one sample call and **Low** in the full re-run (temperature 0.1, same model) | Human review/Part 4 calibration still required; stored analyses are versioned and re-analysis appends a new version; the UI/provenance records model & prompt version |
+| LLM rating variance / transient failures | MPFA cybersecurity circular rated **Medium → Low → Medium** across runs at temperature 0.1 (same prompt/model); one SFC item transiently failed LLM validation and was re-run successfully (Ignore 0.9) | Human review/Part 4 calibration still required; stored analyses are versioned; LLM failures now force provisional `Unrated — needs review` (never confident High/Low or silent Ignore) |
+| Full-text/PDF source coverage | MPFA PDFs saved with full text; SFC body stored as cleaned HTML text (appendix PDFs not fetched); AMCM body stored, no PDFs in feed; IA has neither full text nor PDF (Cloudflare) | Key items have body + PDF where the source exposes them; IA/SFC appendix gaps documented; production could add SFC appendix fetch, IA browser session/email parsing, OCR for scanned PDFs |
+| Attachments storage | Local `data/attachments/` (gitignored) + SQLite metadata; SHA-256, size, path traversal-safe; not committed to Git | For production use object storage + retention/immutability; PDFs are local demo evidence only |
 | LLM settings access control | `/settings` has no login in the prototype (consistent with the no-auth review form) | Local demo only; production should put settings behind admin auth/RBAC and keep `APP_SECRET_KEY` in a secret manager |
 | Live DeepSeek key storage | Stored encrypted in local `data/app.db` (gitignored) with generated `data/.secret_key` (gitignored); not committed; remove via `/settings` | Rotate the key if it was shared in chat or after evaluation; keep the encryption key out of backups/logs |
 | IA full text | Cloudflare blocks plain HTTP; only official RSS headlines are used | Summaries/evidence are title-only; `evidence_basis=title` shown on the card |
@@ -217,10 +224,11 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] All 4 adapters implemented; live run 4/4 healthy; failure isolation and zero-item error tested.
 - [x] Digest, detail, archive, sources and Markdown export demonstrate the five Part 3 bullets.
 - [x] Approve/Reject/Reopen persists with append-only audit; ignored stored/searchable, excluded from digest.
-- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (169 tests, 57 E2E assertions).
+- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (**176 tests, 67 E2E assertions**).
 - [x] Fresh clone + clean venv install + `check.py` passes (baseline commit `762cdb5`; re-run for T9 delivery).
 - [x] Evidence screenshots reviewed; defects fixed; no secrets/DB/venv tracked.
 - [x] T9: `/settings` supports ChatGPT/OpenAI + DeepSeek presets, test connection, encrypted save, clear errors, env fallback and removal; key plaintext never rendered/logged; v1→v2 migration preserves data.
 - [x] T9 real LLM: DeepSeek `deepseek-flash` connection test passed; 25/25 live items re-analysed with `llm` (`deepseek-flash`); live digest/detail/settings screenshots reviewed.
+- [x] T10: single Test connection auto-saves on success and shows failure reason without changing saved settings; full text (19,891 chars) + PDF (228,185 bytes) saved for MPFA and downloadable from detail; prompt cap 30k; safe Unrated fallback; `docs/LLM_ANALYSIS_CHAIN.md` written.
 - [x] Remote GitHub `main` SHA equals local `HEAD`; tag `part3-prototype-v1` pushed and verified — public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (re-verified after T9 push).
 - [x] Known limitations stated plainly above.

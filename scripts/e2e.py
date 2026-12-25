@@ -6,14 +6,17 @@ No regulator or LLM network access is required.
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +43,63 @@ from app.infrastructure.db import Database  # noqa: E402
 from app.infrastructure.repositories import SqliteRepository  # noqa: E402
 
 SHOTS = ROOT / "docs" / "evidence" / "screenshots"
+MOCK_LLM_KEY = "sk-e2e-mock-key"
+
+
+class _MockLLMHandler(BaseHTTPRequestHandler):
+    """Tiny OpenAI-compatible endpoint so E2E can exercise the real SDK path offline."""
+
+    def log_message(self, *args: object) -> None:
+        return
+
+    def do_POST(self) -> None:  # noqa: N802
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except ValueError:
+            body = {}
+        if self.path.rstrip("/") != "/v1/chat/completions":
+            self.send_response(404)
+            self.end_headers()
+            return
+        if self.headers.get("Authorization") != f"Bearer {MOCK_LLM_KEY}":
+            payload = {
+                "error": {
+                    "message": "Incorrect API key provided",
+                    "type": "invalid_request_error",
+                    "code": "invalid_api_key",
+                }
+            }
+            self.send_response(401)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode("utf-8"))
+            return
+        payload = {
+            "id": "chatcmpl-e2e-mock",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": body.get("model", "mock-model"),
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": "OK"},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 1, "total_tokens": 6},
+        }
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(payload).encode("utf-8"))
+
+
+def start_mock_llm_server() -> tuple[HTTPServer, int]:
+    server = HTTPServer(("127.0.0.1", 0), _MockLLMHandler)
+    port = int(server.server_address[1])
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, port
 
 
 def _port() -> int:
@@ -332,14 +392,16 @@ def main() -> int:
         print(f"PASS  {message}", flush=True)
 
     page: Page | None = None
+    mock_server: HTTPServer | None = None
     failure_shot = SHOTS / "e2e_failure.png"
     try:
         wait_for_health(base, proc)
+        mock_server, mock_port = start_mock_llm_server()
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             context = browser.new_context(viewport={"width": 1280, "height": 900})
             page = context.new_page()
-            page.set_default_timeout(10_000)
+            page.set_default_timeout(30_000)
 
             # 1. Digest renders, excludes ignored/rejected/old, groups in order.
             page.goto(f"{base}/", wait_until="networkidle")
@@ -466,9 +528,18 @@ def main() -> int:
             check("How impact is rated" in sources_text, "sources page shows rating legend")
             page.screenshot(path=str(SHOTS / "sources-desktop.png"), full_page=True)
 
-            # 7. LLM settings: validation, preset fill, encrypted save, mode switch, remove.
+            # 7. LLM settings: single Test connection action (auto-save on success only).
             page.goto(f"{base}/settings", wait_until="networkidle")
             check("LLM settings" in page.locator("main").inner_text(), "settings page renders")
+            check(
+                page.get_by_role("button", name="Save settings").count() == 0,
+                "no separate Save settings button",
+            )
+            check(
+                page.locator("form[data-settings-form]").get_attribute("action")
+                == "/settings/test",
+                "settings form posts to Test connection",
+            )
             page.select_option("#llm-provider", "deepseek")
             check(
                 page.input_value("#llm-base-url") == "https://api.deepseek.com/v1",
@@ -478,26 +549,59 @@ def main() -> int:
                 page.input_value("#llm-model") == "deepseek-flash",
                 "DeepSeek preset fills default model",
             )
-            page.get_by_role("button", name="Save settings", exact=True).click()
+
+            # 7a. Missing key: test fails with a clear reason and nothing is saved.
+            page.get_by_role("button", name="Test connection", exact=True).click()
             page.wait_for_load_state("networkidle")
+            missing_key_text = page.locator("main").inner_text()
+            check("Connection test failed" in missing_key_text, "missing key shows test failure")
             check(
-                "API key is required for the first save." in page.locator("main").inner_text(),
-                "saving without an API key shows validation error",
+                "API key is required to test the connection." in missing_key_text,
+                "missing key failure explains the reason",
             )
-            fake_key = "sk-e2e-fake-key-not-a-real-secret"
-            page.locator("#llm-api-key").fill(fake_key)
-            page.get_by_role("button", name="Save settings", exact=True).click()
+            check(
+                "Settings were not saved." in missing_key_text,
+                "failed test says settings were not saved",
+            )
+
+            # 7b. Wrong key against the local OpenAI-compatible mock -> real SDK 401 mapping.
+            page.select_option("#llm-provider", "custom")
+            page.locator("#llm-base-url").fill(f"http://127.0.0.1:{mock_port}/v1")
+            page.locator("#llm-model").fill("mock-model")
+            wrong_key = "sk-e2e-wrong-key"
+            page.locator("#llm-api-key").fill(wrong_key)
+            page.get_by_role("button", name="Test connection", exact=True).click()
+            page.wait_for_load_state("networkidle")
+            failed_text = page.locator("main").inner_text()
+            check("Connection test failed" in failed_text, "401 failure shows test failure")
+            check(
+                "Authentication failed" in failed_text and "401" in failed_text,
+                "401 failure reason is shown",
+            )
+            check("Settings were not saved." in failed_text, "401 failure does not save")
+            check(wrong_key not in page.content(), "failed key is not rendered back")
+
+            # 7c. Correct key -> test passes and auto-saves encrypted settings.
+            page.locator("#llm-api-key").fill(MOCK_LLM_KEY)
+            page.get_by_role("button", name="Test connection", exact=True).click()
             page.wait_for_load_state("networkidle")
             settings_saved = page.locator("main").inner_text()
             settings_saved_cf = settings_saved.casefold()
-            check("LLM settings saved." in settings_saved, "saving settings shows confirmation")
+            check("Connection test passed" in settings_saved, "successful test shows confirmation")
+            check(
+                "Settings saved (encrypted)" in settings_saved,
+                "successful test auto-saves settings",
+            )
             check(
                 "llm analysis" in settings_saved_cf
                 and "saved in app (encrypted)" in settings_saved_cf,
-                "saved settings switch app to LLM mode",
+                "auto-saved settings switch app to LLM mode",
             )
-            check(fake_key not in page.content(), "saved API key is not rendered back")
+            check("mock-model" in settings_saved, "saved model is shown in current configuration")
+            check(MOCK_LLM_KEY not in page.content(), "saved API key is not rendered back")
             page.screenshot(path=str(SHOTS / "settings-saved-desktop.png"), full_page=True)
+
+            # 7d. Remove saved settings -> back to heuristic mode.
             page.on("dialog", lambda dialog: dialog.accept())
             page.get_by_role("button", name="Remove saved settings", exact=True).click()
             page.wait_for_load_state("networkidle")
@@ -571,6 +675,9 @@ def main() -> int:
             pass
         return 1
     finally:
+        if mock_server is not None:
+            mock_server.shutdown()
+            mock_server.server_close()
         proc.terminate()
         try:
             proc.wait(timeout=8)
