@@ -6,7 +6,9 @@
 | **Date** | 2026-12-25 |
 | **Windows** | Latest 30 days: 2026-11-25 12:00 UTC → 2026-12-25 12:00 UTC · Previous 60 days: 2026-09-26 12:00 UTC → 2026-11-25 12:00 UTC · Full 3 months: 2026-09-26 → 2026-12-25 |
 | **Model / prompt** | DeepSeek `deepseek-flash` · final `analysis-v4` |
-| **Artifacts** | `docs/part4/golden_set_30d.json`, `golden_set_60d_prev.json`, `golden_set_90d.json`, `backtest_30d_v2.md`, `backtest_30d_v3.md`, `backtest_30d_v4.md`, `backtest_60d_v4.md`, `backtest_90d_v4.md`, `ONGOING_RUNNING_PLAN.md` |
+| **Artifacts** | `docs/part4/golden_set_30d.json`, `golden_set_60d_prev.json`, `golden_set_90d.json`, `backtest_30d_v2.md`, `backtest_30d_v3.md`, `backtest_30d_v4.md`, `backtest_60d_v4.md`, `backtest_90d_v4.md`, `ONGOING_RUNNING_PLAN.md`, `SOURCE_COVERAGE_AUDIT.md` |
+
+> **Coverage correction (added after the user challenged the 115-item count):** 115 is the output of the prototype's current watch pages, **not the full 3-month regulator universe**. A web/source audit found material missed MPFA and IA items — including MPFA Phase One MPF Full Portability (High) and an IA cyber-testing/incident-notification circular covering licensed brokers (High/Medium). The 96.4% recall below is therefore **recall on the watched-source dataset only**; including the missed items would lower it to roughly 75% and introduce at least one missed High. See `SOURCE_COVERAGE_AUDIT.md` before using these metrics as a go-live gate.
 
 ---
 
@@ -231,7 +233,8 @@ The backtest command prints metrics and writes Markdown + optional JSON; it does
 
 ## 8. Limitations and next steps
 
-- **No manual High item** was present in the 3-month window (4 Medium, 24 Low); High-recall remains to be stress-tested with a labelled High set before production go-live.
+- **Coverage bias / missed High items:** the 115-item dataset excludes several MPFA and IA publications; a post-backtest web audit found MPFA Phase One Full Portability (High), revised MPF Guidelines/Code, MPFA ORSO cyber/audit/withdrawal/marketing items, and an IA cyber circular for brokers. The 96.4% recall is conditional on the watched-source dataset; see `SOURCE_COVERAGE_AUDIT.md`. Expand sources and re-run the golden set before treating recall as a go-live gate.
+- **No manual High item** was present in the collected 3-month window (4 Medium, 24 Low); High-recall remains to be stress-tested with a labelled High set before production go-live (the missed MPFA Full Portability item is a High candidate outside the collected set).
 - **Single-reviewer baseline:** labels are manual desk judgements made in this exercise, not independently double-labelled by GUM Compliance; rationale is stored per item for review.
 - **Source coverage:** AMCM latest-5/category limits historical backtest recall; MPFA one page; IA headline-only; SFC appendix PDFs not fetched. Manual reading of other pages/emails could find items outside this dataset; source expansion and safety nets are in the ongoing plan.
 - **Cross-source duplicates** are flagged in the report but not yet merged in the UI; add canonical linking in the first production iteration.
