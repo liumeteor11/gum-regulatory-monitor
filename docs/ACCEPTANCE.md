@@ -39,6 +39,7 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 | `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (40 source files), **183** unit/integration/web tests, compileall |
 | `python scripts/e2e.py` | **PASS** — **67** browser assertions; Chromium; seeded temp DB + local OpenAI-compatible mock; desktop 1280×900 + mobile 390×844; includes single Test connection: missing-key failure, real SDK 401 failure no-save, successful auto-save, remove; screenshots saved |
 | Fresh-clone smoke (final T11 commit `c8af0d9`) | **PASS** — clean local clone of `c8af0d9` (42 files changed in T11 commit); `python scripts/check.py` passed **177 tests** (format, lint, mypy, compileall). |
+| Fresh-clone smoke (final T12 commit `0ece6a2`) | **PASS** — clean local clone of `0ece6a2`; `python scripts/check.py` passed **183 tests** (format, lint, mypy, compileall). |
 | GitHub remote delivery | **PASS** — public repo `https://github.com/liumeteor11/gum-regulatory-monitor`; `main` pushed through T11 commit `c8af0d9`; remote `main` and tag `part3-prototype-v1` both verified at `c8af0d9` via GitHub API; GitHub Actions CI run `51706577373` completed **success** on `c8af0d9` |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
