@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">In-app inbox</p>
+  <h1>Notifications</h1>
+  <p class="lede">New relevant updates found by scheduled or manual collection. Ignored items stay in the Archive.</p>
+</section>
+
+<div class="notifications-toolbar">
+  <p class="sources-summary">{{ unread_count }} unread · {{ notifications|length }} recent notification{% if notifications|length != 1 %}s{% endif %}</p>
+  {% if unread_count %}
+  <form method="post" action="/notifications/read-all">
+    <button class="btn btn-secondary btn-sm" type="submit">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+<section class="notification-list" aria-label="Recent notifications">
+  {% for n in notifications %}
+  <article class="notification-card {% if not n.is_read %}is-unread{% endif %}">
+    <div class="notification-card-head">
+      <span class="impact-badge impact-{{ n.impact.value|lower }}">{{ 'Needs review' if n.impact.value == 'Unrated' else n.impact.value }}</span>
+      <span class="source-badge">{{ n.source.value }}</span>
+      <span class="muted small">{{ n.created_at|format_datetime }}</span>
+      {% if not n.is_read %}<span class="notification-unread">NEW</span>{% endif %}
+    </div>
+    <h2 class="notification-title"><a href="/notifications/{{ n.id }}/open">{{ n.title }}</a></h2>
+    {% if n.message %}<p class="notification-message">{{ n.message }}</p>{% endif %}
+    <div class="notification-actions">
+      <a class="btn btn-secondary btn-sm" href="/notifications/{{ n.id }}/open">Open card <span aria-hidden="true">→</span></a>
+      {% if not n.is_read %}
+      <form method="post" action="/notifications/{{ n.id }}/read">
+        <button class="btn btn-quiet btn-sm" type="submit">Mark as read</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="empty-state">
+  <p class="eyebrow">Inbox empty</p>
+  <h2>No notifications yet.</h2>
+  <p>When scheduled or manual collection finds a new relevant update, it will appear here and in the Notifications badge.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="/sources">Check sources &amp; scheduler</a>
+    <a class="btn btn-secondary" href="/">Open digest</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

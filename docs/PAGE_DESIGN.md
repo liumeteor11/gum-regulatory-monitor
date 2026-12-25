@@ -331,3 +331,13 @@ Active nav item: teal text + 2 px underline. "Run collection" is the only primar
 | Sources | Latest run per source shown; error message visible; recent runs listed; run button triggers collection and flash summary; rating legend present; link to LLM settings. |
 | Settings | ChatGPT/OpenAI, DeepSeek and Custom options; provider preset fills Base URL/model; single Test connection button (no Save button); success auto-saves encrypted settings; failure shows reason and does not save or overwrite existing config; blank key keeps saved key on success; key absent from HTML/logs; unreadable saved key shows recovery error; remove falls back correctly; mode badge updates across pages. |
 | Global | No external network requests from the page except explicit Test connection; 404/500 branded; keyboard-only navigation works; mobile 390×844 has no horizontal scrolling. |
+
+
+---
+
+## Addendum — Notifications inbox and scheduler panel
+
+- **Navigation:** `Notifications` link between Digest and Archive with an unread count badge (hidden when zero); updates by server render and 20s in-app polling, which also shows a dismissible toast when new unread items appear.
+- **`/notifications`:** inbox of new relevant items created by scheduled or manual collection. Each card shows impact badge, source, created time, title linking to the card, TL;DR message, `Open card` and `Mark as read`; unread cards have an accent left border and `NEW` tag; toolbar has unread/recent count and `Mark all as read`; empty state explains scheduled collection.
+- **`/sources`:** adds a **Background scheduler** panel above source cards showing enabled/running/error status, cadence (15 min weekday 07:45–20:00 HKT; 60 min otherwise), last start/finish, next run, last result counts, last error, and a hint when `SCHEDULER_ENABLED=false`.
+- **Responsive:** badges/cards/toast stack cleanly at 390px; no horizontal overflow (E2E checked).

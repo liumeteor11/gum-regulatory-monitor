@@ -466,3 +466,28 @@ This addendum moves the prompt to **`analysis-v4`** and adds the Part 4 backtest
 - **IA:** official RSS remains primary. IA circulars/guidelines return Cloudflare 403/challenge to HTTP and headless browser; no bypass is implemented. `python -m app.cli discover --source IA --days 90` provides a **discovery-only** fallback via Google News RSS (5 IA queries, 1.5s spacing, allowlisted redirects only) with a verification warning; results are not ingested as full regulatory text. Production should use IA official email subscription/manual-link queue.
 - **Headless browser policy:** only for robots-allowed public JS pages, single page, 1–2s delay, stop on CAPTCHA/human-verification challenge. Not used for IA; not needed for MPFA/SFC/AMCM because official APIs/HTML work.
 - **Backtest:** duplicate-title candidates include the HKT publication date to avoid grouping similarly titled circulars from different regimes/dates; expanded golden sets (30d 58 items, previous 60d 75, 3m 133) and reports under `docs/part4/`.
+
+
+---
+
+## Addendum (v0.6, 2026-12-25) — Background Scheduler and In-App Notifications
+
+### E1. Background scheduler
+
+- `app/application/scheduler.py` `CollectionScheduler` runs in the FastAPI lifespan while `python -m app.cli serve` (or uvicorn `app.main:app`) is alive.
+- Default cadence: every `SCHEDULER_INTERVAL_MINUTES` (15) Mon–Fri 07:45–20:00 HKT; every `SCHEDULER_OFF_HOURS_INTERVAL_MINUTES` (60) otherwise/weekends. `SCHEDULER_ENABLED` defaults to true for development, false in `APP_ENV=test`; `SCHEDULER_RUN_ON_START` defaults true.
+- Each run resolves the current `collect_service` (so saved LLM settings take effect), executes `CollectService.run(days=COLLECT_DAYS, limit=COLLECT_LIMIT)` in a worker thread (`asyncio.to_thread`), and updates `SchedulerStatus` (enabled, running, last start/finish, next run, last error, last summary).
+- Overlapping scheduler runs are skipped via an async lock. Shutdown sets the stop event; status is in-memory (per process), source results remain in `source_runs`.
+- Sources page shows scheduler status/cadence/last result; `GET /sources` reads the snapshot.
+
+### E2. In-app notifications
+
+- Schema **v5**: `notifications(id, announcement_id, analysis_id, source, title, impact, message, created_at, read_at, UNIQUE(announcement_id, analysis_id))` with created/unread indexes; forward migration from v4.
+- `CollectService` accepts `on_new_analysis` callback; after appending an analysis for a newly created or updated announcement it calls `NotificationService.notify_analysis`, wrapped so notification failure never aborts collection. Re-analysis of unchanged items does not notify.
+- `NotificationService` creates one notification for each new/updated relevant analysis with impact ≠ Ignore (High/Medium/Low/Unrated); ignored analyses produce no notification. Title = `analysis.title_en`, message = `tldr`; duplicate `(announcement_id, analysis_id)` is idempotent.
+- `Notifications` nav item shows unread badge on every page; `GET /notifications` lists inbox; `GET /notifications/{id}/open` marks read and redirects to the card; `POST /notifications/{id}/read` and `POST /notifications/read-all` mark read; `GET /api/notifications/unread-count` returns `{"count": N}` for the progressive-enhancement poller in `app.js` (20s interval) which updates the badge and shows a toast when unread count increases.
+- Manual `/run` uses the same notification callback, so new items from manual or scheduled runs appear in the same inbox.
+
+### E3. Verification
+
+- Tests cover notification service dedupe/read/ignored, collection callback on create/update/ignore, scheduler cadence/status/error/loop/start-stop/lifespan, config defaults/env overrides, notification routes/badge/API, and schema v5 migration.

@@ -43,6 +43,10 @@ This document fixes how the prototype is built, checked and delivered so that "i
 | `LLM_TIMEOUT_SECONDS` | `60` | Per-call timeout for analysis |
 | `COLLECT_DAYS` | `90` | Default collection window |
 | `COLLECT_LIMIT` | `8` | Max items per source per run |
+| `SCHEDULER_ENABLED` | `true` (dev); `false` in `APP_ENV=test` | In-process background collection scheduler in the web app |
+| `SCHEDULER_INTERVAL_MINUTES` | `15` | Weekday 07:45–20:00 HKT cadence |
+| `SCHEDULER_OFF_HOURS_INTERVAL_MINUTES` | `60` | Off-hours/weekend cadence |
+| `SCHEDULER_RUN_ON_START` | `true` | Run a collection shortly after app startup |
 
 Saved settings from `/settings` take precedence over the `LLM_*` environment fallback. Never commit `.env` or `data/.secret_key`.
 
@@ -86,7 +90,7 @@ Part3_Prototype/
     domain/              models.py, rules.py — no framework/IO imports
     application/         ports.py, collect.py, digest.py, archive.py, review.py, source_health.py, llm_config.py
     infrastructure/
-      db.py              connection, schema v4, ordered migrations
+      db.py              connection, schema v5, ordered migrations
       repositories.py    SQLite repository implementations
       secrets.py         FernetSecretBox (encrypt/decrypt saved API keys)
       attachments.py     AttachmentStore (local PDF/full-file store, traversal-safe)
@@ -155,8 +159,8 @@ python scripts/e2e.py     # required before T7/T8 gates, not on every inner-loop
 
 ## 6. Data versioning and migrations
 
-- `meta.schema_version` starts at `1`; `apply_migrations(conn)` applies ordered migrations in a transaction. Current schema version is **4**.
-- Migration 2 adds `llm_config` (single-row encrypted LLM settings); migration 3 adds `attachments` (full PDF/file evidence with SHA-256, size, source URL, storage path); migration 4 adds `analyses.regulators_json` and backfills existing analyses with their source regulator. A v1 database migrates automatically through v2→v3→v4 on startup; the migration test builds a real v1 database with an announcement + analysis and proves the rows survive, the new tables exist and regulator tags are backfilled (article failure mode 17.4).
+- `meta.schema_version` starts at `1`; `apply_migrations(conn)` applies ordered migrations in a transaction. Current schema version is **5**.
+- Migration 2 adds `llm_config` (single-row encrypted LLM settings); migration 3 adds `attachments` (full PDF/file evidence with SHA-256, size, source URL, storage path); migration 4 adds `analyses.regulators_json` and backfills existing analyses with their source regulator; migration 5 adds `notifications` for in-app new-content alerts (deduped by `announcement_id` + `analysis_id`). A v1 database migrates automatically through v2→v3→v4→v5 on startup; the migration test builds a real v1 database with an announcement + analysis and proves the rows survive, the new tables exist and regulator tags are backfilled (article failure mode 17.4).
 - No destructive migration, no automatic DB reset in any environment. If the file's version is newer than the code supports: fail fast with instructions.
 - Old fixtures remain readable via the migration test; future schema changes must add a migration + a vN → vN+1 data-preservation test.
 - Backups for demo: SQLite file can be copied; `data/*.db`, `data/.secret_key` and `.env` are gitignored and never committed.

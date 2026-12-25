@@ -617,3 +617,20 @@ Added after user asked to expand sources and consider web search / headless brow
 
 ### 未解决
 IA circulars/guidelines ingestion (official email subscription/approved browser session), cross-source duplicate merge, rating calibration for blog/commentary items, AMCM historical completeness.
+
+
+---
+
+## Addendum — T14: Background scheduler + in-app notifications
+
+User request: implement the critical scheduler automation and notify new content directly inside the app.
+
+### 范围
+- Schema v5 `notifications` table + repository/port/service; dedupe by `(announcement_id, analysis_id)`.
+- `CollectService` callback on newly created/updated analyses; notifications only for relevant non-Ignore items; manual and scheduled runs share the path.
+- FastAPI lifespan `CollectionScheduler` (asyncio task + `to_thread` run): weekday 07:45–20:00 HKT / 15 min, otherwise 60 min; configurable env; run-on-start; status on Sources page.
+- Nav Notifications badge, `/notifications` inbox, mark-read/open/read-all routes, unread-count JSON and 20s progressive JS polling + toast.
+- Tests for service/repository/pipeline/scheduler/UI/config; docs/env updated.
+
+### 验证
+202 tests + 67 E2E; local DB migrated v4→v5 (133 announcements preserved); fresh clone after commit.

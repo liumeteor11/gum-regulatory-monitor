@@ -13,6 +13,7 @@ from app.domain.models import (
     CardView,
     ConnectionTestResult,
     EffectiveLLMConfig,
+    Notification,
     RawAnnouncement,
     RawAttachment,
     ReviewEvent,
@@ -66,6 +67,22 @@ class AnnouncementRepository(Protocol):
     def list_attachments(self, announcement_id: str) -> list[AttachmentRecord]: ...
 
     def get_attachment(self, attachment_id: int) -> AttachmentRecord | None: ...
+
+
+class NotificationRepository(Protocol):
+    def add_notification(self, notification: Notification) -> Notification: ...
+
+    def get_notification(self, notification_id: int) -> Notification | None: ...
+
+    def list_notifications(
+        self, *, limit: int = 100, unread_only: bool = False
+    ) -> list[Notification]: ...
+
+    def unread_notification_count(self) -> int: ...
+
+    def mark_notification_read(self, notification_id: int, read_at: datetime) -> bool: ...
+
+    def mark_all_notifications_read(self, read_at: datetime) -> int: ...
 
 
 class AttachmentSaver(Protocol):

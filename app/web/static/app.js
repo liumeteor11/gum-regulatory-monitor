@@ -58,6 +58,57 @@
     }
   }
 
+  // In-app notifications: poll the unread count so new scheduled content appears
+  // in the badge (and a toast) without requiring a manual page refresh.
+  var notificationBadge = document.getElementById("notification-badge");
+  if (notificationBadge) {
+    var previousUnread = Number(notificationBadge.textContent || "0") || 0;
+    var showNotificationToast = function (count) {
+      var existing = document.querySelector(".notification-toast");
+      if (existing) existing.remove();
+      var toast = document.createElement("div");
+      toast.className = "notification-toast";
+      toast.setAttribute("role", "status");
+      var text = document.createElement("span");
+      text.textContent = count + " unread regulatory update" + (count === 1 ? "" : "s") + " ready in the app";
+      var link = document.createElement("a");
+      link.href = "/notifications";
+      link.textContent = "View";
+      var dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.setAttribute("aria-label", "Dismiss notifications");
+      dismiss.textContent = "×";
+      dismiss.addEventListener("click", function () {
+        toast.remove();
+      });
+      toast.appendChild(text);
+      toast.appendChild(link);
+      toast.appendChild(dismiss);
+      document.body.appendChild(toast);
+      window.setTimeout(function () {
+        if (toast.isConnected) toast.remove();
+      }, 20000);
+    };
+    window.setInterval(function () {
+      fetch("/api/notifications/unread-count", { headers: { Accept: "application/json" } })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          if (!data || typeof data.count !== "number") return;
+          var count = data.count;
+          notificationBadge.textContent = String(count);
+          notificationBadge.hidden = count === 0;
+          if (count > previousUnread) showNotificationToast(count);
+          previousUnread = count;
+        })
+        .catch(function () {
+          // Polling is progressive enhancement; ignore transient failures.
+        });
+    }, 20000);
+  }
+
+  // Destructive form confirmation (e.g. removing saved LLM settings).
   // Destructive form confirmation (e.g. removing saved LLM settings).
   document.querySelectorAll("form[data-confirm]").forEach(function (form) {
     form.addEventListener("submit", function (event) {

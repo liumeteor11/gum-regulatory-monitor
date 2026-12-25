@@ -105,12 +105,14 @@ class CollectService:
         *,
         attachments: AttachmentSaver | None = None,
         now_fn: Callable[[], datetime] = utc_now,
+        on_new_analysis: Callable[[Announcement, AnalysisRecord], object] | None = None,
     ) -> None:
         self.repository = repository
         self.adapters = list(adapters)
         self.analyzer = analyzer
         self.attachments = attachments
         self.now_fn = now_fn
+        self.on_new_analysis = on_new_analysis
 
     def run(
         self,
@@ -193,8 +195,21 @@ class CollectService:
                     announcement_id=stored.id,
                     created_at=self.now_fn(),
                 )
-                self.repository.add_analysis(analysis_record)
+                analysis_record = self.repository.add_analysis(analysis_record)
                 analyzed_count += 1
+                if self.on_new_analysis is not None and outcome in {
+                    UpsertOutcome.CREATED,
+                    UpsertOutcome.UPDATED,
+                }:
+                    try:
+                        self.on_new_analysis(stored, analysis_record)
+                    except Exception as exc:
+                        logger.warning(
+                            "Notification callback failed for %s (%s): %s",
+                            stored.id,
+                            type(exc).__name__,
+                            str(exc)[:160],
+                        )
 
             duration_ms = int((time.monotonic() - started_clock) * 1000)
             finished_at = self.now_fn()

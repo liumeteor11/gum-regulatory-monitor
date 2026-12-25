@@ -19,6 +19,7 @@ from app.domain.models import (
     Impact,
     KeyDate,
     LLMProvider,
+    Notification,
     Regulator,
     ReviewDecision,
     ReviewEvent,
@@ -149,6 +150,20 @@ def _attachment_from_row(row: sqlite3.Row) -> AttachmentRecord:
         sha256=row["sha256"],
         source_url=row["source_url"],
         saved_at=_dt_required(row["saved_at"]),
+    )
+
+
+def _notification_from_row(row: sqlite3.Row) -> Notification:
+    return Notification(
+        id=int(row["id"]),
+        announcement_id=row["announcement_id"],
+        analysis_id=int(row["analysis_id"]),
+        source=Source(row["source"]),
+        title=row["title"],
+        impact=Impact(row["impact"]),
+        message=row["message"],
+        created_at=_dt_required(row["created_at"]),
+        read_at=_dt_from_db(row["read_at"]),
     )
 
 
@@ -426,6 +441,89 @@ class SqliteRepository:
                 )
             )
         return cards
+
+    # ----- in-app notifications -----
+
+    def add_notification(self, notification: Notification) -> Notification:
+        with self.db.connection() as conn:
+            existing = conn.execute(
+                """
+                SELECT * FROM notifications
+                WHERE announcement_id = ? AND analysis_id = ?
+                """,
+                (notification.announcement_id, notification.analysis_id),
+            ).fetchone()
+            if existing is not None:
+                return _notification_from_row(existing)
+            with conn:
+                cursor = conn.execute(
+                    """
+                    INSERT INTO notifications (
+                        announcement_id, analysis_id, source, title, impact, message,
+                        created_at, read_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        notification.announcement_id,
+                        notification.analysis_id,
+                        notification.source.value,
+                        notification.title,
+                        notification.impact.value,
+                        notification.message,
+                        _dt_to_db(notification.created_at),
+                        _dt_to_db(notification.read_at),
+                    ),
+                )
+                new_id = _last_row_id(cursor)
+        return notification.model_copy(update={"id": new_id})
+
+    def get_notification(self, notification_id: int) -> Notification | None:
+        with self.db.connection() as conn:
+            row = conn.execute(
+                "SELECT * FROM notifications WHERE id = ?",
+                (notification_id,),
+            ).fetchone()
+        return _notification_from_row(row) if row is not None else None
+
+    def list_notifications(
+        self, *, limit: int = 100, unread_only: bool = False
+    ) -> list[Notification]:
+        query = "SELECT * FROM notifications"
+        if unread_only:
+            query += " WHERE read_at IS NULL"
+        query += " ORDER BY created_at DESC, id DESC LIMIT ?"
+        with self.db.connection() as conn:
+            rows = conn.execute(query, (max(1, limit),)).fetchall()
+        return [_notification_from_row(row) for row in rows]
+
+    def unread_notification_count(self) -> int:
+        with self.db.connection() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS count FROM notifications WHERE read_at IS NULL"
+            ).fetchone()
+        return int(row["count"]) if row is not None else 0
+
+    def mark_notification_read(self, notification_id: int, read_at: datetime) -> bool:
+        with self.db.connection() as conn:
+            with conn:
+                cursor = conn.execute(
+                    """
+                    UPDATE notifications
+                    SET read_at = COALESCE(read_at, ?)
+                    WHERE id = ?
+                    """,
+                    (_dt_to_db(read_at), notification_id),
+                )
+        return cursor.rowcount > 0
+
+    def mark_all_notifications_read(self, read_at: datetime) -> int:
+        with self.db.connection() as conn:
+            with conn:
+                cursor = conn.execute(
+                    "UPDATE notifications SET read_at = ? WHERE read_at IS NULL",
+                    (_dt_to_db(read_at),),
+                )
+        return int(cursor.rowcount)
 
     # ----- source runs -----
 

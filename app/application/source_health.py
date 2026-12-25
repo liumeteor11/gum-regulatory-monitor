@@ -24,14 +24,14 @@ SOURCE_CATALOG: tuple[SourceInfo, ...] = (
         source=Source.IA,
         name="IA",
         full_name="Insurance Authority (HKIA)",
-        kind="Official RSS · headline-only",
+        kind="Official RSS · headline-only (+ discovery CLI)",
         watch_url="https://www.ia.org.hk/en/rss/rss_news_en.xml",
     ),
     SourceInfo(
         source=Source.MPFA,
         name="MPFA",
         full_name="Mandatory Provident Fund Schemes Authority",
-        kind="HTML circular listing + PDF text",
+        kind="Official APIs · circulars/press/guidelines + PDF",
         watch_url="https://www.mpfa.org.hk/en/supervision/mpf-intermediaries/circulars",
     ),
     SourceInfo(

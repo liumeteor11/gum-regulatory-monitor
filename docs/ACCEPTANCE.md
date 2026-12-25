@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | T0–T13 complete locally (Part 3 + encrypted LLM settings + prompt v4/regulator tags + Part 4 backtest/ongoing plan + MPFA source expansion/web discovery); real DeepSeek `deepseek-flash` live verification passed on 133 items |
+| **Status** | T0–T14 complete locally (Part 3 + encrypted LLM settings + prompt v4/regulator tags + Part 4 backtest/ongoing plan + MPFA source expansion/web discovery + background scheduler/in-app notifications); real DeepSeek `deepseek-flash` live verification passed on 133 items |
 | **Date** | 2026-12-25 (HKT) |
 | **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (public) · tag `part3-prototype-v1` |
-| **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9–T11 (LLM settings, full text/PDF, prompt v2/regulator tags) + T12 Part 4 backtest & ongoing plan + T13 expanded MPFA sources/web-search discovery (Technical Contract v0.5) |
+| **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9–T11 (LLM settings, full text/PDF, prompt v2/regulator tags) + T12 Part 4 backtest & ongoing plan + T13 expanded MPFA sources/web-search discovery + T14 background scheduler/in-app notifications (Technical Contract v0.6) |
 | **Evidence owner** | AI execution under user-confirmed Technical Contract v0.1 + v0.2 addendum |
 
 > Rule: only what was actually run or viewed is marked verified. Unverified items are listed in §7.
@@ -28,6 +28,7 @@
 | T11 — GUM business research prompt v2 + regulator tags + Telegram deferred | Public GUM website research embedded in `SYSTEM_PROMPT` (services, clients, obligations, indices, Macau-staff clients); `Regulator` enum + `AnalysisResult.regulators`; geography removed from domain/UI; schema v4 migration/backfill; heuristic source regulator; filters/templates/seed/tests updated; design doc moves Telegram Bot to future W2 backlog | 67 E2E assertions, prompt content tests, legacy migration backfill test, live DB v3→v4 migration; live screenshots `live-digest-v2-*`, `live-detail-v2-*` | **Verified live + tests** |
 | T12 — Part 4 backtest + ongoing plan | `app/application/backtest.py` + `python -m app.cli backtest`; manual golden sets for 30d/60d/90d; SFC zero-based pagination fix; ignored-item word-cap validation fix; prompt v4 scope/tag refinements; `PART4_BACKTEST_AND_ONGOING_PLAN.md` and `ONGOING_RUNNING_PLAN.md` | Initial 115-item pass: 96.4% recall / 100% precision / 0 false High; coverage audit found missed MPFA/IA items → T13 | **Verified + expanded in T13** |
 | T13 — Source expansion + web-search discovery fallback | MPFA official listing APIs/HTML for MPF/ORSO circulars, press releases, enforcement news and guidelines latest changes (PDF text + attachments); SFC pagination; `python -m app.cli discover --source IA` (Google News RSS, discovery-only, rate-limited); HTTP allowlisted redirect support; duplicate HKT-date fix | **133 cards** (SFC 82, MPFA 19, IA 16, AMCM 16); 133/133 `llm` / `deepseek-flash` / `analysis-v4`; expanded 3m golden set 42 relevant/91 Ignore: **recall 97.6%, precision 97.6%, rating exact 90.5%, false High 1, fallback 0, 0 missed High (2 manual Highs both caught High)**; 191 tests, 67 E2E | **Verified live + tests; IA circulars still a gap** |
+| T14 — Background scheduler + in-app notifications | FastAPI lifespan `CollectionScheduler` (weekday 07:45–20:00 HKT / 15 min; otherwise 60 min; env config; run-on-start; status on Sources); schema v5 `notifications` + repository/service; `CollectService` callback on new/updated relevant analyses; nav unread badge, `/notifications` inbox, mark-read/open/read-all, unread-count JSON, 20s JS polling + toast | 202 tests, 67 E2E; scheduler/notification service/pipeline/lifespan/routes/config tests; local DB v4→v5 migration (133 cards preserved); manual `/run` and scheduled runs share notifications | **Verified tests + local migration** |
 
 ---
 
@@ -37,7 +38,7 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 
 | Command | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (41 source files), **191** unit/integration/web tests, compileall |
+| `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (43 source files), **202** unit/integration/web tests, compileall |
 | `python scripts/e2e.py` | **PASS** — **67** browser assertions; Chromium; seeded temp DB + local OpenAI-compatible mock; desktop 1280×900 + mobile 390×844; includes single Test connection: missing-key failure, real SDK 401 failure no-save, successful auto-save, remove; screenshots saved |
 | Fresh-clone smoke (final T11 commit `c8af0d9`) | **PASS** — clean local clone of `c8af0d9` (42 files changed in T11 commit); `python scripts/check.py` passed **177 tests** (format, lint, mypy, compileall). |
 | Fresh-clone smoke (final T12 commit `0ece6a2`) | **PASS** — clean local clone of `0ece6a2`; `python scripts/check.py` passed **183 tests** (format, lint, mypy, compileall). |
@@ -46,7 +47,7 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
-Test inventory (191 passing):
+Test inventory (202 passing):
 
 - Domain & text: word caps, tag derivation, evidence normalisation, hashing, Unrated rules, title-only exceptions.
 - Repository & migration: upsert/dedupe/update, latest analysis, append-only reviews, source runs, reopen persistence, newer-schema failure, **v1→v4 migration with data preservation + regulator backfill**, `llm_config` CRUD, attachment CRUD.
@@ -58,6 +59,7 @@ Test inventory (191 passing):
 - **Prompt v4 + regulator tags (T11/T12)**: GUM context includes researched profile (`900+ corporate clients`, MPF consolidation, group medical/life/disability, PowerUp/MVP, GUM MPF Performance Index), regulator list and explicit no-geography rule; v3/v4 scope rules (GUM not SFC-licensed, VASP/trading-only Ignore, public scam notice Ignore, direct MPFA/IA circular Medium, joint-warning Low); `geography` removed from schema; AMCM Chinese item tags `AMCM` (not `Macau`); tag derivation lines+regulators dedupes; missing regulator rejected; archive/digest/web tag filters use `AMCM`/`MPFA`/`IA`/`SFC`; legacy v1 analysis gets `MPFA` regulator after migration; E2E seed/UI updated.
 - **Part 4 backtest (T12/T13)**: golden-set load/validation, TP/FP/FN/TN metrics, recall/precision/rating/False-High, tag exactness, missing/unlabelled coverage, duplicate-title detection (HKT date + short/non-Latin filtering), Markdown/JSON output; SFC pagination test (`pageNo=0` + multi-page); ignored-item long explanation accepted; prompt v4 content assertions.
 - **Source expansion/discovery (T13)**: MPFA expanded stream test (official API payloads, MPF/ORSO circulars, press detail, enforcement dedupe, guidelines brief effective date/attachment); web-search discovery parsing/window filtering/markdown; HTTP allowlisted redirect following/depth/external-host blocking.
+- **T14 notifications/scheduler**: notification service dedupe/read/ignored/mark-all; collection callback on create/update/ignore and no-callback compatibility; scheduler HKT cadence (weekday/off-hours/boundaries), run_once status/error, loop start/stop, FastAPI lifespan startup with fake service, config env defaults/overrides; notification routes/badge/unread-count/open/read/read-all/404; schema v5 migration and table presence.
 - Web: digest/detail/archive/sources/run/review routes, empty states, XSS escaping, 422 validation, 404s.
 
 ---
@@ -192,6 +194,8 @@ A real DeepSeek API key was configured through the same encrypted-save path used
 | `live-digest-llm-viewport.png`, `live-digest-llm-desktop.png`, `live-detail-llm-desktop.png` | Earlier live digest/detail after the 25-item prompt v1 LLM re-analysis (historical) |
 | `live-digest-v2-desktop.png`, `live-digest-v2-full.png`, `live-detail-v2-desktop.png`, `live-detail-v2-full.png` | Historical live digest/detail after prompt v2 (28 cards) |
 | `live-digest-v4-desktop.png`, `live-digest-v4-full.png`, `live-detail-v4-desktop.png`, `live-detail-v4-full.png` | Current live digest/detail after prompt v4 + MPFA expansion (133 stored cards; 30-day digest 20 relevant): 7 tag chips, regulator tags, `Prompt analysis-v4`, saved MPFA PDF + 19,891 chars |
+| `notifications-desktop.png`, `notifications-full.png`, `notifications-mobile.png` | T14 in-app Notifications inbox with unread badge/cards and Mark all as read; mobile no horizontal overflow (visual check) |
+| `sources-scheduler-desktop.png` | T14 Sources page scheduler panel: Enabled, cadence, last/next run, result/error + source cards and runs |
 
 **Defects found in visual review and fixed:**
 
@@ -249,7 +253,7 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 | MPFA coverage | One watch page (circulars to MPF intermediaries) in the prototype, not the full ~20-page set | Sparse recent volume (1 item in 90 days at run time); no ORSO-specific page yet |
 | AMCM coverage | API returns latest 5 items per category; Chinese content | Backtest coverage limited; no full archive paging |
 | SFC relevance noise | Heuristic keyword mode ignores financial-news items that a human might consider Low | With an LLM key the relevance rubric applies; otherwise review Archive for ignored SFC items |
-| Dispatch and SLA | No email/Teams/IM send, scheduler, 4-hour SLA, escalation ladder or two-state fan-out; Token optimization + IM design are design-only in `docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`; **Telegram Bot adaptation is explicitly future plan (W2 backlog), not implemented** | Out of Part 3 scope; Telegram deferred per user instruction |
+| Dispatch and SLA | **In-process scheduler + in-app Notifications inbox/badge/toast implemented**; no email/Teams/IM send, external 4-hour SLA timers, escalation ladder or two-state fan-out; Token optimization + IM design are design-only in `docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`; **Telegram Bot adaptation is explicitly future plan (W2 backlog), not implemented** | Out of Part 3 scope; scheduler is per-process (not separate HA worker); Telegram deferred per user instruction |
 | Authentication / RBAC | Prototype review form has no login (labelled on page) | Local demo only; production v1 requirement |
 | Keyboard-only / screen-reader audit | Not performed beyond semantic HTML, focus styles and labels | Stated as unverified; recommend before production |
 | Cross-browser | E2E ran Chromium only | Firefox/WebKit not verified |
@@ -266,7 +270,7 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] All 4 adapters implemented; live run 4/4 healthy; failure isolation and zero-item error tested.
 - [x] Digest, detail, archive, sources and Markdown export demonstrate the five Part 3 bullets.
 - [x] Approve/Reject/Reopen persists with append-only audit; ignored stored/searchable, excluded from digest.
-- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (**191 tests, 67 E2E assertions**).
+- [x] `python scripts/check.py` and `python scripts/e2e.py` pass on the delivered tree (**202 tests, 67 E2E assertions**).
 - [x] Fresh clone + clean venv install + `check.py` passes (baseline commit `762cdb5`; re-run for T9 delivery).
 - [x] Evidence screenshots reviewed; defects fixed; no secrets/DB/venv tracked.
 - [x] T9: `/settings` supports ChatGPT/OpenAI + DeepSeek presets, test connection, encrypted save, clear errors, env fallback and removal; key plaintext never rendered/logged; v1→v2 migration preserves data.
@@ -274,7 +278,8 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] T10: single Test connection auto-saves on success and shows failure reason without changing saved settings; full text (19,891 chars) + PDF (228,185 bytes) saved for MPFA and downloadable from detail; prompt cap 30k; safe Unrated fallback; `docs/LLM_ANALYSIS_CHAIN.md` written.
 - [x] T11: prompt v2 with researched GUM business context; regulator tags (`MPFA`, `IA`, `SFC`, `AMCM`) replace geography/Macau tags; schema v4 migration/backfill; heuristic source regulator; filters/templates/tests/E2E updated; Telegram Bot adaptation moved to future plan in the design doc.
 - [x] T12: staged Part 4 backtest (latest 30d → previous 60d → 3m) with manual golden sets, backtest CLI, SFC pagination/ignored-validation fixes, prompt v4 scope refinements and ongoing plan.
-- [x] T13: MPFA source expansion (official APIs/pages for circulars, press releases, enforcement, guidelines) + web-search discovery CLI (`discover --source IA`); 133-item expanded dataset, 133/133 `llm`/`deepseek-flash`/`analysis-v4`; expanded 3m recall 97.6%, precision 97.6%, rating exact 90.5%, false High 1, fallback 0, both manual Highs caught High; 191 tests.
+- [x] T13: MPFA source expansion (official APIs/pages for circulars, press releases, enforcement, guidelines) + web-search discovery CLI (`discover --source IA`); 133-item expanded dataset, 133/133 `llm`/`deepseek-flash`/`analysis-v4`; expanded 3m recall 97.6%, precision 97.6%, rating exact 90.5%, false High 1, fallback 0, both manual Highs caught High.
+- [x] T14: background scheduler (15 min weekday 07:45–20:00 HKT / 60 min off-hours, run-on-start, env config, Sources status) starts in FastAPI lifespan; new/updated relevant analyses create persisted in-app notifications (deduped, read/unread, nav badge, `/notifications` inbox, unread-count JSON, 20s toast polling); manual `/run` shares the callback; schema v5 migration on local DB.
 - [x] Remote GitHub `main` and tag `part3-prototype-v1` verified at T11 commit `c8af0d9`; CI run `51706577373` success; public repo at `https://github.com/liumeteor11/gum-regulatory-monitor`.
 - [ ] T12/Part 4 commit pushed to GitHub and CI re-verified (local commit prepared; GitHub token file was removed after T11, so a fresh token is needed to push).
 - [x] Known limitations stated plainly above.

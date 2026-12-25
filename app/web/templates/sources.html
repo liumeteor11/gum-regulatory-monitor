@@ -13,6 +13,36 @@
   · <a href="/settings">Configure LLM</a>
 </p>
 
+<section class="scheduler-panel" aria-labelledby="scheduler-title">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Automated collection</p>
+      <h2 id="scheduler-title">Background scheduler</h2>
+    </div>
+    <span class="status-pill {% if scheduler.enabled and not scheduler.last_error %}is-approved{% elif scheduler.last_error %}is-rejected{% endif %}">
+      {% if not scheduler.enabled %}Disabled{% elif scheduler.running %}Running{% elif scheduler.last_error %}Last run failed{% else %}Enabled{% endif %}
+    </span>
+  </div>
+  <dl class="scheduler-stats">
+    <div><dt>Cadence</dt><dd>Weekdays 07:45–20:00 HKT every {{ scheduler.interval_minutes }} min; otherwise every {{ scheduler.off_hours_interval_minutes }} min</dd></div>
+    <div><dt>Last run started</dt><dd>{{ scheduler.last_started_at|format_datetime if scheduler.last_started_at else 'Not yet' }}</dd></div>
+    <div><dt>Last run finished</dt><dd>{{ scheduler.last_finished_at|format_datetime if scheduler.last_finished_at else '—' }}</dd></div>
+    <div><dt>Next run</dt><dd>{{ scheduler.next_run_at|format_datetime if scheduler.next_run_at else ('—' if not scheduler.enabled else 'Scheduling…') }}</dd></div>
+    <div>
+      <dt>Last result</dt>
+      <dd>
+        {% if scheduler.last_summary %}
+        {{ scheduler.last_summary.status }} · {{ scheduler.last_summary.healthy_count }}/{{ scheduler.last_summary.total_sources }} sources healthy · {{ scheduler.last_summary.new_count }} new · {{ scheduler.last_summary.analyzed_count }} analysed
+        {% else %}No scheduled run completed yet{% endif %}
+      </dd>
+    </div>
+  </dl>
+  {% if scheduler.last_error %}<p class="source-error">Last scheduler error: {{ scheduler.last_error }}</p>{% endif %}
+  {% if not scheduler.enabled %}
+  <p class="muted small section-note">Scheduler is disabled. Set <code>SCHEDULER_ENABLED=true</code> in <code>.env</code> (or the environment) and restart the app to enable automatic runs.</p>
+  {% endif %}
+</section>
+
 <div class="source-grid">
   {% for item in view.items %}
   <article class="source-card is-{{ item.status }}">
@@ -106,9 +136,10 @@
     <dd>Outside GUM's regulatory scope (events, appointments, statistics, recruitment, unrelated enforcement). Stored with a reason; shown only in the archive.</dd>
   </dl>
   <p class="muted small section-note">
-    Prototype boundaries: IA is headline-only via its official RSS; MPFA is one circular watch page (HTML + PDF text);
-    SFC and AMCM use public JSON APIs. Email/Teams dispatch, scheduling, login and the full ~20-page watch set are
-    production v1 scope, not part of this prototype.
+    Prototype boundaries: MPFA uses official listing APIs/HTML (MPF/ORSO circulars, press releases, enforcement, guidelines);
+    SFC and AMCM use official JSON APIs; IA uses its official RSS plus a discovery-only web-search CLI for gaps (circulars
+    are Cloudflare-blocked, no bypass). Background scheduling now runs collection and creates in-app notifications; email/Teams
+    dispatch, login/RBAC, SLA timers and full IA circular ingestion remain production v1 work.
   </p>
 </section>
 {% endblock %}

@@ -28,6 +28,7 @@ More screenshots (archive, sources, detail, mobile, live run, settings errors): 
 - **Prevents silent failure**: confidence below 0.60, missing evidence, or title-only evidence outside IA becomes `Unrated — needs review`; ignored items are stored with a reason and never enter the digest; unsupported quotes are dropped.
 - **Produces the alert digest**: Digest page grouped by impact with filters and counts, card detail page with evidence + provenance + snapshot, searchable Archive (including ignored/rejected), Sources & runs page, and a downloadable Markdown digest (`/digest.md`).
 - **Human review**: Approve / Reject / Reopen with note (rejection requires a note); append-only review history; rejected cards leave the digest and remain in the Archive.
+- **Automatic background collection + in-app notifications**: when the web app is running (`serve`), an in-process scheduler runs collection automatically (weekdays 07:45–20:00 HKT every 15 min; otherwise every 60 min, configurable via env). Newly collected relevant items create persisted in-app notifications, shown in the **Notifications** inbox with an unread badge and a lightweight toast while the app is open. Ignored items stay in the Archive.
 - **LLM settings in the app** (`/settings`): first-class presets for **ChatGPT / OpenAI** and **DeepSeek** plus any OpenAI-compatible endpoint. There is one **Test connection** action: if the test passes, the settings are **saved automatically (encrypted)**; if it fails, the reason (401/403/404/429/400/timeout/connection/validation) is shown and saved settings stay unchanged. API keys are encrypted at rest with Fernet and never rendered back; saved settings take precedence over `.env` and apply to the next collection run.
 - **Full text + original PDFs saved** (schema v4, attachments from v3): full extracted announcement body is stored up to 200k chars (LLM prompt now receives up to 30k chars instead of 6k); source PDFs (MPFA circulars) are stored under `data/attachments/` with SHA-256/size metadata, deduped, and downloadable from the card detail page. IA remains headline-only (Cloudflare-blocked; no bypass).
 
@@ -49,6 +50,8 @@ cp .env.example .env                  # optional; see Configuration below
 python -m app.cli collect --days 90 --limit 8   # live collection + analysis
 python -m app.cli serve                         # http://127.0.0.1:8000
 ```
+
+**Scheduler:** development mode enables the in-process scheduler by default (`SCHEDULER_ENABLED=true`); it runs a collection shortly after startup and then on the configured cadence. Set `SCHEDULER_ENABLED=false` to disable, or `APP_ENV=test` (disabled by default in test mode). Scheduler status (cadence, last/next run, last result/error) is shown on the **Sources** page.
 
 Open <http://127.0.0.1:8000> and go to **Settings** to configure an LLM:
 
@@ -91,8 +94,12 @@ Saved settings override `.env`. The same pipeline uses `LLMAnalyzer` (prompt v4 
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Fallback OpenAI-compatible endpoint |
 | `LLM_MODEL` | `gpt-4o-mini` | Fallback model name |
 | `LLM_TIMEOUT_SECONDS` | `60` | Per-call timeout for analysis |
-| `COLLECT_DAYS` | `90` | Default collection window (used by the web Run button) |
+| `COLLECT_DAYS` | `90` | Default collection window (used by the scheduler and Run button) |
 | `COLLECT_LIMIT` | `8` | Max items per source per run |
+| `SCHEDULER_ENABLED` | `true` in development; `false` when `APP_ENV=test` | Enable the in-process background scheduler |
+| `SCHEDULER_INTERVAL_MINUTES` | `15` | Poll cadence Mon–Fri 07:45–20:00 HKT |
+| `SCHEDULER_OFF_HOURS_INTERVAL_MINUTES` | `60` | Poll cadence outside business window/weekends |
+| `SCHEDULER_RUN_ON_START` | `true` | Run one collection shortly after app startup |
 
 Never commit `.env` or `data/.secret_key`; only `.env.example` (names only) is tracked. For production, set `APP_SECRET_KEY` from a secret manager — changing it makes previously saved API keys unreadable (the UI reports this and asks you to re-enter the key).
 
@@ -146,7 +153,7 @@ Only public data is used. No client data, PII or credentials are stored. Page co
 
 | Evidence | Result |
 |---|---|
-| `python scripts/check.py` | **PASS** — format, lint, mypy, 191 tests, compileall |
+| `python scripts/check.py` | **PASS** — format, lint, mypy, 202 tests, compileall |
 | `python scripts/e2e.py` | **PASS** — 67 browser assertions (Chromium, desktop + mobile, seeded temp DB + local OpenAI-compatible mock: validation failure, real 401 failure without save, successful test auto-save, remove) |
 | LLM settings | Encrypted save/keep/remove, single Test connection auto-save-on-success, failure leaves existing config unchanged, env precedence, schema v1→v3 migration, decrypt-error recovery, provider presets and error mapping covered by tests; real SDK path verified against local mock (success + 401) and **real DeepSeek `deepseek-flash`** |
 | Real LLM live test (DeepSeek `deepseek-flash`, prompt v4) | Connection test **PASS**; **133/133 stored items latest analyses = `llm` / `deepseek-flash` / `analysis-v4`** (impacts Ignore 91, Low 30, Medium 9, High 3; 90-day digest High 3, Medium 9, Low 30, pending 42, ignored 91); AMCM Chinese items translated; MPFA full text **19,891 chars** + **228 KB PDF** saved/downloadable; regulator tags live (SFC/IA/AMCM/MPFA) |
@@ -163,7 +170,7 @@ Full evidence, code-inspection results, skill usage record and known limitations
 - **Real LLM verified with DeepSeek `deepseek-flash` only** (connection test + 133-item live backtest dataset). The ChatGPT/OpenAI preset uses the same OpenAI-compatible SDK path and is covered by fake-client tests and the local mock, but no real OpenAI key was tested here. DeepSeek's available model names can change — the Settings page lists suggestions and accepts any model name.
 - The live DeepSeek key is stored encrypted in the local `data/app.db` using the gitignored `data/.secret_key`; neither the key nor the key file is committed. To disable LLM mode, click **Remove saved settings** in `/settings` (or delete the local DB); the app falls back to heuristic mode.
 - Part 4 backtest is a single-reviewer manual baseline (agent-led, not independently double-labelled by GUM Compliance). MPFA streams are expanded (19 items), but IA circulars/guidelines (e.g. 18 Dec 2026 cyber circular for licensed brokers), AMCM older-than-latest-5 and SFC guidelines/policy statements remain coverage limits; `discover --source IA` is a discovery-only fallback. See `docs/part4/SOURCE_COVERAGE_AUDIT.md`.
-- Prototype scope only: no email/Teams/IM dispatch, scheduler, 4-hour SLA/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. `/settings` is local-admin only (same no-auth prototype boundary). Token-optimization and IM integration are design-only in [`docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`](docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md); **Telegram adaptation is explicitly in the future plan (not implemented)**.
+- Prototype scope only: no email/Teams/IM dispatch, external alerting/SLA reminders/escalation, authentication/RBAC, deployment, or the full ~20-page watch set. The in-process scheduler and in-app Notifications inbox are implemented; they run while the web app process is alive (not a separate highly-available worker). Token-optimization and IM integration are design-only in [`docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md`](docs/TOKEN_OPTIMIZATION_AND_WHATSAPP_DESIGN.md); **Telegram adaptation is explicitly in the future plan (not implemented)**.
 - Review form has no authentication (labelled on the page).
 - IA is headline-only and has no saved PDF/full text (Cloudflare blocks plain HTTP and headless browser; no bypass); MPFA now covers circulars/press/enforcement/guidelines but other pages may exist; SFC appendix PDFs are not fetched; AMCM is limited to the API's latest 5 per category and stores cleaned HTML text (no PDFs).
 - Saved PDFs live locally under `data/attachments/` (gitignored), not in GitHub; production should move them to object storage with retention rules.

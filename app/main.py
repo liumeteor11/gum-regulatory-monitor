@@ -18,9 +18,11 @@ from app.application.archive import ArchiveService
 from app.application.collect import CollectService
 from app.application.digest import DigestService
 from app.application.llm_config import LLMConfigService
+from app.application.notifications import NotificationService
 from app.application.review import ReviewService
+from app.application.scheduler import CollectionScheduler
 from app.application.source_health import SourceHealthService
-from app.bootstrap import build_llm_config_service, build_repository
+from app.bootstrap import build_collect_service, build_llm_config_service, build_repository
 from app.config import Settings
 from app.domain.timeutil import utc_now
 from app.infrastructure.attachments import AttachmentStore
@@ -48,8 +50,15 @@ def create_app(
     settings = settings or Settings.from_env()
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        yield
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        scheduler: CollectionScheduler | None = application.state.scheduler
+        if scheduler is not None and scheduler.enabled:
+            await scheduler.start()
+        try:
+            yield
+        finally:
+            if scheduler is not None:
+                await scheduler.stop()
 
     app = FastAPI(
         title="GUM Regulatory Update Monitor",
@@ -65,6 +74,7 @@ def create_app(
     app.state.archive_service = ArchiveService(repo)
     app.state.source_health_service = SourceHealthService(repo)
     app.state.review_service = ReviewService(repo, now_fn=now_fn or utc_now)
+    app.state.notification_service = NotificationService(repo, now_fn=now_fn or utc_now)
     app.state.llm_config_service = llm_config_service or build_llm_config_service(settings, repo)
     app.state.attachment_store = AttachmentStore(settings.attachments_dir)
     app.state.collect_service = collect_service
@@ -73,6 +83,28 @@ def create_app(
     templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
     register_template_helpers(templates)
     app.state.templates = templates
+
+    def _collect_for_app() -> CollectService:
+        service: CollectService | None = app.state.collect_service
+        if service is None:
+            service = build_collect_service(
+                settings,
+                repository=repo,
+                notification_service=app.state.notification_service,
+            )
+            app.state.collect_service = service
+        return service
+
+    app.state.scheduler = CollectionScheduler(
+        _collect_for_app,
+        enabled=settings.scheduler_enabled,
+        interval_minutes=settings.scheduler_interval_minutes,
+        off_hours_interval_minutes=settings.scheduler_off_hours_interval_minutes,
+        run_on_start=settings.scheduler_run_on_start,
+        days=settings.collect_days,
+        limit=settings.collect_limit,
+        now_fn=now_fn or utc_now,
+    )
 
     app.include_router(router)
 

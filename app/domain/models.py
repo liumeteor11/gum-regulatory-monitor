@@ -323,6 +323,26 @@ class ReviewEvent(BaseModel):
     created_at: datetime
 
 
+class Notification(BaseModel):
+    """In-app notification generated when a collection creates new relevant content."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    id: int | None = None
+    announcement_id: str
+    analysis_id: int
+    source: Source
+    title: str = Field(min_length=1, max_length=500)
+    impact: Impact
+    message: str = ""
+    created_at: datetime
+    read_at: datetime | None = None
+
+    @property
+    def is_read(self) -> bool:
+        return self.read_at is not None
+
+
 class SourceRun(BaseModel):
     id: int | None = None
     source: Source

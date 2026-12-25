@@ -53,6 +53,7 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
         )
     else:
         mode_note = ""
+    notification_service = request.app.state.notification_service
     return {
         "active_page": active_page,
         "flash_message": request.query_params.get("flash"),
@@ -60,6 +61,7 @@ def _base_context(request: Request, active_page: str) -> dict[str, Any]:
         "mode_llm": config_view.mode_llm,
         "mode_label": config_view.mode,
         "mode_note": mode_note,
+        "unread_notifications": notification_service.unread_count(),
     }
 
 
@@ -107,6 +109,7 @@ def _collect_service(request: Request) -> CollectService:
         service = build_collect_service(
             request.app.state.settings,
             repository=request.app.state.repository,
+            notification_service=request.app.state.notification_service,
         )
         request.app.state.collect_service = service
     return service
@@ -197,7 +200,51 @@ def sources_page(request: Request) -> HTMLResponse:
     view = request.app.state.source_health_service.build_view()
     context = _base_context(request, "sources")
     context["view"] = view
+    context["scheduler"] = request.app.state.scheduler.snapshot()
     return _render(request, "sources.html", context)
+
+
+@router.get("/notifications", response_class=HTMLResponse)
+def notifications_page(request: Request) -> HTMLResponse:
+    service = request.app.state.notification_service
+    context = _base_context(request, "notifications")
+    context["notifications"] = service.list_notifications(limit=100)
+    context["unread_count"] = service.unread_count()
+    return _render(request, "notifications.html", context)
+
+
+@router.get("/api/notifications/unread-count")
+def notifications_unread_count(request: Request) -> dict[str, int]:
+    return {"count": request.app.state.notification_service.unread_count()}
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read(request: Request) -> RedirectResponse:
+    count = request.app.state.notification_service.mark_all_read()
+    message = f"Marked {count} notification(s) as read."
+    return RedirectResponse(
+        url="/notifications?" + urlencode({"flash": message, "flash_type": "success"}),
+        status_code=303,
+    )
+
+
+@router.post("/notifications/{notification_id}/read")
+def mark_notification_read(request: Request, notification_id: int) -> RedirectResponse:
+    notification = request.app.state.notification_service.mark_read(notification_id)
+    if notification is None:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return RedirectResponse(url="/notifications", status_code=303)
+
+
+@router.get("/notifications/{notification_id}/open")
+def open_notification(request: Request, notification_id: int) -> RedirectResponse:
+    notification = request.app.state.notification_service.mark_read(notification_id)
+    if notification is None:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return RedirectResponse(
+        url=f"/announcements/{notification.announcement_id}",
+        status_code=303,
+    )
 
 
 @router.post("/run")

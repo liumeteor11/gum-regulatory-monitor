@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class SchemaVersionError(RuntimeError):
@@ -130,11 +130,31 @@ MIGRATION_3: tuple[str, ...] = (
     "CREATE INDEX idx_attachments_announcement ON attachments(announcement_id, saved_at DESC)",
 )
 
+MIGRATION_5: tuple[str, ...] = (
+    """
+    CREATE TABLE notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        announcement_id TEXT NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+        analysis_id INTEGER NOT NULL REFERENCES analyses(id) ON DELETE CASCADE,
+        source TEXT NOT NULL,
+        title TEXT NOT NULL,
+        impact TEXT NOT NULL,
+        message TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        read_at TEXT,
+        UNIQUE (announcement_id, analysis_id)
+    )
+    """,
+    "CREATE INDEX idx_notifications_created ON notifications(created_at DESC, id DESC)",
+    "CREATE INDEX idx_notifications_unread ON notifications(read_at, created_at DESC)",
+)
+
 MIGRATIONS: dict[int, tuple[str, ...]] = {
     1: MIGRATION_1,
     2: MIGRATION_2,
     3: MIGRATION_3,
     4: MIGRATION_4,
+    5: MIGRATION_5,
 }
 
 

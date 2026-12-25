@@ -12,6 +12,7 @@ from app.application.llm_config import (
     infer_provider,
     normalise_base_url,
 )
+from app.application.notifications import NotificationService
 from app.application.ports import (
     Analyzer,
     AnnouncementRepository,
@@ -126,14 +127,17 @@ def build_collect_service(
     repository: SqliteRepository | None = None,
     adapters: list[SourceAdapter] | None = None,
     analyzer: Analyzer | None = None,
+    notification_service: NotificationService | None = None,
 ) -> CollectService:
     repo = repository or build_repository(settings)
     resolved_analyzer = analyzer or build_runtime_analyzer(settings, repo)
+    notifications = notification_service or NotificationService(repo)
     return CollectService(
         repository=repo,
         adapters=adapters if adapters is not None else build_adapters(),
         analyzer=resolved_analyzer,
         attachments=AttachmentStore(settings.attachments_dir),
+        on_new_analysis=notifications.notify_analysis,
     )
 
 
