@@ -44,7 +44,7 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 | Fresh-clone smoke (final T12 commit `0ece6a2`) | **PASS** — clean local clone of `0ece6a2`; `python scripts/check.py` passed **183 tests** (format, lint, mypy, compileall). |
 | Fresh-clone smoke (final T13 commit `3c02d92`) | **PASS** — clean local clone of `3c02d92`; `python scripts/check.py` passed **191 tests** (format, lint, mypy, compileall). |
 | Fresh-clone smoke (final T14 commit `2299ff2`) | **PASS** — clean local clone of `2299ff2`; `python scripts/check.py` passed **202 tests** (format, lint, mypy, compileall). |
-| GitHub remote delivery | **PASS** — public repo `https://github.com/liumeteor11/gum-regulatory-monitor`; `main` pushed through T11 commit `c8af0d9`; remote `main` and tag `part3-prototype-v1` both verified at `c8af0d9` via GitHub API; GitHub Actions CI run `51706577373` completed **success** on `c8af0d9` |
+| GitHub remote delivery | **PASS** — public repo `https://github.com/liumeteor11/gum-regulatory-monitor`; `main` pushed through T14 commit `6c8ba9f`; remote `main` and tag `part3-prototype-v1` both verified at `6c8ba9f` via GitHub API; GitHub Actions CI run [`51738304966`](https://github.com/liumeteor11/gum-regulatory-monitor/actions/runs/51738304966) completed **success** on `6c8ba9f` |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
@@ -281,6 +281,5 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] T12: staged Part 4 backtest (latest 30d → previous 60d → 3m) with manual golden sets, backtest CLI, SFC pagination/ignored-validation fixes, prompt v4 scope refinements and ongoing plan.
 - [x] T13: MPFA source expansion (official APIs/pages for circulars, press releases, enforcement, guidelines) + web-search discovery CLI (`discover --source IA`); 133-item expanded dataset, 133/133 `llm`/`deepseek-flash`/`analysis-v4`; expanded 3m recall 97.6%, precision 97.6%, rating exact 90.5%, false High 1, fallback 0, both manual Highs caught High.
 - [x] T14: background scheduler (15 min weekday 07:45–20:00 HKT / 60 min off-hours, run-on-start, env config, Sources status) starts in FastAPI lifespan; new/updated relevant analyses create persisted in-app notifications (deduped, read/unread, nav badge, `/notifications` inbox, unread-count JSON, 20s toast polling); manual `/run` shares the callback; schema v5 migration on local DB.
-- [x] Remote GitHub `main` and tag `part3-prototype-v1` verified at T11 commit `c8af0d9`; CI run `51706577373` success; public repo at `https://github.com/liumeteor11/gum-regulatory-monitor`.
-- [ ] T12/Part 4 commit pushed to GitHub and CI re-verified (local commit prepared; GitHub token file was removed after T11, so a fresh token is needed to push).
+- [x] Remote GitHub `main` and tag `part3-prototype-v1` verified at T14 commit `6c8ba9f`; CI run `51738304966` success; public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (an evidence-only docs commit follows this line in `main`).
 - [x] Known limitations stated plainly above.
