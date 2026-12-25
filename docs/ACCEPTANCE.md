@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | T0–T11 complete locally (Part 3 + encrypted LLM settings + prompt v2 / regulator tags); real DeepSeek `deepseek-flash` live verification passed; T10+T11 push to GitHub in this delivery |
+| **Status** | T0–T11 complete and pushed (Part 3 + encrypted LLM settings + prompt v2 / regulator tags); real DeepSeek `deepseek-flash` live verification passed; tag `part3-prototype-v1` updated; CI green |
 | **Date** | 2026-12-25 (HKT) |
 | **Repository** | `https://github.com/liumeteor11/gum-regulatory-monitor` (public) · tag `part3-prototype-v1` |
 | **Scope** | PRD v0.5 vertical slice — Part 3 prototype + T9 encrypted LLM settings + T10 full text/PDF + T11 prompt v2 GUM research and regulator tags (Technical Contract v0.4) |
@@ -37,8 +37,8 @@ Commands run from the repo root on Windows (Python 3.14.0 local; project targets
 |---|---|
 | `python scripts/check.py` | **PASS** — format, Ruff lint, mypy (39 source files), **177** unit/integration/web tests, compileall |
 | `python scripts/e2e.py` | **PASS** — **67** browser assertions; Chromium; seeded temp DB + local OpenAI-compatible mock; desktop 1280×900 + mobile 390×844; includes single Test connection: missing-key failure, real SDK 401 failure no-save, successful auto-save, remove; screenshots saved |
-| Fresh-clone smoke (commit `6a793ef`, after T10) | **PASS** — clean clone + `.venv` + `pip install -r requirements-dev.txt`; `python scripts/check.py` passed **176 tests** (one third-party Starlette/anyio deprecation warning, no failures). T11 tree verified locally with **177 tests** + **67 E2E assertions**. |
-| GitHub remote delivery | **PASS** — public repo created; `main` + tag `part3-prototype-v1` pushed; `git ls-remote origin` verified remote `main` equals local `HEAD`; GitHub Actions CI workflow passed on the pushed commits |
+| Fresh-clone smoke (final T11 commit `c8af0d9`) | **PASS** — clean local clone of `c8af0d9` (42 files changed in T11 commit); `python scripts/check.py` passed **177 tests** (format, lint, mypy, compileall). |
+| GitHub remote delivery | **PASS** — public repo `https://github.com/liumeteor11/gum-regulatory-monitor`; `main` pushed through T11 commit `c8af0d9`; remote `main` and tag `part3-prototype-v1` both verified at `c8af0d9` via GitHub API; GitHub Actions CI run `51706577373` completed **success** on `c8af0d9` |
 | `python -m ruff format .` / `ruff check .` | PASS (used before gates) |
 | `git diff --check` | clean before commits |
 
@@ -249,5 +249,5 @@ Skills provided method and visual direction; the project's own `scripts/check.py
 - [x] T9 real LLM: DeepSeek `deepseek-flash` connection test passed; 25/25 live items re-analysed with `llm` (`deepseek-flash`); live digest/detail/settings screenshots reviewed.
 - [x] T10: single Test connection auto-saves on success and shows failure reason without changing saved settings; full text (19,891 chars) + PDF (228,185 bytes) saved for MPFA and downloadable from detail; prompt cap 30k; safe Unrated fallback; `docs/LLM_ANALYSIS_CHAIN.md` written.
 - [x] T11: prompt v2 with researched GUM business context; regulator tags (`MPFA`, `IA`, `SFC`, `AMCM`) replace geography/Macau tags; schema v4 migration/backfill; heuristic source regulator; filters/templates/tests/E2E updated; Telegram Bot adaptation moved to future plan in the design doc; live 28/28 items re-analysed on `analysis-v2` / `deepseek-flash`.
-- [x] Remote GitHub `main` SHA equals local `HEAD`; tag `part3-prototype-v1` pushed and verified — public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (re-verified after T9 push).
+- [x] Remote GitHub `main` and tag `part3-prototype-v1` verified at T11 commit `c8af0d9`; CI run `51706577373` success; public repo at `https://github.com/liumeteor11/gum-regulatory-monitor` (an evidence-only docs commit follows this line in `main`).
 - [x] Known limitations stated plainly above.
